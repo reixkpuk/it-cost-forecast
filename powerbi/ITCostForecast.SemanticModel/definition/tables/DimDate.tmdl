@@ -1,0 +1,68 @@
+table DimDate
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Quarter
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column 'Month No'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Month No
+
+	column Month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month No'
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: Month Start
+
+	column Period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Period
+
+	column IsActual
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: IsActual
+
+	partition DimDate = m
+		mode: import
+		source =
+			let
+			    Periods = fnLoadCsv("dim_period.csv", {{"period", type text}, {"date", type date}, {"year", Int64.Type}, {"quarter", type text}, {"month", Int64.Type}, {"is_actual", type logical}}),
+			    FirstDate = List.Min(Periods[date]),
+			    LastDate = Date.EndOfMonth(List.Max(Periods[date])),
+			    LastActual = Date.EndOfMonth(List.Max(Table.SelectRows(Periods, each [is_actual] = true)[date])),
+			    Dates = List.Dates(FirstDate, Duration.Days(LastDate - FirstDate) + 1, #duration(1, 0, 0, 0)),
+			    Base = Table.FromList(Dates, Splitter.SplitByNothing(), type table [Date = date]),
+			    AddYear = Table.AddColumn(Base, "Year", each Date.Year([Date]), Int64.Type),
+			    AddQuarter = Table.AddColumn(AddYear, "Quarter", each "Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+			    AddMonthNo = Table.AddColumn(AddQuarter, "Month No", each Date.Month([Date]), Int64.Type),
+			    AddMonth = Table.AddColumn(AddMonthNo, "Month", each Date.ToText([Date], "MMM", "en-US"), type text),
+			    AddMonthStart = Table.AddColumn(AddMonth, "Month Start", each Date.StartOfMonth([Date]), type date),
+			    AddPeriod = Table.AddColumn(AddMonthStart, "Period", each Date.ToText([Date], "yyyy-MM", "en-US"), type text),
+			    AddIsActual = Table.AddColumn(AddPeriod, "IsActual", each [Date] <= LastActual, type logical)
+			in
+			    AddIsActual

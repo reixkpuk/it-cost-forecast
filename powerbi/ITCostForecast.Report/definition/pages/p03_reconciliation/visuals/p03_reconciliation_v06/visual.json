@@ -1,0 +1,110 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p03_reconciliation_v06",
+  "position": {
+    "x": 24,
+    "y": 200,
+    "z": 5000,
+    "width": 600,
+    "height": 482,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_entity"
+                    }
+                  },
+                  "Property": "name"
+                }
+              },
+              "queryRef": "dim_entity.name",
+              "nativeQueryRef": "name",
+              "displayName": "Entity"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Source GL USD"
+                }
+              },
+              "queryRef": "_Measures.Source GL USD",
+              "nativeQueryRef": "Source GL USD",
+              "displayName": "Source GL"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Actuals USD"
+                }
+              },
+              "queryRef": "_Measures.Actuals USD",
+              "nativeQueryRef": "Actuals USD",
+              "displayName": "Allocated actuals"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Control Difference USD"
+                }
+              },
+              "queryRef": "_Measures.Control Difference USD",
+              "nativeQueryRef": "Control Difference USD",
+              "displayName": "Difference"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Control totals by entity: source GL against allocated actuals'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

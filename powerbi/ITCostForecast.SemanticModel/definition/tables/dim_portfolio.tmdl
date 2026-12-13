@@ -1,0 +1,59 @@
+table dim_portfolio
+
+	column portfolio_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+	column name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: name
+
+	column type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: type
+
+	column owner
+		dataType: string
+		summarizeBy: none
+		sourceColumn: owner
+
+	column igcs_project
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: igcs_project
+
+	column active_from
+		dataType: string
+		summarizeBy: none
+		sourceColumn: active_from
+
+	column active_to
+		dataType: string
+		summarizeBy: none
+		sourceColumn: active_to
+
+	column available_for_use
+		dataType: string
+		summarizeBy: none
+		sourceColumn: available_for_use
+
+	column allocation_key
+		dataType: string
+		summarizeBy: none
+		sourceColumn: allocation_key
+
+	column note
+		dataType: string
+		summarizeBy: none
+		sourceColumn: note
+
+	partition dim_portfolio = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("dim_portfolio.csv", {{"portfolio_id", type text}, {"name", type text}, {"type", type text}, {"owner", type text}, {"igcs_project", type logical}, {"active_from", type text}, {"active_to", type text}, {"available_for_use", type text}, {"allocation_key", type text}, {"note", type text}})
+			in
+			    Source

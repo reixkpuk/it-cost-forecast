@@ -1,0 +1,40 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+	annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table DimDate
+ref table dim_entity
+ref table dim_account
+ref table dim_cost_center
+ref table dim_portfolio
+ref table dim_period
+ref table fact_allocated
+ref table fact_budget
+ref table fact_gl_source
+ref table fact_recon_exceptions
+ref table control_totals
+ref table dim_asset
+ref table dim_business_unit
+ref table fact_capitalization
+ref table fact_asset_rollforward
+ref table fact_pl_postings
+ref table fact_showback
+ref table fact_allocation_keys
+ref table dim_forecast_version
+ref table fact_forecast
+ref table fact_forecast_methods
+ref table fact_forecast_accuracy
+ref table fact_forecast_band
+ref table fact_version_accuracy
+ref table dim_scenario
+ref table fact_scenario
+ref table fact_scenario_bridge
+ref table log_risks_opportunities
+ref table fact_risk_opportunity_months
+ref table _Measures

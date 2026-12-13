@@ -5,6 +5,7 @@
   "scripts": {
     "build:data": "tsx scripts/build-data.ts",
     "build:web": "vite build",
+    "build:powerbi": "tsx scripts/build-powerbi.ts",
     "dev:web": "vite",
     "preview:web": "vite preview",
     "lock:versions": "tsx scripts/lock-versions.ts",

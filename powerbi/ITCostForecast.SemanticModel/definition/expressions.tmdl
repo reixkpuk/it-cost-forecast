@@ -1,0 +1,13 @@
+expression BaseUrl = "https://raw.githubusercontent.com/reixkpuk/it-cost-forecast/main/data/" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	annotation PBI_ResultType = Text
+
+/// Loads one CSV from the repository's data folder and sets the column types (en-US number format).
+expression fnLoadCsv =
+		(fileName as text, types as list) as table =>
+		let
+		    Source = Csv.Document(Web.Contents(BaseUrl, [RelativePath = fileName]), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Typed = Table.TransformColumnTypes(Promoted, types, "en-US")
+		in
+		    Typed
+	annotation PBI_ResultType = Function

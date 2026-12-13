@@ -1,12 +1,12 @@
-// Power Query (M) for the IT cost forecast model.
-// 1. Create a parameter called BaseUrl (Home > Manage Parameters > New), type Text, value:
+// Power Query (M) for the IT cost forecast model: one query per table, with its column types.
+// scripts/build-powerbi.ts reads the "// ---- table ----" blocks below and writes them into the semantic model
+// (powerbi/ITCostForecast.SemanticModel). BaseUrl is a text parameter that points to the data/ folder:
 //    https://raw.githubusercontent.com/reixkpuk/it-cost-forecast/main/data/
-// 2. For each query below: Home > New Source > Blank Query, open Advanced Editor, paste, rename the query.
 
-// ---- Helper: fnLoadCsv (paste as its own blank query and name it fnLoadCsv) ----
+// ---- Helper: fnLoadCsv (the generator writes this function into the model) ----
 (fileName as text, types as list) as table =>
 let
-    Source = Csv.Document(Web.Contents(BaseUrl & fileName), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+    Source = Csv.Document(Web.Contents(BaseUrl, [RelativePath = fileName]), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
     Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
     Typed = Table.TransformColumnTypes(Promoted, types, "en-US")
 in

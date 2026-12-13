@@ -1,0 +1,48 @@
+table fact_scenario_bridge
+
+	column scenario
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: scenario
+
+	column step
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: step
+
+	column label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: label
+
+	column year
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: year
+
+	column ebitda_effect_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: ebitda_effect_usd
+
+	column ebit_effect_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: ebit_effect_usd
+
+	column step_label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: step_label
+
+	partition fact_scenario_bridge = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("fact_scenario_bridge.csv", {{"scenario", type text}, {"step", Int64.Type}, {"label", type text}, {"year", Int64.Type}, {"ebitda_effect_usd", type number}, {"ebit_effect_usd", type number}}),
+			    Step1 = Table.AddColumn(Source, "step_label", each Text.From([step]) & ". " & [label], type text)
+			in
+			    Step1

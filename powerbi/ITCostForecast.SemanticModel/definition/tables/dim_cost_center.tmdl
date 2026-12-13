@@ -1,0 +1,29 @@
+table dim_cost_center
+
+	column cost_center
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cost_center
+
+	column entity
+		dataType: string
+		summarizeBy: none
+		sourceColumn: entity
+
+	column it_function_code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: it_function_code
+
+	column it_function
+		dataType: string
+		summarizeBy: none
+		sourceColumn: it_function
+
+	partition dim_cost_center = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("dim_cost_center.csv", {{"cost_center", type text}, {"entity", type text}, {"it_function_code", type text}, {"it_function", type text}})
+			in
+			    Source

@@ -1,0 +1,78 @@
+table fact_forecast
+
+	column version
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: version
+
+	column scenario
+		dataType: string
+		summarizeBy: none
+		sourceColumn: scenario
+
+	column entity
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: entity
+
+	column currency
+		dataType: string
+		summarizeBy: none
+		sourceColumn: currency
+
+	column account
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: account
+
+	column cost_center
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: cost_center
+
+	column portfolio_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+	column period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period
+
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column method
+		dataType: string
+		summarizeBy: none
+		sourceColumn: method
+
+	column amount_lc
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: amount_lc
+
+	column amount_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: amount_usd
+
+	partition fact_forecast = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("fact_forecast.csv", {{"version", type text}, {"scenario", type text}, {"entity", type text}, {"currency", type text}, {"account", type text}, {"cost_center", type text}, {"portfolio_id", type text}, {"period", type text}, {"date", type date}, {"method", type text}, {"amount_lc", type number}, {"amount_usd", type number}})
+			in
+			    Source

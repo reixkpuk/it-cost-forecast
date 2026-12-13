@@ -1,0 +1,85 @@
+table log_risks_opportunities
+
+	column item_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: item_id
+
+	column type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: type
+
+	column title
+		dataType: string
+		summarizeBy: none
+		sourceColumn: title
+
+	column it_function
+		dataType: string
+		summarizeBy: none
+		sourceColumn: it_function
+
+	column entity
+		dataType: string
+		summarizeBy: none
+		sourceColumn: entity
+
+	column period_from
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period_from
+
+	column period_to
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period_to
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column amount_usd
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: amount_usd
+
+	column probability
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: probability
+
+	column expected_value_usd
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: expected_value_usd
+
+	column owner
+		dataType: string
+		summarizeBy: none
+		sourceColumn: owner
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column note
+		dataType: string
+		summarizeBy: none
+		sourceColumn: note
+
+	partition log_risks_opportunities = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("log_risks_opportunities.csv", {{"item_id", type text}, {"type", type text}, {"title", type text}, {"it_function", type text}, {"entity", type text}, {"period_from", type text}, {"period_to", type text}, {"date", type date}, {"amount_usd", type number}, {"probability", type number}, {"expected_value_usd", type number}, {"owner", type text}, {"status", type text}, {"note", type text}})
+			in
+			    Source

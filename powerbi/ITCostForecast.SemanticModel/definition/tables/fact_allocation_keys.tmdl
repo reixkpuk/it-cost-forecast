@@ -1,0 +1,38 @@
+table fact_allocation_keys
+
+	column business_unit
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: business_unit
+
+	column allocation_key
+		dataType: string
+		summarizeBy: none
+		sourceColumn: allocation_key
+
+	column period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period
+
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column value
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: value
+
+	partition fact_allocation_keys = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("fact_allocation_keys.csv", {{"business_unit", type text}, {"allocation_key", type text}, {"period", type text}, {"date", type date}, {"value", type number}})
+			in
+			    Source

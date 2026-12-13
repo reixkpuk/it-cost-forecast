@@ -1,0 +1,73 @@
+table fact_version_accuracy
+
+	column version
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: version
+
+	column cutoff
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cutoff
+
+	column entity
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: entity
+
+	column account
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: account
+
+	column period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period
+
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column horizon
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: horizon
+
+	column forecast_lc
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: forecast_lc
+
+	column actual_lc
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: actual_lc
+
+	column forecast_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: forecast_usd
+
+	column actual_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: actual_usd
+
+	partition fact_version_accuracy = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("fact_version_accuracy.csv", {{"version", type text}, {"cutoff", type text}, {"entity", type text}, {"account", type text}, {"period", type text}, {"date", type date}, {"horizon", Int64.Type}, {"forecast_lc", type number}, {"actual_lc", type number}, {"forecast_usd", type number}, {"actual_usd", type number}})
+			in
+			    Source

@@ -1,0 +1,140 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p01_outlook_v08",
+  "position": {
+    "x": 780,
+    "y": 200,
+    "z": 7000,
+    "width": 476,
+    "height": 482,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_account"
+                    }
+                  },
+                  "Property": "pl_group"
+                }
+              },
+              "queryRef": "dim_account.pl_group",
+              "nativeQueryRef": "pl_group",
+              "displayName": "P&L group"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_account"
+                    }
+                  },
+                  "Property": "name"
+                }
+              },
+              "queryRef": "dim_account.name",
+              "nativeQueryRef": "name",
+              "displayName": "Account"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Outlook Gross USD"
+                }
+              },
+              "queryRef": "_Measures.Outlook Gross USD",
+              "nativeQueryRef": "Outlook Gross USD",
+              "displayName": "Outlook"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Full Year Budget USD"
+                }
+              },
+              "queryRef": "_Measures.Full Year Budget USD",
+              "nativeQueryRef": "Full Year Budget USD",
+              "displayName": "Budget"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Outlook vs Budget USD"
+                }
+              },
+              "queryRef": "_Measures.Outlook vs Budget USD",
+              "nativeQueryRef": "Outlook vs Budget USD",
+              "displayName": "Gap"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Outlook vs Budget %"
+                }
+              },
+              "queryRef": "_Measures.Outlook vs Budget %",
+              "nativeQueryRef": "Outlook vs Budget %",
+              "displayName": "Gap %"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'By account: where the gap comes from'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "ITCostForecast"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "0b5c8e7a-2f3d-4e91-b6a4-7c2d9e1f3a52"
+  }
+}

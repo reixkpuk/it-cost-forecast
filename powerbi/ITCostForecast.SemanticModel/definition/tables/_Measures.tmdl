@@ -1,0 +1,396 @@
+table _Measures
+
+	measure 'Actuals USD' = SUM ( fact_allocated[final_usd] )
+		formatString: \$#,0
+		displayFolder: Actuals and budget
+
+	measure 'Budget USD' = SUM ( fact_budget[amount_usd] )
+		formatString: \$#,0
+		displayFolder: Actuals and budget
+
+	/// Budget only for months that already have actuals, so YTD comparisons are like for like.
+	measure 'Budget to Date USD' = CALCULATE ( [Budget USD], DimDate[IsActual] = TRUE () )
+		formatString: \$#,0
+		displayFolder: Actuals and budget
+
+	/// Positive = overspend.
+	measure 'Variance USD' = [Actuals USD] - [Budget to Date USD]
+		formatString: \$#,0
+		displayFolder: Actuals and budget
+
+	measure 'Variance %' = DIVIDE ( [Variance USD], [Budget to Date USD] )
+		formatString: 0.0%
+		displayFolder: Actuals and budget
+
+	measure 'Actuals YTD USD' = TOTALYTD ( [Actuals USD], DimDate[Date] )
+		formatString: \$#,0
+		displayFolder: Actuals and budget
+
+	measure 'Budget YTD USD' = TOTALYTD ( [Budget to Date USD], DimDate[Date] )
+		formatString: \$#,0
+		displayFolder: Actuals and budget
+
+	/// Year to date, like for like: stays YTD when a month is selected on a chart. Positive = overspend.
+	measure 'Variance YTD USD' = [Actuals YTD USD] - [Budget YTD USD]
+		formatString: \$#,0
+		displayFolder: Actuals and budget
+
+	measure 'Variance YTD %' = DIVIDE ( [Variance YTD USD], [Budget YTD USD] )
+		formatString: 0.0%
+		displayFolder: Actuals and budget
+
+	measure 'Full Year Budget USD' = CALCULATE ( [Budget USD], ALL ( DimDate ), VALUES ( DimDate[Year] ) )
+		formatString: \$#,0
+		displayFolder: Actuals and budget
+
+	measure 'Unallocated USD' = CALCULATE ( [Actuals USD], fact_allocated[portfolio_id] = "UNALLOC" )
+		formatString: \$#,0
+		displayFolder: Actuals and budget
+
+	measure 'Unallocated %' = DIVIDE ( [Unallocated USD], [Actuals USD] )
+		formatString: 0.0%
+		displayFolder: Actuals and budget
+
+	measure 'Keys Pending Review' = CALCULATE ( COUNTROWS ( fact_recon_exceptions ), fact_recon_exceptions[status] = "pending_review" )
+		formatString: #,0
+		displayFolder: Actuals and budget
+
+	measure 'Source GL USD' = SUM ( fact_gl_source[amount_usd] )
+		formatString: \$#,0
+		displayFolder: Actuals and budget
+
+	measure 'Control Difference USD' = [Source GL USD] - [Actuals USD]
+		formatString: \$#,0
+		displayFolder: Actuals and budget
+
+	measure 'Reconciliation Status' = IF ( ROUND ( [Control Difference USD], 2 ) = 0, "Ties to source GL", "Does not tie: check control totals" )
+		displayFolder: Actuals and budget
+
+	measure 'Data As Of' = "Actuals to " & FORMAT ( CALCULATE ( MAX ( fact_gl_source[date] ), ALL ( DimDate ) ), "mmm yyyy" )
+		displayFolder: Actuals and budget
+
+	measure 'Capitalized USD' = CALCULATE ( SUM ( fact_capitalization[capitalized_usd] ), fact_capitalization[is_actual] = TRUE () )
+		formatString: \$#,0
+		displayFolder: Phase 2: IGCS and showback
+
+	measure 'Planned Capitalization USD' = CALCULATE ( SUM ( fact_capitalization[capitalized_usd] ), fact_capitalization[is_actual] = FALSE () )
+		formatString: \$#,0
+		displayFolder: Phase 2: IGCS and showback
+
+	measure 'Capitalization Rate' = DIVIDE ( [Capitalized USD], [Actuals USD] )
+		formatString: 0.0%
+		displayFolder: Phase 2: IGCS and showback
+
+	measure 'IGCS Amortization USD' =
+			CALCULATE (
+			    SUM ( fact_pl_postings[amount_usd] ),
+			    fact_pl_postings[account] = "6810",
+			    fact_pl_postings[is_actual] = TRUE ()
+			)
+		formatString: \$#,0
+		displayFolder: Phase 2: IGCS and showback
+
+	measure 'IGCS Impairment USD' =
+			CALCULATE (
+			    SUM ( fact_pl_postings[amount_usd] ),
+			    fact_pl_postings[account] = "6820",
+			    fact_pl_postings[is_actual] = TRUE ()
+			)
+		formatString: \$#,0
+		displayFolder: Phase 2: IGCS and showback
+
+	/// Positive = IGCS improves EBITDA this period. Amortization and impairment sit below EBITDA.
+	measure 'EBITDA Effect of IGCS USD' = [Capitalized USD]
+		formatString: \$#,0
+		displayFolder: Phase 2: IGCS and showback
+
+	/// Net effect on operating profit: capitalized cost less amortization and impairment.
+	measure 'EBIT Effect of IGCS USD' = [Capitalized USD] - [IGCS Amortization USD] - [IGCS Impairment USD]
+		formatString: \$#,0
+		displayFolder: Phase 2: IGCS and showback
+
+	/// Outlook versions: actual months plus the plan of the forecast of record. Each month appears once in
+	/// fact_pl_postings (actual or planned), so nothing is counted twice.
+	measure 'EBITDA Effect of IGCS Outlook USD' = [Capitalized USD] + [Planned Capitalization USD]
+		formatString: \$#,0
+		displayFolder: Phase 2: IGCS and showback
+
+	measure 'EBIT Effect of IGCS Outlook USD' = - SUM ( fact_pl_postings[amount_usd] )
+		formatString: \$#,0
+		displayFolder: Phase 2: IGCS and showback
+
+	measure 'IT P&L Cost USD' =
+			[Actuals USD]
+			    + CALCULATE ( SUM ( fact_pl_postings[amount_usd] ), fact_pl_postings[is_actual] = TRUE () )
+		formatString: \$#,0
+		displayFolder: Phase 2: IGCS and showback
+
+	/// Closing net book value of the last closed month in the selection (actual months only).
+	measure 'Net Book Value USD' =
+			VAR lastClosed = CALCULATE ( MAX ( fact_asset_rollforward[date] ), fact_asset_rollforward[is_actual] = TRUE () )
+			RETURN
+			    CALCULATE (
+			        SUM ( fact_asset_rollforward[closing_usd] ),
+			        DimDate[Date] = lastClosed,
+			        fact_asset_rollforward[is_actual] = TRUE ()
+			    )
+		formatString: \$#,0
+		displayFolder: Phase 2: IGCS and showback
+
+	measure 'Amortization Outlook USD' =
+			CALCULATE (
+			    SUM ( fact_pl_postings[amount_usd] ),
+			    fact_pl_postings[account] IN { "6810", "6820" },
+			    fact_pl_postings[is_actual] = FALSE ()
+			)
+		formatString: \$#,0
+		displayFolder: Phase 2: IGCS and showback
+
+	measure 'Showback USD' = SUM ( fact_showback[amount_usd] )
+		formatString: \$#,0
+		displayFolder: Phase 2: IGCS and showback
+
+	measure 'Employees (avg)' =
+			AVERAGEX (
+			    VALUES ( DimDate[Period] ),
+			    CALCULATE ( SUM ( fact_allocation_keys[value] ), fact_allocation_keys[allocation_key] = "headcount" )
+			)
+		formatString: #,0
+		displayFolder: Phase 2: IGCS and showback
+
+	measure 'IT Cost per Employee (annualized)' = DIVIDE ( [Showback USD], [Employees (avg)] ) * DIVIDE ( 12, DISTINCTCOUNT ( fact_showback[period] ) )
+		formatString: \$#,0
+		displayFolder: Phase 2: IGCS and showback
+
+	measure 'Forecast USD' = CALCULATE ( SUM ( fact_forecast[amount_usd] ), dim_forecast_version[is_version_of_record] = TRUE () )
+		formatString: \$#,0
+		displayFolder: Milestone 1: forecast
+
+	measure 'Forecast Gross USD' = CALCULATE ( [Forecast USD], NOT fact_forecast[account] IN { "6900", "6810", "6820" } )
+		formatString: \$#,0
+		displayFolder: Milestone 1: forecast
+
+	/// Actuals for closed months plus the forecast of record for the rest: the full-year outlook with a Year slicer.
+	measure 'Outlook Gross USD' = [Actuals USD] + [Forecast Gross USD]
+		formatString: \$#,0
+		displayFolder: Milestone 1: forecast
+
+	/// Positive = overspend.
+	measure 'Outlook vs Budget USD' = [Outlook Gross USD] - [Full Year Budget USD]
+		formatString: \$#,0
+		displayFolder: Milestone 1: forecast
+
+	measure 'Outlook vs Budget %' = DIVIDE ( [Outlook vs Budget USD], [Full Year Budget USD] )
+		formatString: 0.0%
+		displayFolder: Milestone 1: forecast
+
+	measure 'Outlook P&L USD' = [IT P&L Cost USD] + [Forecast USD]
+		formatString: \$#,0
+		displayFolder: Milestone 1: forecast
+
+	/// P10-P90 band of the gross forecast of record, from a backtest of the whole forecast at 12 past cutoffs. Per
+	/// month it is the empirical band. Summed over several months it assumes errors move together (in the backtest
+	/// they are mostly a shared bias), so a full-year range is on the wide side. The band is for the company total,
+	/// so it stays blank when an entity, account, cost center or portfolio filter is on.
+	measure 'Forecast Gross P10 USD' =
+			IF (
+			    NOT ISCROSSFILTERED ( dim_entity ) && NOT ISCROSSFILTERED ( dim_account )
+			        && NOT ISCROSSFILTERED ( dim_cost_center ) && NOT ISCROSSFILTERED ( dim_portfolio ),
+			    SUM ( fact_forecast_band[p10_usd] )
+			)
+		formatString: \$#,0
+		displayFolder: Milestone 1: forecast
+
+	measure 'Forecast Gross P90 USD' =
+			IF (
+			    NOT ISCROSSFILTERED ( dim_entity ) && NOT ISCROSSFILTERED ( dim_account )
+			        && NOT ISCROSSFILTERED ( dim_cost_center ) && NOT ISCROSSFILTERED ( dim_portfolio ),
+			    SUM ( fact_forecast_band[p90_usd] )
+			)
+		formatString: \$#,0
+		displayFolder: Milestone 1: forecast
+
+	/// Accuracy of locked versions against the actuals booked since, gross accounts, both at the version's cutoff
+	/// rate (constant currency). Pick a version with a slicer on dim_forecast_version[version]. Each version is
+	/// measured on its own months, so these show only when one version is selected.
+	measure 'Version Forecast Gross USD' = IF ( HASONEVALUE ( dim_forecast_version[version] ), SUM ( fact_version_accuracy[forecast_usd] ) )
+		formatString: \$#,0
+		displayFolder: Milestone 1: forecast
+
+	measure 'Version Actual USD' = IF ( HASONEVALUE ( dim_forecast_version[version] ), SUM ( fact_version_accuracy[actual_usd] ) )
+		formatString: \$#,0
+		displayFolder: Milestone 1: forecast
+
+	measure 'Version Error %' = DIVIDE ( [Version Forecast Gross USD] - [Version Actual USD], [Version Actual USD] )          // positive = forecast too high
+		formatString: 0.0%
+		displayFolder: Milestone 1: forecast
+
+	measure 'Version WAPE' =
+			IF (
+			    HASONEVALUE ( dim_forecast_version[version] ),
+			    DIVIDE (
+			        SUMX ( fact_version_accuracy, ABS ( fact_version_accuracy[forecast_usd] - fact_version_accuracy[actual_usd] ) ),
+			        SUMX ( fact_version_accuracy, ABS ( fact_version_accuracy[actual_usd] ) )
+			    )
+			)
+		formatString: 0.0%
+		displayFolder: Milestone 1: forecast
+
+	/// Forecast workbench. Bands are per entity, account and method, so they show only for one of each.
+	measure 'Method Forecast USD' = SUM ( fact_forecast_methods[amount_usd] )
+		formatString: \$#,0
+		displayFolder: Milestone 1: forecast
+
+	measure 'Method P10 USD' =
+			IF (
+			    HASONEVALUE ( fact_forecast_methods[entity] ) && HASONEVALUE ( fact_forecast_methods[account] )
+			        && HASONEVALUE ( fact_forecast_methods[method] ),
+			    SUM ( fact_forecast_methods[p10_usd] )
+			)
+		formatString: \$#,0
+		displayFolder: Milestone 1: forecast
+
+	measure 'Method P90 USD' =
+			IF (
+			    HASONEVALUE ( fact_forecast_methods[entity] ) && HASONEVALUE ( fact_forecast_methods[account] )
+			        && HASONEVALUE ( fact_forecast_methods[method] ),
+			    SUM ( fact_forecast_methods[p90_usd] )
+			)
+		formatString: \$#,0
+		displayFolder: Milestone 1: forecast
+
+	/// Backtest WAPE of the forecast of record (whole pipeline). Pooled correctly across accounts: total absolute
+	/// error / total actuals.
+	measure 'Backtest WAPE' =
+			CALCULATE (
+			    DIVIDE ( SUM ( fact_forecast_accuracy[abs_error_usd] ), SUM ( fact_forecast_accuracy[actual_usd] ) ),
+			    fact_forecast_accuracy[basis] = "record"
+			)
+		formatString: 0.0%
+		displayFolder: Milestone 1: forecast
+
+	/// WAPE of each statistical method in the method comparison (use with method on rows).
+	measure 'Method Backtest WAPE' =
+			CALCULATE (
+			    DIVIDE ( SUM ( fact_forecast_accuracy[abs_error_usd] ), SUM ( fact_forecast_accuracy[actual_usd] ) ),
+			    fact_forecast_accuracy[basis] = "comparison"
+			)
+		formatString: 0.0%
+		displayFolder: Milestone 1: forecast
+
+	/// Scenario measures need one scenario selected (fact_scenario holds all four), so they stay blank otherwise.
+	measure 'Scenario Gross USD' =
+			IF (
+			    HASONEVALUE ( dim_scenario[scenario] ),
+			    CALCULATE ( SUM ( fact_scenario[amount_usd] ), NOT fact_scenario[account] IN { "6900", "6810", "6820" } )
+			)
+		formatString: \$#,0
+		displayFolder: Milestone 2: scenarios and risks and opportunities
+
+	measure 'Base Gross USD' = CALCULATE ( SUM ( fact_scenario[amount_usd] ), REMOVEFILTERS ( dim_scenario ), dim_scenario[scenario] = "Base", NOT fact_scenario[account] IN { "6900", "6810", "6820" } )
+		formatString: \$#,0
+		displayFolder: Milestone 2: scenarios and risks and opportunities
+
+	measure 'Scenario vs Base USD' = IF ( HASONEVALUE ( dim_scenario[scenario] ), [Scenario Gross USD] - [Base Gross USD] )          // positive = more cost than base
+		formatString: \$#,0
+		displayFolder: Milestone 2: scenarios and risks and opportunities
+
+	measure 'Scenario Gross vs Budget USD' = IF ( HASONEVALUE ( dim_scenario[scenario] ), [Scenario Gross USD] - [Full Year Budget USD] )          // positive = overspend
+		formatString: \$#,0
+		displayFolder: Milestone 2: scenarios and risks and opportunities
+
+	/// IT cost charged to EBITDA: everything except hardware depreciation (6800), IGCS amortization (6810) and
+	/// impairment (6820); the capitalization credit (6900) is in. The same measure as the web app's tiles.
+	measure 'Scenario IT Cost in EBITDA USD' =
+			IF (
+			    HASONEVALUE ( dim_scenario[scenario] ),
+			    CALCULATE ( SUM ( fact_scenario[amount_usd] ), NOT fact_scenario[account] IN { "6800", "6810", "6820" } )
+			)
+		formatString: \$#,0
+		displayFolder: Milestone 2: scenarios and risks and opportunities
+
+	measure 'Base IT Cost in EBITDA USD' = CALCULATE ( SUM ( fact_scenario[amount_usd] ), REMOVEFILTERS ( dim_scenario ), dim_scenario[scenario] = "Base", NOT fact_scenario[account] IN { "6800", "6810", "6820" } )
+		formatString: \$#,0
+		displayFolder: Milestone 2: scenarios and risks and opportunities
+
+	/// Bridge from base to scenario, by driver (use step and label on the axis of a waterfall chart, step 0 = total).
+	/// Filter fact_scenario_bridge[year] to one year. Positive = profit up.
+	measure 'Scenario EBITDA Effect USD' =
+			IF (
+			    HASONEVALUE ( dim_scenario[scenario] ),
+			    CALCULATE ( SUM ( fact_scenario_bridge[ebitda_effect_usd] ), fact_scenario_bridge[step] > 0 )
+			)
+		formatString: \$#,0
+		displayFolder: Milestone 2: scenarios and risks and opportunities
+
+	measure 'Scenario EBIT Effect USD' =
+			IF (
+			    HASONEVALUE ( dim_scenario[scenario] ),
+			    CALCULATE ( SUM ( fact_scenario_bridge[ebit_effect_usd] ), fact_scenario_bridge[step] > 0 )
+			)
+		formatString: \$#,0
+		displayFolder: Milestone 2: scenarios and risks and opportunities
+
+	/// Whole-scenario effect (step 0 of the bridge), for cards.
+	measure 'Scenario EBITDA Effect Total USD' =
+			IF (
+			    HASONEVALUE ( dim_scenario[scenario] ),
+			    CALCULATE ( SUM ( fact_scenario_bridge[ebitda_effect_usd] ), fact_scenario_bridge[step] = 0 )
+			)
+		formatString: \$#,0
+		displayFolder: Milestone 2: scenarios and risks and opportunities
+
+	measure 'Scenario EBIT Effect Total USD' =
+			IF (
+			    HASONEVALUE ( dim_scenario[scenario] ),
+			    CALCULATE ( SUM ( fact_scenario_bridge[ebit_effect_usd] ), fact_scenario_bridge[step] = 0 )
+			)
+		formatString: \$#,0
+		displayFolder: Milestone 2: scenarios and risks and opportunities
+
+	/// Risks and opportunities not in the forecast. Risks are positive cost, opportunities negative.
+	measure 'Risks USD' = CALCULATE ( SUM ( fact_risk_opportunity_months[amount_usd] ), fact_risk_opportunity_months[type] = "risk" )
+		formatString: \$#,0
+		displayFolder: Milestone 2: scenarios and risks and opportunities
+
+	measure 'Opportunities USD' = - CALCULATE ( SUM ( fact_risk_opportunity_months[amount_usd] ), fact_risk_opportunity_months[type] = "opportunity" )
+		formatString: \$#,0
+		displayFolder: Milestone 2: scenarios and risks and opportunities
+
+	/// Full amount if the item happens, signed like the web app: risk = cost up (+), opportunity = cost down (-).
+	measure 'R&O Amount USD' = SUM ( fact_risk_opportunity_months[amount_usd] )
+		formatString: \$#,0
+		displayFolder: Milestone 2: scenarios and risks and opportunities
+
+	measure 'Net Expected R&O USD' = SUM ( fact_risk_opportunity_months[expected_usd] )
+		formatString: \$#,0
+		displayFolder: Milestone 2: scenarios and risks and opportunities
+
+	/// The outlook as a range on IT cost in EBITDA (the forecast of record, before any capitalization of the items),
+	/// the same basis as the web app: expected (probability-weighted), worst case (every risk), best case (every
+	/// opportunity). Filter to one year: the register covers FY2027.
+	measure 'Outlook Expected USD' = [Base IT Cost in EBITDA USD] + [Net Expected R&O USD]
+		formatString: \$#,0
+		displayFolder: Milestone 2: scenarios and risks and opportunities
+
+	measure 'Outlook Worst Case USD' = [Base IT Cost in EBITDA USD] + [Risks USD]
+		formatString: \$#,0
+		displayFolder: Milestone 2: scenarios and risks and opportunities
+
+	measure 'Outlook Best Case USD' = [Base IT Cost in EBITDA USD] - [Opportunities USD]
+		formatString: \$#,0
+		displayFolder: Milestone 2: scenarios and risks and opportunities
+
+	column Measures
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Measures
+
+	partition _Measures = m
+		mode: import
+		source =
+			let
+			    Source = #table(type table [Measures = text], {})
+			in
+			    Source

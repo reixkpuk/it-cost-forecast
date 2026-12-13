@@ -1,0 +1,34 @@
+table dim_scenario
+
+	column scenario
+		dataType: string
+		summarizeBy: none
+		sourceColumn: scenario
+
+	column name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: name
+
+	column description
+		dataType: string
+		summarizeBy: none
+		sourceColumn: description
+
+	column drivers
+		dataType: string
+		summarizeBy: none
+		sourceColumn: drivers
+
+	column sort_order
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	partition dim_scenario = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("dim_scenario.csv", {{"scenario", type text}, {"name", type text}, {"description", type text}, {"drivers", type text}, {"sort_order", Int64.Type}})
+			in
+			    Source

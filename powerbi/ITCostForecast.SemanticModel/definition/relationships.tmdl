@@ -1,0 +1,219 @@
+relationship fact_allocated_date_DimDate
+	fromColumn: fact_allocated.date
+	toColumn: DimDate.Date
+
+relationship fact_budget_date_DimDate
+	fromColumn: fact_budget.date
+	toColumn: DimDate.Date
+
+relationship fact_gl_source_date_DimDate
+	fromColumn: fact_gl_source.date
+	toColumn: DimDate.Date
+
+relationship fact_recon_exceptions_date_DimDate
+	fromColumn: fact_recon_exceptions.date
+	toColumn: DimDate.Date
+
+relationship control_totals_date_DimDate
+	fromColumn: control_totals.date
+	toColumn: DimDate.Date
+
+relationship fact_capitalization_date_DimDate
+	fromColumn: fact_capitalization.date
+	toColumn: DimDate.Date
+
+relationship fact_asset_rollforward_date_DimDate
+	fromColumn: fact_asset_rollforward.date
+	toColumn: DimDate.Date
+
+relationship fact_pl_postings_date_DimDate
+	fromColumn: fact_pl_postings.date
+	toColumn: DimDate.Date
+
+relationship fact_showback_date_DimDate
+	fromColumn: fact_showback.date
+	toColumn: DimDate.Date
+
+relationship fact_allocation_keys_date_DimDate
+	fromColumn: fact_allocation_keys.date
+	toColumn: DimDate.Date
+
+relationship fact_forecast_date_DimDate
+	fromColumn: fact_forecast.date
+	toColumn: DimDate.Date
+
+relationship fact_forecast_methods_date_DimDate
+	fromColumn: fact_forecast_methods.date
+	toColumn: DimDate.Date
+
+relationship fact_forecast_band_date_DimDate
+	fromColumn: fact_forecast_band.date
+	toColumn: DimDate.Date
+
+relationship fact_version_accuracy_date_DimDate
+	fromColumn: fact_version_accuracy.date
+	toColumn: DimDate.Date
+
+relationship fact_scenario_date_DimDate
+	fromColumn: fact_scenario.date
+	toColumn: DimDate.Date
+
+relationship fact_risk_opportunity_months_date_DimDate
+	fromColumn: fact_risk_opportunity_months.date
+	toColumn: DimDate.Date
+
+relationship fact_allocated_entity_dim_entity
+	fromColumn: fact_allocated.entity
+	toColumn: dim_entity.entity
+
+relationship fact_budget_entity_dim_entity
+	fromColumn: fact_budget.entity
+	toColumn: dim_entity.entity
+
+relationship fact_gl_source_entity_dim_entity
+	fromColumn: fact_gl_source.entity
+	toColumn: dim_entity.entity
+
+relationship control_totals_entity_dim_entity
+	fromColumn: control_totals.entity
+	toColumn: dim_entity.entity
+
+relationship fact_capitalization_entity_dim_entity
+	fromColumn: fact_capitalization.entity
+	toColumn: dim_entity.entity
+
+relationship fact_pl_postings_entity_dim_entity
+	fromColumn: fact_pl_postings.entity
+	toColumn: dim_entity.entity
+
+relationship fact_forecast_entity_dim_entity
+	fromColumn: fact_forecast.entity
+	toColumn: dim_entity.entity
+
+relationship fact_forecast_methods_entity_dim_entity
+	fromColumn: fact_forecast_methods.entity
+	toColumn: dim_entity.entity
+
+relationship fact_version_accuracy_entity_dim_entity
+	fromColumn: fact_version_accuracy.entity
+	toColumn: dim_entity.entity
+
+relationship fact_scenario_entity_dim_entity
+	fromColumn: fact_scenario.entity
+	toColumn: dim_entity.entity
+
+relationship fact_allocated_account_dim_account
+	fromColumn: fact_allocated.account
+	toColumn: dim_account.account
+
+relationship fact_budget_account_dim_account
+	fromColumn: fact_budget.account
+	toColumn: dim_account.account
+
+relationship fact_gl_source_account_dim_account
+	fromColumn: fact_gl_source.account
+	toColumn: dim_account.account
+
+relationship fact_capitalization_account_dim_account
+	fromColumn: fact_capitalization.account
+	toColumn: dim_account.account
+
+relationship fact_pl_postings_account_dim_account
+	fromColumn: fact_pl_postings.account
+	toColumn: dim_account.account
+
+relationship fact_forecast_account_dim_account
+	fromColumn: fact_forecast.account
+	toColumn: dim_account.account
+
+relationship fact_forecast_methods_account_dim_account
+	fromColumn: fact_forecast_methods.account
+	toColumn: dim_account.account
+
+relationship fact_forecast_accuracy_account_dim_account
+	fromColumn: fact_forecast_accuracy.account
+	toColumn: dim_account.account
+
+relationship fact_version_accuracy_account_dim_account
+	fromColumn: fact_version_accuracy.account
+	toColumn: dim_account.account
+
+relationship fact_scenario_account_dim_account
+	fromColumn: fact_scenario.account
+	toColumn: dim_account.account
+
+relationship fact_allocated_cost_center_dim_cost_center
+	fromColumn: fact_allocated.cost_center
+	toColumn: dim_cost_center.cost_center
+
+relationship fact_budget_cost_center_dim_cost_center
+	fromColumn: fact_budget.cost_center
+	toColumn: dim_cost_center.cost_center
+
+relationship fact_gl_source_cost_center_dim_cost_center
+	fromColumn: fact_gl_source.cost_center
+	toColumn: dim_cost_center.cost_center
+
+relationship fact_forecast_cost_center_dim_cost_center
+	fromColumn: fact_forecast.cost_center
+	toColumn: dim_cost_center.cost_center
+
+relationship fact_allocated_portfolio_id_dim_portfolio
+	fromColumn: fact_allocated.portfolio_id
+	toColumn: dim_portfolio.portfolio_id
+
+relationship fact_budget_portfolio_id_dim_portfolio
+	fromColumn: fact_budget.portfolio_id
+	toColumn: dim_portfolio.portfolio_id
+
+relationship fact_capitalization_portfolio_id_dim_portfolio
+	fromColumn: fact_capitalization.portfolio_id
+	toColumn: dim_portfolio.portfolio_id
+
+relationship fact_pl_postings_portfolio_id_dim_portfolio
+	fromColumn: fact_pl_postings.portfolio_id
+	toColumn: dim_portfolio.portfolio_id
+
+relationship fact_showback_portfolio_id_dim_portfolio
+	fromColumn: fact_showback.portfolio_id
+	toColumn: dim_portfolio.portfolio_id
+
+relationship fact_forecast_portfolio_id_dim_portfolio
+	fromColumn: fact_forecast.portfolio_id
+	toColumn: dim_portfolio.portfolio_id
+
+relationship fact_capitalization_asset_id_dim_asset
+	fromColumn: fact_capitalization.asset_id
+	toColumn: dim_asset.asset_id
+
+relationship fact_asset_rollforward_asset_id_dim_asset
+	fromColumn: fact_asset_rollforward.asset_id
+	toColumn: dim_asset.asset_id
+
+relationship fact_showback_business_unit_dim_business_unit
+	fromColumn: fact_showback.business_unit
+	toColumn: dim_business_unit.business_unit
+
+relationship fact_allocation_keys_business_unit_dim_business_unit
+	fromColumn: fact_allocation_keys.business_unit
+	toColumn: dim_business_unit.business_unit
+
+relationship fact_forecast_version_dim_forecast_version
+	fromColumn: fact_forecast.version
+	toColumn: dim_forecast_version.version
+
+relationship fact_version_accuracy_version_dim_forecast_version
+	fromColumn: fact_version_accuracy.version
+	toColumn: dim_forecast_version.version
+
+relationship fact_scenario_scenario_dim_scenario
+	fromColumn: fact_scenario.scenario
+	toColumn: dim_scenario.scenario
+
+relationship fact_scenario_bridge_scenario_dim_scenario
+	fromColumn: fact_scenario_bridge.scenario
+	toColumn: dim_scenario.scenario
+
+relationship fact_risk_opportunity_months_item_id_log_risks_opportunities
+	fromColumn: fact_risk_opportunity_months.item_id
+	toColumn: log_risks_opportunities.item_id

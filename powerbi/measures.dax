@@ -1,20 +1,8 @@
-// Date table: Modeling > New table, paste this, then Table tools > Mark as date table > Date.
-DimDate =
-VAR firstDate = MIN ( dim_period[date] )
-VAR lastDate = EOMONTH ( MAX ( dim_period[date] ), 0 )
-RETURN
-    ADDCOLUMNS (
-        CALENDAR ( firstDate, lastDate ),
-        "Year", YEAR ( [Date] ),
-        "Quarter", "Q" & QUARTER ( [Date] ),
-        "Month", FORMAT ( [Date], "mmm" ),
-        "Month No", MONTH ( [Date] ),
-        "Period", FORMAT ( [Date], "yyyy-mm" ),
-        "IsActual", LOOKUPVALUE ( dim_period[is_actual], dim_period[period], FORMAT ( [Date], "yyyy-mm" ) )
-    )
-
-// DAX measures for the phase 1 report. Create a table called _Measures (Enter data, one empty column),
-// then add each measure to it: Modeling > New measure, paste one block at a time.
+// DAX measures of the Power BI report. scripts/build-powerbi.ts reads this file and writes them into the
+// _Measures table of powerbi/ITCostForecast.SemanticModel: each "// ==== Section ====" line becomes a
+// display folder, and comment lines right above a measure become its description.
+// The date table (DimDate) is built in Power Query by the generator from dim_period and marked as the
+// date table: Date, Year, Quarter, Month, Month No, Month Start, Period, IsActual.
 
 Actuals USD = SUM ( fact_allocated[final_usd] )
 
@@ -31,6 +19,11 @@ Variance % = DIVIDE ( [Variance USD], [Budget to Date USD] )
 Actuals YTD USD = TOTALYTD ( [Actuals USD], DimDate[Date] )
 
 Budget YTD USD = TOTALYTD ( [Budget to Date USD], DimDate[Date] )
+
+// Year to date, like for like: stays YTD when a month is selected on a chart. Positive = overspend.
+Variance YTD USD = [Actuals YTD USD] - [Budget YTD USD]
+
+Variance YTD % = DIVIDE ( [Variance YTD USD], [Budget YTD USD] )
 
 Full Year Budget USD =
 CALCULATE ( [Budget USD], ALL ( DimDate ), VALUES ( DimDate[Year] ) )
@@ -96,10 +89,15 @@ IT P&L Cost USD =
 [Actuals USD]
     + CALCULATE ( SUM ( fact_pl_postings[amount_usd] ), fact_pl_postings[is_actual] = TRUE () )
 
+// Closing net book value of the last closed month in the selection (actual months only).
 Net Book Value USD =
-VAR lastDate = MAX ( DimDate[Date] )
+VAR lastClosed = CALCULATE ( MAX ( fact_asset_rollforward[date] ), fact_asset_rollforward[is_actual] = TRUE () )
 RETURN
-    CALCULATE ( SUM ( fact_asset_rollforward[closing_usd] ), DimDate[Date] = EOMONTH ( lastDate, -1 ) + 1 )
+    CALCULATE (
+        SUM ( fact_asset_rollforward[closing_usd] ),
+        DimDate[Date] = lastClosed,
+        fact_asset_rollforward[is_actual] = TRUE ()
+    )
 
 Amortization Outlook USD =
 CALCULATE (
@@ -214,20 +212,59 @@ CALCULATE (
 // fact_scenario holds the version of record under each scenario (Base, Upside, Downside, Savings levers).
 // Pick scenarios with a slicer on dim_scenario[name]; Base is always available for the comparison.
 
+// Scenario measures need one scenario selected (fact_scenario holds all four), so they stay blank otherwise.
 Scenario Gross USD =
-CALCULATE ( SUM ( fact_scenario[amount_usd] ), NOT fact_scenario[account] IN { "6900", "6810", "6820" } )
+IF (
+    HASONEVALUE ( dim_scenario[scenario] ),
+    CALCULATE ( SUM ( fact_scenario[amount_usd] ), NOT fact_scenario[account] IN { "6900", "6810", "6820" } )
+)
 
 Base Gross USD =
-CALCULATE ( [Scenario Gross USD], dim_scenario[scenario] = "Base" )
+CALCULATE ( SUM ( fact_scenario[amount_usd] ), REMOVEFILTERS ( dim_scenario ), dim_scenario[scenario] = "Base", NOT fact_scenario[account] IN { "6900", "6810", "6820" } )
 
-Scenario vs Base USD = [Scenario Gross USD] - [Base Gross USD]          // positive = more cost than base
+Scenario vs Base USD =
+IF ( HASONEVALUE ( dim_scenario[scenario] ), [Scenario Gross USD] - [Base Gross USD] )          // positive = more cost than base
+
+Scenario Gross vs Budget USD =
+IF ( HASONEVALUE ( dim_scenario[scenario] ), [Scenario Gross USD] - [Full Year Budget USD] )          // positive = overspend
+
+// IT cost charged to EBITDA: everything except hardware depreciation (6800), IGCS amortization (6810) and
+// impairment (6820); the capitalization credit (6900) is in. The same measure as the web app's tiles.
+Scenario IT Cost in EBITDA USD =
+IF (
+    HASONEVALUE ( dim_scenario[scenario] ),
+    CALCULATE ( SUM ( fact_scenario[amount_usd] ), NOT fact_scenario[account] IN { "6800", "6810", "6820" } )
+)
+
+Base IT Cost in EBITDA USD =
+CALCULATE ( SUM ( fact_scenario[amount_usd] ), REMOVEFILTERS ( dim_scenario ), dim_scenario[scenario] = "Base", NOT fact_scenario[account] IN { "6800", "6810", "6820" } )
 
 // Bridge from base to scenario, by driver (use step and label on the axis of a waterfall chart, step 0 = total).
+// Filter fact_scenario_bridge[year] to one year. Positive = profit up.
 Scenario EBITDA Effect USD =
-CALCULATE ( SUM ( fact_scenario_bridge[ebitda_effect_usd] ), fact_scenario_bridge[step] > 0 )
+IF (
+    HASONEVALUE ( dim_scenario[scenario] ),
+    CALCULATE ( SUM ( fact_scenario_bridge[ebitda_effect_usd] ), fact_scenario_bridge[step] > 0 )
+)
 
 Scenario EBIT Effect USD =
-CALCULATE ( SUM ( fact_scenario_bridge[ebit_effect_usd] ), fact_scenario_bridge[step] > 0 )
+IF (
+    HASONEVALUE ( dim_scenario[scenario] ),
+    CALCULATE ( SUM ( fact_scenario_bridge[ebit_effect_usd] ), fact_scenario_bridge[step] > 0 )
+)
+
+// Whole-scenario effect (step 0 of the bridge), for cards.
+Scenario EBITDA Effect Total USD =
+IF (
+    HASONEVALUE ( dim_scenario[scenario] ),
+    CALCULATE ( SUM ( fact_scenario_bridge[ebitda_effect_usd] ), fact_scenario_bridge[step] = 0 )
+)
+
+Scenario EBIT Effect Total USD =
+IF (
+    HASONEVALUE ( dim_scenario[scenario] ),
+    CALCULATE ( SUM ( fact_scenario_bridge[ebit_effect_usd] ), fact_scenario_bridge[step] = 0 )
+)
 
 // Risks and opportunities not in the forecast. Risks are positive cost, opportunities negative.
 Risks USD =
@@ -236,9 +273,14 @@ CALCULATE ( SUM ( fact_risk_opportunity_months[amount_usd] ), fact_risk_opportun
 Opportunities USD =
 - CALCULATE ( SUM ( fact_risk_opportunity_months[amount_usd] ), fact_risk_opportunity_months[type] = "opportunity" )
 
+// Full amount if the item happens, signed like the web app: risk = cost up (+), opportunity = cost down (-).
+R&O Amount USD = SUM ( fact_risk_opportunity_months[amount_usd] )
+
 Net Expected R&O USD = SUM ( fact_risk_opportunity_months[expected_usd] )
 
-// The outlook as a range: expected (probability-weighted), worst case (every risk), best case (every opportunity).
-Outlook Expected USD = [Outlook Gross USD] + [Net Expected R&O USD]
-Outlook Worst Case USD = [Outlook Gross USD] + [Risks USD]
-Outlook Best Case USD = [Outlook Gross USD] - [Opportunities USD]
+// The outlook as a range on IT cost in EBITDA (the forecast of record, before any capitalization of the
+// items), the same basis as the web app: expected (probability-weighted), worst case (every risk),
+// best case (every opportunity). Filter to one year: the register covers FY2027.
+Outlook Expected USD = [Base IT Cost in EBITDA USD] + [Net Expected R&O USD]
+Outlook Worst Case USD = [Base IT Cost in EBITDA USD] + [Risks USD]
+Outlook Best Case USD = [Base IT Cost in EBITDA USD] - [Opportunities USD]

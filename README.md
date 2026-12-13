@@ -12,7 +12,8 @@ All data is generated. No real company data is used.
 | 2 | IGCS capitalization (IAS 38), asset roll-forward, showback to business units | Done |
 | 3 | Forecasting with backtests and locked monthly versions | Done |
 | 4 | Scenarios, risks and opportunities, AI assistant | Done: engine and web app pages |
-| 5 | Executive web app and demo polish | Planned |
+| 5 | Power BI report: 8 pages, opens ready-made | Done: generated and checked; screenshots next |
+| 6 | Executive web app and demo polish | Planned |
 
 ## What phase 1 does
 
@@ -150,6 +151,7 @@ npm ci
 npm test              # property tests: allocated totals always equal the source GL
 npm run build:data    # writes the star-schema CSVs to data/; fails if controls, showback or locked versions break
 npm run lock:versions # records the hash of each forecast version (only for a deliberate, explained change)
+npm run build:powerbi # writes the Power BI project (model and pages) from powerbi/queries.pq and measures.dax
 npm run dev:web       # the web app on a local dev server
 npm run build:web     # static build of the web app in web/dist (relative paths, works from any folder)
 npm run preview:web   # serves the static build locally
@@ -185,7 +187,9 @@ GitHub Actions (`.github/workflows/build-data.yml`) runs the type check and the 
 
 ## Power BI
 
-See [`powerbi/GUIDE.md`](powerbi/GUIDE.md). It builds the starter report in the free Power BI Desktop, using the CSVs in this repository.
+Open `powerbi/ITCostForecast.pbip` in the free Power BI Desktop and choose **Refresh**: the model, 66 measures and 8 pages are already in the files. The data comes from the CSVs in `data/` on GitHub (`main`), so a change shows in the report after it is pushed and CI has rebuilt the data. See [`powerbi/GUIDE.md`](powerbi/GUIDE.md) for the steps and the numbers each page should show.
+
+The project is generated from `powerbi/queries.pq` and `powerbi/measures.dax` by `npm run build:powerbi`, and `test/powerbi.test.ts` keeps the committed files in step with the generator.
 
 ## Project structure
 
@@ -194,9 +198,9 @@ src/engine/       calculation engine (TypeScript): generator, reconciliation, as
                   forecast, scenarios, risks and opportunities
 src/ai/           AI assistant: adjustment format and checks, system prompt, demo answers, Claude API client
 web/              web app (React, Vite, ECharts): scenarios and AI assistant pages
-scripts/          build-data (CSV build), lock-versions, approve-closed-months (demo approvals)
+scripts/          build-data (CSV build), build-powerbi (Power BI project), lock-versions, approve-closed-months
 test/             unit and property tests (Vitest, fast-check)
 config/           FP&A approvals, forecast method per account, locked version hashes, risks and opportunities
 data/             generated star-schema CSVs (built by CI)
-powerbi/          Power Query, DAX and the step-by-step report guide
+powerbi/          Power BI project (ITCostForecast.pbip), its Power Query and DAX sources, and the guide
 ```

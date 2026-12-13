@@ -1,0 +1,51 @@
+table fact_budget
+
+	column entity
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: entity
+
+	column account
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: account
+
+	column cost_center
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: cost_center
+
+	column portfolio_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+	column period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period
+
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column amount_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: amount_usd
+
+	partition fact_budget = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("fact_budget.csv", {{"entity", type text}, {"account", type text}, {"cost_center", type text}, {"portfolio_id", type text}, {"period", type text}, {"date", type date}, {"amount_usd", type number}})
+			in
+			    Source

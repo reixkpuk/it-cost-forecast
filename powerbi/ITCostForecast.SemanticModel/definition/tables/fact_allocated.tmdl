@@ -1,0 +1,84 @@
+table fact_allocated
+
+	column entity
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: entity
+
+	column currency
+		dataType: string
+		summarizeBy: none
+		sourceColumn: currency
+
+	column account
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: account
+
+	column cost_center
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: cost_center
+
+	column portfolio_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+	column period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period
+
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column original_lc
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: original_lc
+
+	column allocated_variance_lc
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: allocated_variance_lc
+
+	column final_lc
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: final_lc
+
+	column final_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: final_usd
+
+	column rule
+		dataType: string
+		summarizeBy: none
+		sourceColumn: rule
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	partition fact_allocated = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("fact_allocated.csv", {{"entity", type text}, {"currency", type text}, {"account", type text}, {"cost_center", type text}, {"portfolio_id", type text}, {"period", type text}, {"date", type date}, {"original_lc", type number}, {"allocated_variance_lc", type number}, {"final_lc", type number}, {"final_usd", type number}, {"rule", type text}, {"status", type text}})
+			in
+			    Source

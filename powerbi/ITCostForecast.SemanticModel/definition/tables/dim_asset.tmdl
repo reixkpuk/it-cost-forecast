@@ -1,0 +1,59 @@
+table dim_asset
+
+	column asset_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: asset_id
+
+	column asset_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: asset_type
+
+	column entity
+		dataType: string
+		summarizeBy: none
+		sourceColumn: entity
+
+	column currency
+		dataType: string
+		summarizeBy: none
+		sourceColumn: currency
+
+	column portfolio_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+	column cost_center
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cost_center
+
+	column dev_start
+		dataType: string
+		summarizeBy: none
+		sourceColumn: dev_start
+
+	column available_for_use
+		dataType: string
+		summarizeBy: none
+		sourceColumn: available_for_use
+
+	column useful_life_months
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: useful_life_months
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	partition dim_asset = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("dim_asset.csv", {{"asset_id", type text}, {"asset_type", type text}, {"entity", type text}, {"currency", type text}, {"portfolio_id", type text}, {"cost_center", type text}, {"dev_start", type text}, {"available_for_use", type text}, {"useful_life_months", Int64.Type}, {"status", type text}})
+			in
+			    Source

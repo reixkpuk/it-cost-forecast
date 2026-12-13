@@ -1,0 +1,106 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p01_outlook_v07",
+  "position": {
+    "x": 24,
+    "y": 512,
+    "z": 6000,
+    "width": 740,
+    "height": 170,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "multiRowCard",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Forecast Gross P10 USD"
+                }
+              },
+              "queryRef": "_Measures.Forecast Gross P10 USD",
+              "nativeQueryRef": "Forecast Gross P10 USD",
+              "displayName": "Forecast P10 (forecast months)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Forecast Gross P90 USD"
+                }
+              },
+              "queryRef": "_Measures.Forecast Gross P90 USD",
+              "nativeQueryRef": "Forecast Gross P90 USD",
+              "displayName": "Forecast P90 (forecast months)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "EBITDA Effect of IGCS Outlook USD"
+                }
+              },
+              "queryRef": "_Measures.EBITDA Effect of IGCS Outlook USD",
+              "nativeQueryRef": "EBITDA Effect of IGCS Outlook USD",
+              "displayName": "IGCS effect on EBITDA"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "EBIT Effect of IGCS Outlook USD"
+                }
+              },
+              "queryRef": "_Measures.EBIT Effect of IGCS Outlook USD",
+              "nativeQueryRef": "EBIT Effect of IGCS Outlook USD",
+              "displayName": "IGCS effect on EBIT"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Forecast range and IGCS effect'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

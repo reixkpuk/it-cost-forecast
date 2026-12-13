@@ -1,0 +1,19 @@
+table dim_business_unit
+
+	column business_unit
+		dataType: string
+		summarizeBy: none
+		sourceColumn: business_unit
+
+	column name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: name
+
+	partition dim_business_unit = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("dim_business_unit.csv", {{"business_unit", type text}, {"name", type text}})
+			in
+			    Source

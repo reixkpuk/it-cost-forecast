@@ -1,0 +1,98 @@
+table fact_asset_rollforward
+
+	column asset_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: asset_id
+
+	column period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period
+
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column opening_lc
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: opening_lc
+
+	column additions_lc
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: additions_lc
+
+	column amortization_lc
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: amortization_lc
+
+	column impairment_lc
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: impairment_lc
+
+	column closing_lc
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: closing_lc
+
+	column opening_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: opening_usd
+
+	column additions_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: additions_usd
+
+	column amortization_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: amortization_usd
+
+	column impairment_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: impairment_usd
+
+	column fx_difference_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: fx_difference_usd
+
+	column closing_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: closing_usd
+
+	column is_actual
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_actual
+
+	partition fact_asset_rollforward = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("fact_asset_rollforward.csv", {{"asset_id", type text}, {"period", type text}, {"date", type date}, {"opening_lc", type number}, {"additions_lc", type number}, {"amortization_lc", type number}, {"impairment_lc", type number}, {"closing_lc", type number}, {"opening_usd", type number}, {"additions_usd", type number}, {"amortization_usd", type number}, {"impairment_usd", type number}, {"fx_difference_usd", type number}, {"closing_usd", type number}, {"is_actual", type logical}})
+			in
+			    Source

@@ -1,0 +1,50 @@
+table fact_showback
+
+	column portfolio_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+	column business_unit
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: business_unit
+
+	column period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period
+
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column allocation_key
+		dataType: string
+		summarizeBy: none
+		sourceColumn: allocation_key
+
+	column key_share
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: key_share
+
+	column amount_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: amount_usd
+
+	partition fact_showback = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("fact_showback.csv", {{"portfolio_id", type text}, {"business_unit", type text}, {"period", type text}, {"date", type date}, {"allocation_key", type text}, {"key_share", type number}, {"amount_usd", type number}})
+			in
+			    Source

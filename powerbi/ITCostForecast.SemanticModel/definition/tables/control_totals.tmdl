@@ -1,0 +1,50 @@
+table control_totals
+
+	column entity
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: entity
+
+	column period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period
+
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column source_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: source_usd
+
+	column allocated_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: allocated_usd
+
+	column difference_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: difference_usd
+
+	column ties
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: ties
+
+	partition control_totals = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("control_totals.csv", {{"entity", type text}, {"period", type text}, {"date", type date}, {"source_usd", type number}, {"allocated_usd", type number}, {"difference_usd", type number}, {"ties", type logical}})
+			in
+			    Source

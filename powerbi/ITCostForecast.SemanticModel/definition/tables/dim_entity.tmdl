@@ -1,0 +1,34 @@
+table dim_entity
+
+	column entity
+		dataType: string
+		summarizeBy: none
+		sourceColumn: entity
+
+	column name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: name
+
+	column country
+		dataType: string
+		summarizeBy: none
+		sourceColumn: country
+
+	column region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: region
+
+	column currency
+		dataType: string
+		summarizeBy: none
+		sourceColumn: currency
+
+	partition dim_entity = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("dim_entity.csv", {{"entity", type text}, {"name", type text}, {"country", type text}, {"region", type text}, {"currency", type text}})
+			in
+			    Source

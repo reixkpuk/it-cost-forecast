@@ -1,0 +1,71 @@
+table fact_forecast_methods
+
+	column version
+		dataType: string
+		summarizeBy: none
+		sourceColumn: version
+
+	column entity
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: entity
+
+	column account
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: account
+
+	column method
+		dataType: string
+		summarizeBy: none
+		sourceColumn: method
+
+	column period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period
+
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column amount_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: amount_usd
+
+	column p10_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: p10_usd
+
+	column p90_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: p90_usd
+
+	column is_selected
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_selected
+
+	column band_source
+		dataType: string
+		summarizeBy: none
+		sourceColumn: band_source
+
+	partition fact_forecast_methods = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("fact_forecast_methods.csv", {{"version", type text}, {"entity", type text}, {"account", type text}, {"method", type text}, {"period", type text}, {"date", type date}, {"amount_usd", type number}, {"p10_usd", type number}, {"p90_usd", type number}, {"is_selected", type logical}, {"band_source", type text}})
+			in
+			    Source

@@ -1,0 +1,50 @@
+table dim_forecast_version
+
+	column version
+		dataType: string
+		summarizeBy: none
+		sourceColumn: version
+
+	column cutoff
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cutoff
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column locked_by
+		dataType: string
+		summarizeBy: none
+		sourceColumn: locked_by
+
+	column is_version_of_record
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_version_of_record
+
+	column lines
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: lines
+
+	column sha256
+		dataType: string
+		summarizeBy: none
+		sourceColumn: sha256
+
+	partition dim_forecast_version = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("dim_forecast_version.csv", {{"version", type text}, {"cutoff", type text}, {"date", type date}, {"status", type text}, {"locked_by", type text}, {"is_version_of_record", type logical}, {"lines", Int64.Type}, {"sha256", type text}})
+			in
+			    Source

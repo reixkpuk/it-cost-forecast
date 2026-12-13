@@ -1,0 +1,59 @@
+table fact_forecast_band
+
+	column version
+		dataType: string
+		summarizeBy: none
+		sourceColumn: version
+
+	column period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period
+
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column horizon
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: horizon
+
+	column forecast_gross_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: forecast_gross_usd
+
+	column p10_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: p10_usd
+
+	column p90_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: p90_usd
+
+	column backtest_points
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: backtest_points
+
+	column band_extended
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: band_extended
+
+	partition fact_forecast_band = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("fact_forecast_band.csv", {{"version", type text}, {"period", type text}, {"date", type date}, {"horizon", Int64.Type}, {"forecast_gross_usd", type number}, {"p10_usd", type number}, {"p90_usd", type number}, {"backtest_points", Int64.Type}, {"band_extended", type logical}})
+			in
+			    Source

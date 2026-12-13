@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "ITCostForecast"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6f1c2b0e-4d1a-4c55-9a2e-3e1f0b7d9a11"
+  }
+}

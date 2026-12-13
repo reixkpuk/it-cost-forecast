@@ -1,0 +1,64 @@
+table fact_forecast_accuracy
+
+	column account
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: account
+
+	column method
+		dataType: string
+		summarizeBy: none
+		sourceColumn: method
+
+	column basis
+		dataType: string
+		summarizeBy: none
+		sourceColumn: basis
+
+	column wape
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: wape
+
+	column bias
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: bias
+
+	column points
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: points
+
+	column abs_error_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: abs_error_usd
+
+	column actual_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: actual_usd
+
+	column rank
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: rank
+
+	column is_selected
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_selected
+
+	partition fact_forecast_accuracy = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("fact_forecast_accuracy.csv", {{"account", type text}, {"method", type text}, {"basis", type text}, {"wape", type number}, {"bias", type number}, {"points", Int64.Type}, {"abs_error_usd", type number}, {"actual_usd", type number}, {"rank", Int64.Type}, {"is_selected", type logical}})
+			in
+			    Source
