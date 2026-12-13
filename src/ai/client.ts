@@ -10,7 +10,9 @@ import { ProposalSchema, systemPrompt, type Proposal } from "./adjustments";
 import { DEMO_PROMPTS } from "./demo";
 import type { Period } from "../engine/period";
 
-export const MODEL = "claude-opus-5-5";
+import { MODEL } from "./model";
+
+export { MODEL };
 
 export type AssistantMode = { mode: "demo" } | { mode: "live"; apiKey: string; fetch?: typeof fetch };
 

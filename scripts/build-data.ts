@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { formatCents, sum } from "../src/engine/money";
 import { addMonths, monthOf, periodRange, yearOf } from "../src/engine/period";
 import { generate } from "../src/engine/generate";
-import { keyOf, reconcileAsOf, type ReconcileOptions } from "../src/engine/reconcile";
+import { reconcileAsOf, type ReconcileOptions } from "../src/engine/reconcile";
 import { readCsv, writeCsv as saveCsv } from "../src/engine/csv";
 import {
   ACCOUNTS, BUSINESS_UNITS, COMPANY, ENGINE_ACCOUNTS, ENTITIES, FIRST_ACTUAL, IT_FUNCTIONS, LAST_ACTUAL, LAST_FORECAST, PORTFOLIOS, costCenterCode,
@@ -21,6 +21,7 @@ import {
 import { DEMO_SCENARIOS, costByYear, describeDriver, runScenario } from "../src/engine/scenarios";
 import { outlookRange, parseRisks, riskMonths } from "../src/engine/risks";
 import { brokenLocks, lockOf, readLocks } from "./locks";
+import { methodsAsOf as methodsAsOfRows, reconcileOptions } from "../src/engine/model";
 
 const DATA = join(import.meta.dirname, "..", "data");
 const APPROVALS = join(import.meta.dirname, "..", "config", "approved_reviews.csv");
@@ -35,20 +36,11 @@ export function build(options: { write?: boolean } = {}) {
   const d = generate();
   const fxAvg = new Map(d.fx.map((r) => [`${r.currency}|${r.period}`, r.averageRate]));
   // FP&A approvals count from the close at which they were given, so a later approval never changes a locked version.
+  // Forecast methods apply from their effective_from month. Both rules live in src/engine/model.ts.
   const approvalRows = readCsv(APPROVALS);
-  const approvalsAsOf = (cutoff: Period) => new Set(approvalRows.filter((r) => r.approved_close! <= cutoff)
-    .map((r) => keyOf({ entity: r.entity!, account: r.account!, costCenter: r.cost_center!, period: r.period! })));
-  // Forecast method per account as of a cutoff: the latest row whose effective_from is on or before it.
-  const methodConfig = readCsv(METHODS).sort((a, b) => a.effective_from!.localeCompare(b.effective_from!));
-  const methodsAsOf = (cutoff: Period): Record<string, Method> => ({
-    ...DEFAULT_METHODS, ...Object.fromEntries(methodConfig.filter((r) => r.effective_from! <= cutoff).map((r) => [r.account!, r.method as Method])),
-  });
-  const reconOptions = (cutoff: Period): ReconcileOptions => ({
-    mapAccount: d.mapAccount,
-    mapCostCenter: d.mapCostCenter,
-    fxAverage: (c, p) => fxAvg.get(`${c}|${p}`)!,
-    approvals: approvalsAsOf(cutoff),
-  });
+  const methodConfig = readCsv(METHODS);
+  const methodsAsOf = (cutoff: Period) => methodsAsOfRows(methodConfig, cutoff);
+  const reconOptions = (cutoff: Period): ReconcileOptions => reconcileOptions(d, approvalRows, cutoff);
   // Published actuals: the reconciliation as it stood at the latest month-end close.
   const result = reconcileAsOf(d.sourceGl, d.portfolioGl, LAST_ACTUAL, reconOptions(LAST_ACTUAL));
   const usd = (lc: number, ccy: string, p: string) => Math.round(lc / fxAvg.get(`${ccy}|${p}`)!);

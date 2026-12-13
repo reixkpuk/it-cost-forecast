@@ -11,7 +11,7 @@ All data is generated. No real company data is used.
 | 1 | Data foundation, GL reconciliation, Power BI starter | Done |
 | 2 | IGCS capitalization (IAS 38), asset roll-forward, showback to business units | Done |
 | 3 | Forecasting with backtests and locked monthly versions | Done |
-| 4 | Scenarios, risks and opportunities, AI assistant | Engine done; web app pages in progress |
+| 4 | Scenarios, risks and opportunities, AI assistant | Done: engine and web app pages |
 | 5 | Executive web app and demo polish | Planned |
 
 ## What phase 1 does
@@ -119,6 +119,28 @@ The savings levers close 12.0M USD of the 18.5M USD gap to budget. The HR system
 - **Demo mode** (default) answers the example instructions with prepared answers in the same format, so no API key is needed.
 - **Live mode** calls the Claude API (`claude-opus-5-5`) from the browser with the visitor's own API key, kept only for the browser tab. The request turns on Anthropic's server-side fallback, so a declined request is retried on a fallback model.
 
+### The web app
+
+`web/` is a React app that runs the same engine in the browser: it loads the FP&A configuration files and rebuilds the forecast of record on the page (about half a second), so every number equals the published CSVs (a test checks the Base line by line). There is no server.
+
+- **Scenarios:** the FP&A set (Base, Upside, Downside, Savings levers) and scenarios built in the browser. KPI tiles for FY2027 (IT cost in EBITDA, EBITDA and EBIT effect, gross cost against budget), the monthly trend against the Base, the bridge by driver (EBITDA or EBIT, by year), the table by account, and the risks and opportunities range on the Base. Every chart has a table view and a CSV download.
+- **AI assistant:** demo or live mode, example instructions, proposed adjustments with their FY2027 EBITDA effect, approve or reject, the working forecast "Base + approved adjustments", and the adjustment log with a CSV download.
+- **Roles:** a "Viewing as" switch shows who does what. The FP&A analyst builds scenarios and asks the assistant; only the Finance Manager approves adjustments; the CFO and a business unit head read.
+- **Storage:** saved scenarios and the adjustment log stay in the browser's IndexedDB; "Reset demo" clears them. The API key for live mode is kept in the tab's session storage only.
+- **Trust stamp:** actuals closed to Nov 2026, the locked version of record, and how many entity-months tie to the cent.
+
+`test/web-model.test.ts` checks the pages against `data/`: the Base hashes to the locked FC-2026-11, and the actual months, the scenario effects and the risks range tie to the cent.
+
+CSV downloads from the web app (amounts in USD millions, two decimals, computed in the browser from the same engine):
+
+| File | Rows |
+| --- | --- |
+| `it-cost-in-ebitda-by-month.csv` | Month, actual or forecast, Base and the selected scenario |
+| `bridge-ebitda-fy2027.csv`, `bridge-ebit-fy2028.csv`, ... | Bridge step, driver and its effect for the chosen measure and year (positive = profit up) |
+| `fy2027-by-account.csv` | Account, Base, the selected scenario and the change in cost |
+| `risks-opportunities-fy2027.csv` | Open register items with probability, cost effect and expected effect (positive = cost up) |
+| `adjustment-log.csv` | Time, guidance, model or prepared answer, adjustment, reason, FY2027 EBITDA effect, decision and role |
+
 ## Run it
 
 Requires Node.js 22.
@@ -128,9 +150,12 @@ npm ci
 npm test              # property tests: allocated totals always equal the source GL
 npm run build:data    # writes the star-schema CSVs to data/; fails if controls, showback or locked versions break
 npm run lock:versions # records the hash of each forecast version (only for a deliberate, explained change)
+npm run dev:web       # the web app on a local dev server
+npm run build:web     # static build of the web app in web/dist (relative paths, works from any folder)
+npm run preview:web   # serves the static build locally
 ```
 
-GitHub Actions (`.github/workflows/build-data.yml`) runs the tests and rebuilds `data/` on every push to `main`.
+GitHub Actions (`.github/workflows/build-data.yml`) runs the type check and the tests, builds the web app, and rebuilds `data/` on every push to `main`.
 
 ## Data model
 
@@ -168,6 +193,7 @@ See [`powerbi/GUIDE.md`](powerbi/GUIDE.md). It builds the starter report in the 
 src/engine/       calculation engine (TypeScript): generator, reconciliation, assets (IGCS, hardware), showback,
                   forecast, scenarios, risks and opportunities
 src/ai/           AI assistant: adjustment format and checks, system prompt, demo answers, Claude API client
+web/              web app (React, Vite, ECharts): scenarios and AI assistant pages
 scripts/          build-data (CSV build), lock-versions, approve-closed-months (demo approvals)
 test/             unit and property tests (Vitest, fast-check)
 config/           FP&A approvals, forecast method per account, locked version hashes, risks and opportunities

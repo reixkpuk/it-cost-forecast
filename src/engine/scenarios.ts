@@ -63,7 +63,7 @@ export interface ScenarioResult extends VersionResult {
 }
 
 /** Accounts that sit below EBITDA: IGCS amortization and impairment (hardware depreciation 6800 too). */
-const BELOW_EBITDA = new Set(["6800", "6810", "6820"]);
+export const BELOW_EBITDA: ReadonlySet<string> = new Set(["6800", "6810", "6820"]);
 
 /**
  * IT cost charged to EBITDA and to EBIT, by year, in USD cents. With an asset run, EBIT also gets the IGCS
@@ -123,12 +123,15 @@ export function validateDriver(d: Driver, cutoff: Period, igcs: readonly IgcsPor
     else if (p < first || p > LAST_FORECAST) errors.push(`${name} ${p} is outside the forecast (${first} to ${LAST_FORECAST}).`);
   };
   const range = (from: Period, to?: Period) => { period("Start month", from); period("End month", to); if (to && to < from) errors.push(`End month ${to} is before start month ${from}.`); };
-  const percent = (x: number, min = -100, max = 200) => { if (!Number.isFinite(x) || x < min || x > max) errors.push(`Percent ${x} is outside ${min} to ${max}.`); };
+  const percent = (x: number, min = -100, max = 200) => {
+    if (!Number.isFinite(x)) errors.push("Percent is empty.");
+    else if (x < min || x > max) errors.push(`Percent ${x} is outside ${min} to ${max}.`);
+  };
 
   switch (d.kind) {
     case "hires":
       entity(d.entity); fn(d.itFunction); range(d.from, d.to);
-      if (!Number.isInteger(d.count) || d.count < 1 || d.count > 500) errors.push(`Number of hires ${d.count} must be a whole number from 1 to 500.`);
+      if (!Number.isInteger(d.count) || d.count < 1 || d.count > 500) errors.push(`Number of hires ${Number.isFinite(d.count) ? `${d.count} ` : ""}must be a whole number from 1 to 500.`);
       break;
     case "salary_increase":
       entity(d.entity); period("Start month", d.from); percent(d.percent, -20, 30);
@@ -158,7 +161,7 @@ export function validateDriver(d: Driver, cutoff: Period, igcs: readonly IgcsPor
         if (moved <= cutoff) errors.push(`${pf.id} cannot go live in ${moved}: that month is already closed.`);
         if (moved <= pf.devStart) errors.push(`${pf.id} cannot go live before its development started (${pf.devStart}).`);
       }
-      if (!Number.isInteger(d.months) || d.months === 0 || Math.abs(d.months) > 24) errors.push(`Months ${d.months} must be a whole number from -24 to 24, not 0.`);
+      if (!Number.isInteger(d.months) || d.months === 0 || Math.abs(d.months) > 24) errors.push(`Months ${Number.isFinite(d.months) ? `${d.months} ` : ""}must be a whole number from -24 to 24, not 0.`);
       break;
     }
     case "capitalization_rate":

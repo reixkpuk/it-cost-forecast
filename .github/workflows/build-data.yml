@@ -5,7 +5,7 @@ name: Build data
 on:
   push:
     branches: [main]
-    paths: ["src/**", "scripts/**", "config/**", "test/**", "package*.json", ".github/workflows/build-data.yml"]
+    paths: ["src/**", "scripts/**", "config/**", "test/**", "web/**", "vite.config.ts", "vitest.config.ts", "tsconfig.json", "package*.json", ".github/workflows/build-data.yml"]
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build:web
       - run: npm run build:data
       - name: Commit changed data
         run: |

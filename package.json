@@ -4,6 +4,9 @@
   "description": "IT cost forecast and reporting tool for management decisions (portfolio project, imagined company Example Inc).",
   "scripts": {
     "build:data": "tsx scripts/build-data.ts",
+    "build:web": "vite build",
+    "dev:web": "vite",
+    "preview:web": "vite preview",
     "lock:versions": "tsx scripts/lock-versions.ts",
     "test": "vitest run",
     "typecheck": "tsc"
@@ -11,15 +14,23 @@
   "license": "ISC",
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "fast-check": "^4.11.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   },
   "private": true,
   "type": "module",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
+    "echarts": "^6.1.0",
+    "idb-keyval": "^6.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   }
 }

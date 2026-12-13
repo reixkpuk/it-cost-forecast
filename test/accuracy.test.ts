@@ -8,6 +8,8 @@ import { LAST_ACTUAL } from "../src/engine/masterdata";
 import { sum } from "../src/engine/money";
 import { build } from "../scripts/build-data";
 import { readLocks } from "../scripts/locks";
+import { loadModel } from "../src/engine/model";
+import { readFileSync } from "node:fs";
 
 describe("bands", () => {
   it("returns NaN, not zero, for a quantile of no data", () => {
@@ -132,5 +134,18 @@ describe("the data build", () => {
     const locked = readLocks();
     expect(locked.size).toBe(b.locks.length);
     for (const l of b.locks) expect(locked.get(l.version)?.sha256).toBe(l.sha256);
+  });
+
+  it("gives the web app the same Base scenario as the data build (loadModel on the config files)", () => {
+    const m = loadModel({
+      approvalsCsv: readFileSync("config/approved_reviews.csv", "utf8"),
+      methodsCsv: readFileSync("config/forecast_methods.csv", "utf8"),
+      risksCsv: readFileSync("config/risks_opportunities.csv", "utf8"),
+    });
+    const base = b.scenarios[0]!;
+    expect(m.base.lines.length).toBe(base.lines.length);
+    expect(m.base.lines.map((l) => l.amountUsd)).toEqual(base.lines.map((l) => l.amountUsd));
+    expect(m.reconciliation.allocated.length).toBe(b.result.allocated.length);
+    expect(m.risks.length).toBeGreaterThan(0);
   });
 });
