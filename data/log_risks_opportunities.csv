@@ -1,0 +1,9 @@
+item_id,type,title,it_function,entity,period_from,period_to,date,amount_usd,probability,expected_value_usd,owner,status,note
+RO-01,risk,Cloud egress pricing change by the main provider,INF,,2027-04,2027-12,2027-04-01,2400000.00,0.4,960000.00,Head of Infrastructure,open,Provider announced new data transfer tiers; impact depends on the analytics workload
+RO-02,risk,Contractor rate increase in India,APP,IN01,2027-07,2027-12,2027-07-01,900000.00,0.5,450000.00,Head of Business Applications,open,Two suppliers asked for 8% higher day rates from July
+RO-03,risk,Licence true-up after the vendor audit,EUS,,2027-03,2027-03,2027-03-01,1500000.00,0.3,450000.00,Head of End User Services,open,Audit of desktop licences; settlement booked in one month if it happens
+RO-04,risk,Incident response retainer drawn down,SEC,,2027-01,2027-12,2027-01-01,600000.00,0.25,150000.00,CISO,open,Retainer hours above the base fee are billed when used
+RO-05,opportunity,Reserved cloud capacity commitment,INF,,2027-04,2027-12,2027-04-01,3100000.00,0.6,-1860000.00,Head of Infrastructure,open,Three-year commitment on steady workloads; needs CFO approval
+RO-06,opportunity,Decommission legacy HR systems after go-live,APP,,2027-07,2027-12,2027-07-01,800000.00,0.7,-560000.00,CHRO,open,Three legacy systems switched off once the new HR system runs
+RO-07,opportunity,Telecom contract renegotiation,INF,,2027-01,2027-12,2027-01-01,400000.00,0.5,-200000.00,Head of Infrastructure,open,Network contract renewal in January
+RO-08,opportunity,Convert 20 contractors to employees in Poland,APP,PL01,2027-07,2027-12,2027-07-01,1200000.00,0.4,-480000.00,Head of Business Applications,open,Lower cost per head after conversion; hiring plan to be approved

@@ -16,7 +16,7 @@ import { addMonths, monthOf, periodRange, type Period } from "./period";
 import {
   ACCOUNTS, ENTITIES, FIRST_ACTUAL, HARDWARE, IMPAIRMENTS, LAST_FORECAST, PORTFOLIOS,
 } from "./masterdata";
-import { hardwareDepreciationLc, igcsPortfolios, runAssets, type AssetResult, type HardwareVintage, type TimeTracking } from "./assets";
+import { hardwareDepreciationLc, igcsPortfolios, runAssets, type AssetResult, type HardwareVintage, type IgcsPortfolio, type TimeTracking } from "./assets";
 import { UNALLOCATED } from "./reconcile";
 import type { AllocatedLine, SourceLine } from "./types";
 import type { DriverRow } from "./generate";
@@ -248,7 +248,20 @@ export interface VersionResult {
   assets: AssetResult;
 }
 
+/** The forecast of gross cost (before IGCS), split to portfolios, plus the hardware register it used. */
+export interface GrossForecast {
+  lines: ForecastLine[];
+  /** Hardware register including the planned January refresh in the horizon. */
+  register: HardwareVintage[];
+}
+
 export function forecastVersion(input: VersionInput): VersionResult {
+  const gross = forecastGross(input);
+  return withIgcs(input, gross.lines, gross.register);
+}
+
+/** Step 1: gross cost per entity, account, cost center and month, split to portfolios, in LC and USD. */
+export function forecastGross(input: VersionInput): GrossForecast {
   const { cutoff } = input;
   const methods = { ...DEFAULT_METHODS, ...input.methods };
   const version = versionId(cutoff);
@@ -343,21 +356,44 @@ export function forecastVersion(input: VersionInput): VersionResult {
     });
   }
 
-  // IGCS: capitalize forecast development cost and add the amortization schedule.
+  return { lines: out, register };
+}
+
+export interface IgcsOptions {
+  /** IGCS projects with their dates (a scenario can move a go-live date). */
+  igcs?: readonly IgcsPortfolio[];
+  /** Multiplier on the planned development share, per IGCS portfolio (1 = as tracked). */
+  capitalizationFactor?: (portfolioId: string) => number;
+  /** Multiplier on the cutoff rate for forecast months, per currency (1 = the cutoff rate). */
+  rateFactor?: (currency: string, period: Period) => number;
+}
+
+/**
+ * Step 2: capitalize planned development cost of IGCS projects and add amortization, from the gross lines.
+ * Returns the gross lines plus the 6900 credit and 6810 amortization lines, and the asset run behind them.
+ */
+export function withIgcs(input: VersionInput, gross: readonly ForecastLine[], register: readonly HardwareVintage[], options: IgcsOptions = {}): VersionResult {
+  const { cutoff } = input;
+  const version = versionId(cutoff);
+  const horizon = periodRange(addMonths(cutoff, 1), LAST_FORECAST);
+  const igcs = options.igcs ?? igcsPortfolios();
+  const capFactor = options.capitalizationFactor ?? (() => 1);
+  const rateFactor = options.rateFactor ?? (() => 1);
+  const out: ForecastLine[] = [...gross];
   const devShare = new Map<string, number>();
-  for (const pf of igcsPortfolios()) {
+  for (const pf of igcs) {
     for (const e of ENTITIES) {
       const recent = input.tracking.filter((t) => t.portfolioId === pf.id && t.entity === e.id && t.period <= cutoff).slice(-3);
       if (recent.length) devShare.set(`${pf.id}|${e.id}`, sum(recent.map((t) => t.devShare)) / recent.length);
     }
   }
   const plannedTracking: TimeTracking[] = [...input.tracking.filter((t) => t.period <= cutoff)];
-  for (const pf of igcsPortfolios()) {
+  for (const pf of igcs) {
     for (const p of horizon) {
       if (p < pf.devStart || p >= pf.availableForUse) continue;
       for (const e of ENTITIES) {
         const s = devShare.get(`${pf.id}|${e.id}`) ?? pf.devTimeShare ?? 0.7;
-        plannedTracking.push({ portfolioId: pf.id, entity: e.id, period: p, devShare: s });
+        plannedTracking.push({ portfolioId: pf.id, entity: e.id, period: p, devShare: Math.min(1, s * capFactor(pf.id)) });
       }
     }
   }
@@ -369,12 +405,12 @@ export function forecastVersion(input: VersionInput): VersionResult {
       rule: "proportional" as const, status: "auto" as const,
     })),
   ];
-  const fxAvgAsOf = (ccy: string, p: Period) => input.fxAverage(ccy, p <= cutoff ? p : cutoff);
-  const fxCloseAsOf = (ccy: string, p: Period) => input.fxClosing(ccy, p <= cutoff ? p : cutoff);
+  const fxAvgAsOf = (ccy: string, p: Period) => (p <= cutoff ? input.fxAverage(ccy, p) : input.fxAverage(ccy, cutoff) * rateFactor(ccy, p));
+  const fxCloseAsOf = (ccy: string, p: Period) => (p <= cutoff ? input.fxClosing(ccy, p) : input.fxClosing(ccy, cutoff) * rateFactor(ccy, p));
   // Impairments are not forecast: a version only knows the ones booked by its cutoff.
   const knownImpairments = IMPAIRMENTS.filter((i) => i.period <= cutoff);
   // The asset run includes the planned January refresh, so the roll-forward matches the 6800 forecast.
-  const assets = runAssets(asAllocated, register, plannedTracking, fxAvgAsOf, fxCloseAsOf, knownImpairments);
+  const assets = runAssets(asAllocated, register, plannedTracking, fxAvgAsOf, fxCloseAsOf, knownImpairments, igcs);
   for (const pl of assets.plPostings) {
     if (pl.period <= cutoff || pl.period > LAST_FORECAST) continue;
     out.push({

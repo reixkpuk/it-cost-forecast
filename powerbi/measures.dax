@@ -209,3 +209,36 @@ CALCULATE (
     DIVIDE ( SUM ( fact_forecast_accuracy[abs_error_usd] ), SUM ( fact_forecast_accuracy[actual_usd] ) ),
     fact_forecast_accuracy[basis] = "comparison"
 )
+
+// ======== Milestone 2: scenarios and risks and opportunities ========
+// fact_scenario holds the version of record under each scenario (Base, Upside, Downside, Savings levers).
+// Pick scenarios with a slicer on dim_scenario[name]; Base is always available for the comparison.
+
+Scenario Gross USD =
+CALCULATE ( SUM ( fact_scenario[amount_usd] ), NOT fact_scenario[account] IN { "6900", "6810", "6820" } )
+
+Base Gross USD =
+CALCULATE ( [Scenario Gross USD], dim_scenario[scenario] = "Base" )
+
+Scenario vs Base USD = [Scenario Gross USD] - [Base Gross USD]          // positive = more cost than base
+
+// Bridge from base to scenario, by driver (use step and label on the axis of a waterfall chart, step 0 = total).
+Scenario EBITDA Effect USD =
+CALCULATE ( SUM ( fact_scenario_bridge[ebitda_effect_usd] ), fact_scenario_bridge[step] > 0 )
+
+Scenario EBIT Effect USD =
+CALCULATE ( SUM ( fact_scenario_bridge[ebit_effect_usd] ), fact_scenario_bridge[step] > 0 )
+
+// Risks and opportunities not in the forecast. Risks are positive cost, opportunities negative.
+Risks USD =
+CALCULATE ( SUM ( fact_risk_opportunity_months[amount_usd] ), fact_risk_opportunity_months[type] = "risk" )
+
+Opportunities USD =
+- CALCULATE ( SUM ( fact_risk_opportunity_months[amount_usd] ), fact_risk_opportunity_months[type] = "opportunity" )
+
+Net Expected R&O USD = SUM ( fact_risk_opportunity_months[expected_usd] )
+
+// The outlook as a range: expected (probability-weighted), worst case (every risk), best case (every opportunity).
+Outlook Expected USD = [Outlook Gross USD] + [Net Expected R&O USD]
+Outlook Worst Case USD = [Outlook Gross USD] + [Risks USD]
+Outlook Best Case USD = [Outlook Gross USD] - [Opportunities USD]

@@ -136,7 +136,9 @@ export function hardwareDepreciationLc(register: readonly HardwareVintage[], ent
 // IGCS capitalization
 // ---------------------------------------------------------------------------------------------
 
-export const igcsPortfolios = () => PORTFOLIOS.filter((p): p is Portfolio & Required<Pick<Portfolio, "devStart" | "availableForUse" | "usefulLifeMonths">> =>
+export type IgcsPortfolio = Portfolio & Required<Pick<Portfolio, "devStart" | "availableForUse" | "usefulLifeMonths">>;
+
+export const igcsPortfolios = (): IgcsPortfolio[] => PORTFOLIOS.filter((p): p is IgcsPortfolio =>
   p.igcs && !!p.devStart && !!p.availableForUse && !!p.usefulLifeMonths);
 
 /** Monthly time-tracking share of development-phase hours, per IGCS portfolio and entity. */
@@ -172,6 +174,8 @@ export function runAssets(
   fxAverage: Fx,
   fxClosing: Fx,
   impairmentList: typeof IMPAIRMENTS = IMPAIRMENTS,
+  /** IGCS projects with their dates; a scenario can pass moved go-live dates. */
+  igcs: readonly IgcsPortfolio[] = igcsPortfolios(),
 ): AssetResult {
   const share = new Map(tracking.map((t) => [`${t.portfolioId}|${t.entity}|${t.period}`, t.devShare]));
   const capitalization: CapitalizationLine[] = [];
@@ -179,7 +183,7 @@ export function runAssets(
   const assets: Asset[] = [...hardware];
 
   // 1. Capitalize development-phase cost from the reconciled actuals.
-  const pfById = new Map(igcsPortfolios().map((p) => [p.id, p]));
+  const pfById = new Map(igcs.map((p) => [p.id, p]));
   for (const l of allocated) {
     const pf = pfById.get(l.portfolioId);
     const factor = CAPITALIZABLE_FACTOR[l.account];
@@ -203,7 +207,7 @@ export function runAssets(
   // 2. Opening balances for software capitalized before the data starts, split by each entity's
   //    share of the portfolio's capitalizable cost in the first month.
   const opening = new Map<string, Cents>();
-  for (const pf of igcsPortfolios()) {
+  for (const pf of igcs) {
     if (!pf.openingCapitalizedUsd) continue;
     const first = allocated.filter((l) => l.portfolioId === pf.id && l.period === FIRST_ACTUAL && CAPITALIZABLE_FACTOR[l.account] !== undefined);
     const total = first.reduce((a, l) => a + l.finalUsd, 0);
@@ -222,7 +226,7 @@ export function runAssets(
     m.set(c.period, (m.get(c.period) ?? 0) + c.capitalizedLc);
     additions.set(c.assetId, m);
   }
-  for (const pf of igcsPortfolios()) {
+  for (const pf of igcs) {
     for (const e of ENTITIES) {
       const id = igcsAssetId(pf.id, e.id);
       if (!additions.has(id) && !opening.has(id)) continue;

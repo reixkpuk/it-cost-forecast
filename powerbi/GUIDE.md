@@ -12,6 +12,8 @@ This guide builds the first version of the report in **Power BI Desktop** (free,
 | Showback (phase 2) | IT cost by consuming business unit, IT cost per employee | Who consumes IT, and what does it cost per employee? |
 | Full-year outlook | Actuals plus forecast vs budget, by account | Will we land on budget this year and next, and where not? |
 | Forecast workbench and accuracy | Methods side by side with a P10–P90 band, backtest ranking, accuracy of locked versions | How far can we trust the forecast? |
+| Scenarios (milestone 2) | Upside, Downside and Savings levers against the base, with an EBITDA bridge by driver | Which levers close the gap to budget, and what if things go wrong? |
+| Risks and opportunities (milestone 2) | The register, and the outlook as expected, worst and best case | What is not in the forecast yet, and how big could it be? |
 
 ## 1. Install and open
 
@@ -117,6 +119,30 @@ Compare the report with `data/control_totals.csv`: for any month and entity, `So
 - Table from `fact_forecast_accuracy` filtered to basis = comparison: method, `Method Backtest WAPE`, bias, rank, is_selected. It shows FP&A's choice next to the statistical alternatives.
 - Line chart "How good were our forecasts?": X = `DimDate[Date]` (Jul to Nov 2026), Y = `Version Actual USD` and `Version Forecast Gross USD`, with a slicer on `dim_forecast_version[version]`. Cards: `Version Error %` and `Version WAPE`. Both sides use the version's cutoff rate, so FX moves after the cutoff do not count as forecast error.
 
-## 8. Save and share
+## 8. Scenarios and risks (milestone 2)
+
+**Load** the milestone 2 queries at the end of `queries.pq` (dim_scenario, fact_scenario, fact_scenario_bridge, log_risks_opportunities, fact_risk_opportunity_months) and add the milestone 2 measures.
+
+**Relationships** (many-to-one, single direction):
+
+| From (many) | To (one) |
+| --- | --- |
+| fact_scenario[scenario], fact_scenario_bridge[scenario] | dim_scenario[scenario] |
+| fact_scenario[date], fact_risk_opportunity_months[date] | DimDate[Date] |
+| fact_scenario[account] | dim_account[account] |
+| fact_scenario[entity] | dim_entity[entity] |
+| fact_risk_opportunity_months[item_id] | log_risks_opportunities[item_id] |
+
+**Page 7: Scenarios** (the "close the gap" page)
+- Slicer: `dim_scenario[name]` (single select), and `DimDate[Year]` = 2027.
+- Cards: `Scenario Gross USD`, `Base Gross USD`, `Scenario vs Base USD`, `Full Year Budget USD`.
+- Waterfall chart: category = `fact_scenario_bridge[label]`, Y = `Scenario EBITDA Effect USD`, filtered to year 2027. It shows how each driver moves EBITDA from the base.
+- Table from `dim_scenario`: name, description, drivers.
+
+**Page 8: Risks and opportunities**
+- Cards: `Outlook Gross USD`, `Outlook Expected USD`, `Outlook Worst Case USD`, `Outlook Best Case USD`.
+- Table from `log_risks_opportunities`: item_id, type, title, owner, amount_usd, probability, expected_value_usd, status. Conditional formatting: risks red, opportunities green.
+
+## 9. Save and share
 
 Save the `.pbix` file and commit it to `powerbi/`. Take screenshots of every page for the portfolio site.

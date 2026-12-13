@@ -1,0 +1,5 @@
+scenario,name,description,drivers,sort_order
+Base,Base,"The forecast of record: the chosen methods, with no overlays.",,0
+Upside,Upside,"Cloud usage and licence prices 5% under plan from the 2027 renewals, hiring as planned, CTB initiatives on time.",Cloud usage -5% in all entities from 2027-01; Licence prices -5% in all entities from 2027-01,1
+Downside,Downside,"Cloud usage +15% and licence prices +8% from January 2027, and the HR system goes live 3 months late.",Cloud usage +15% in all entities from 2027-01; Licence prices +8% in all entities from 2027-01; CTB-HRS go-live later by 3 months,2
+Savings,Savings levers,"Levers to close the gap to budget: contractors -15% and cloud usage -10% from April 2027, external IT services -10% from January 2027.","-15% on account 6200, from 2027-04; Cloud usage -10% in all entities from 2027-04; -10% on account 6700, from 2027-01",3

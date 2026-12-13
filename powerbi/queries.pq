@@ -84,3 +84,20 @@ fnLoadCsv("fact_forecast_band.csv", {{"version", type text}, {"period", type tex
 
 // ---- fact_version_accuracy (locked versions vs the actuals booked since, constant currency) ----
 fnLoadCsv("fact_version_accuracy.csv", {{"version", type text}, {"cutoff", type text}, {"entity", type text}, {"account", type text}, {"period", type text}, {"date", type date}, {"horizon", Int64.Type}, {"forecast_lc", type number}, {"actual_lc", type number}, {"forecast_usd", type number}, {"actual_usd", type number}})
+
+// ======== Milestone 2: scenarios and risks and opportunities ========
+
+// ---- dim_scenario ----
+fnLoadCsv("dim_scenario.csv", {{"scenario", type text}, {"name", type text}, {"description", type text}, {"drivers", type text}, {"sort_order", Int64.Type}})
+
+// ---- fact_scenario (version of record under each scenario) ----
+fnLoadCsv("fact_scenario.csv", {{"scenario", type text}, {"version", type text}, {"entity", type text}, {"currency", type text}, {"account", type text}, {"cost_center", type text}, {"portfolio_id", type text}, {"period", type text}, {"date", type date}, {"amount_lc", type number}, {"amount_usd", type number}})
+
+// ---- fact_scenario_bridge (effect of each driver on EBITDA and EBIT, by year) ----
+fnLoadCsv("fact_scenario_bridge.csv", {{"scenario", type text}, {"step", Int64.Type}, {"label", type text}, {"year", Int64.Type}, {"ebitda_effect_usd", type number}, {"ebit_effect_usd", type number}})
+
+// ---- log_risks_opportunities (the register) ----
+fnLoadCsv("log_risks_opportunities.csv", {{"item_id", type text}, {"type", type text}, {"title", type text}, {"it_function", type text}, {"entity", type text}, {"period_from", type text}, {"period_to", type text}, {"date", type date}, {"amount_usd", type number}, {"probability", type number}, {"expected_value_usd", type number}, {"owner", type text}, {"status", type text}, {"note", type text}})
+
+// ---- fact_risk_opportunity_months (each open item spread over its months) ----
+fnLoadCsv("fact_risk_opportunity_months.csv", {{"item_id", type text}, {"type", type text}, {"it_function", type text}, {"entity", type text}, {"period", type text}, {"date", type date}, {"amount_usd", type number}, {"expected_usd", type number}})

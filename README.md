@@ -11,7 +11,7 @@ All data is generated. No real company data is used.
 | 1 | Data foundation, GL reconciliation, Power BI starter | Done |
 | 2 | IGCS capitalization (IAS 38), asset roll-forward, showback to business units | Done |
 | 3 | Forecasting with backtests and locked monthly versions | Done |
-| 4 | Scenarios and AI assistant | Planned |
+| 4 | Scenarios, risks and opportunities, AI assistant | Engine done; web app pages in progress |
 | 5 | Executive web app and demo polish | Planned |
 
 ## What phase 1 does
@@ -90,6 +90,35 @@ Two backtests, both with 12 origins (cutoffs from November 2025 to October 2026,
 
 **FY2027 outlook (version FC-2026-11):** gross IT cost of 335.2M USD against a budget of 316.7M USD, 18.5M USD (5.8%) over. Cloud hosting drives 56% of the gap (66.3M vs 55.9M USD) and contractors 29% (47.5M vs 42.1M USD). The outlook has risen at every close since June (327.2M USD), as the faster hiring and cloud growth show up in the actuals. The backtest band for the year (monthly P10 and P90 added up, which assumes errors move together) is 334.9M to 339.8M USD: in the backtest, the forecast has tended to land slightly below actuals.
 
+## What milestone 2 adds: scenarios, risks and the AI assistant
+
+**Scenarios.** A scenario is the forecast of record plus named driver changes. The engine applies them one at a time and re-runs the IGCS step after each, so every driver's effect on EBITDA and EBIT is measured on its own (the bridge).
+
+| Driver | What it changes |
+| --- | --- |
+| Hires | Payroll and on-costs of one cost center, from each hire's start month, at that cost center's cost per FTE |
+| Salary increase, cloud usage, licence price | Payroll and on-costs, cloud hosting, or software licences, by a percent from a month |
+| FX rate | Translation of one currency to USD from a month (local amounts stay the same) |
+| Overlay | A percent or a USD amount on any account, IT function, entity or portfolio |
+| Go-live date | Moves an IGCS project's go-live: capitalization runs longer, amortization starts later |
+| Capitalization rate | The capitalized share of development cost |
+
+FY2027 effect on EBITDA against the base (version FC-2026-11):
+
+| Scenario | Drivers | EBITDA | EBIT |
+| --- | --- | --- | --- |
+| Upside | Cloud usage and licence prices 5% under plan | +4.9M USD | +4.9M USD |
+| Downside | Cloud usage +15%, licence prices +8%, HR system 3 months late | −10.0M USD | −9.5M USD |
+| Savings levers | Contractors −15% and cloud −10% from April, external services −10% | +12.0M USD | +12.0M USD |
+
+The savings levers close 12.0M USD of the 18.5M USD gap to budget. The HR system delay alone improves 2027 EBITDA by 2.4M USD, because three more months of development cost are capitalized, and then costs 0.5M USD a year more amortization from 2028. That trade-off is what management needs before it accepts a delay.
+
+**Risks and opportunities.** `config/risks_opportunities.csv` is FP&A's register of items not yet in the forecast, each with an amount, a probability and an owner. For FY2027: 5.4M USD of risks and 5.5M USD of opportunities, a net expected effect of −1.1M USD. The outlook is shown as expected, worst case and best case.
+
+**AI assistant.** The Finance Manager writes guidance in plain language, for example "We hire 4 developers in Poland in Q2 2027". Claude returns structured adjustments, one per driver, in a fixed JSON format (structured outputs). Claude never calculates amounts. The app checks every adjustment against the dimension tables and the forecast months, the engine computes the effect, and the Finance Manager approves or rejects each one.
+- **Demo mode** (default) answers the example instructions with prepared answers in the same format, so no API key is needed.
+- **Live mode** calls the Claude API (`claude-opus-5-5`) from the browser with the visitor's own API key, kept only for the browser tab. The request turns on Anthropic's server-side fallback, so a declined request is retried on a fallback model.
+
 ## Run it
 
 Requires Node.js 22.
@@ -124,6 +153,9 @@ GitHub Actions (`.github/workflows/build-data.yml`) runs the tests and rebuilds 
 | `fact_forecast_accuracy` | Backtest WAPE and bias per account: the forecast of record (`basis = record`) and each statistical method (`basis = comparison`, ranked) |
 | `fact_forecast_band` | P10–P90 band of the total gross forecast of record, by month |
 | `fact_version_accuracy` | Each locked version against the actuals booked since, per entity, account and month, at the cutoff rate |
+| `dim_scenario`, `fact_scenario` | The forecast of record under each scenario (Base, Upside, Downside, Savings levers) |
+| `fact_scenario_bridge` | Effect of each scenario driver on EBITDA and EBIT, by year |
+| `log_risks_opportunities`, `fact_risk_opportunity_months` | The risks and opportunities register, and each open item spread over its months |
 | `dim_*`, `map_*` | Entities, accounts, IT cost centers, portfolios, periods, code mappings |
 
 ## Power BI
@@ -133,10 +165,12 @@ See [`powerbi/GUIDE.md`](powerbi/GUIDE.md). It builds the starter report in the 
 ## Project structure
 
 ```
-src/engine/       calculation engine (TypeScript): generator, reconciliation, assets (IGCS, hardware), showback
+src/engine/       calculation engine (TypeScript): generator, reconciliation, assets (IGCS, hardware), showback,
+                  forecast, scenarios, risks and opportunities
+src/ai/           AI assistant: adjustment format and checks, system prompt, demo answers, Claude API client
 scripts/          build-data (CSV build), lock-versions, approve-closed-months (demo approvals)
 test/             unit and property tests (Vitest, fast-check)
-config/           FP&A approvals, forecast method per account, locked version hashes
+config/           FP&A approvals, forecast method per account, locked version hashes, risks and opportunities
 data/             generated star-schema CSVs (built by CI)
 powerbi/          Power Query, DAX and the step-by-step report guide
 ```

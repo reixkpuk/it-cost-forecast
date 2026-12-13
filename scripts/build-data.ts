@@ -16,13 +16,16 @@ import type { Period } from "../src/engine/period";
 import { allocationKeys, showback } from "../src/engine/showback";
 import {
   DEFAULT_METHODS, GROSS_ACCOUNTS, STAT_METHODS, backtest, compareToActuals, forecastVersion, historySeries, pipelineBacktest,
-  seriesForBacktest, statForecast, versionId, type Method, type VersionResult,
+  forecastGross, seriesForBacktest, statForecast, versionId, type Method, type VersionInput, type VersionResult,
 } from "../src/engine/forecast";
+import { DEMO_SCENARIOS, costByYear, describeDriver, runScenario } from "../src/engine/scenarios";
+import { outlookRange, parseRisks, riskMonths } from "../src/engine/risks";
 import { brokenLocks, lockOf, readLocks } from "./locks";
 
 const DATA = join(import.meta.dirname, "..", "data");
 const APPROVALS = join(import.meta.dirname, "..", "config", "approved_reviews.csv");
 const METHODS = join(import.meta.dirname, "..", "config", "forecast_methods.csv");
+const RISKS = join(import.meta.dirname, "..", "config", "risks_opportunities.csv");
 const out = (f: string) => join(DATA, f);
 const money = formatCents;
 const round4 = (x: number) => Math.round(x * 1e4) / 1e4;
@@ -59,15 +62,16 @@ export function build(options: { write?: boolean } = {}) {
   // time tracking and FX rates up to the cutoff.
   const methods = methodsAsOf(LAST_ACTUAL);
   const runs = new Map<string, VersionResult>();
+  const inputFor = (cutoff: Period, withMethods: Record<string, Method>): VersionInput => ({
+    cutoff, sourceGl: d.sourceGl, drivers: d.drivers, hardware: d.hardware, tracking,
+    allocated: cutoff === LAST_ACTUAL ? result.allocated : reconcileAsOf(d.sourceGl, d.portfolioGl, cutoff, reconOptions(cutoff)).allocated,
+    fxAverage: d.fxAverage, fxClosing: d.fxClosing, methods: withMethods,
+  });
   const run = (cutoff: Period, withMethods: Record<string, Method> = methodsAsOf(cutoff)): VersionResult => {
     const key = `${cutoff}|${JSON.stringify(withMethods)}`;
     let v = runs.get(key);
     if (!v) {
-      const allocated = cutoff === LAST_ACTUAL ? result.allocated : reconcileAsOf(d.sourceGl, d.portfolioGl, cutoff, reconOptions(cutoff)).allocated;
-      v = forecastVersion({
-        cutoff, sourceGl: d.sourceGl, allocated, drivers: d.drivers, hardware: d.hardware, tracking,
-        fxAverage: d.fxAverage, fxClosing: d.fxClosing, methods: withMethods,
-      });
+      v = forecastVersion(inputFor(cutoff, withMethods));
       runs.set(key, v);
     }
     return v;
@@ -212,7 +216,29 @@ export function build(options: { write?: boolean } = {}) {
   }
   writeCsv(out("fact_forecast_methods.csv"), ["version", "entity", "account", "method", "period", "date", "amount_usd", "p10_usd", "p90_usd", "is_selected", "band_source"], methodRows);
 
-  return { d, result, assets, shown, plCost, versions, bt, pipeline, locks, lockedBefore, assetMismatch, versionAccuracy, methodRows, methods };
+  // Milestone 2: scenarios on the version of record, and the risks and opportunities register.
+  const recordInput = inputFor(LAST_ACTUAL, methods);
+  const recordGross = forecastGross(recordInput);
+  const baseScenario = runScenario(recordInput, recordGross, { id: "Base", name: "Base", description: "The forecast of record: the chosen methods, with no overlays.", drivers: [] });
+  const scenarios = [baseScenario, ...DEMO_SCENARIOS.map((s) => runScenario(recordInput, recordGross, s))];
+  writeCsv(out("dim_scenario.csv"), ["scenario", "name", "description", "drivers", "sort_order"],
+    scenarios.map((s, i) => [s.scenario.id, s.scenario.name, s.scenario.description, s.scenario.drivers.map(describeDriver).join("; "), i]));
+  writeCsv(out("fact_scenario.csv"), ["scenario", "version", "entity", "currency", "account", "cost_center", "portfolio_id", "period", "date", "amount_lc", "amount_usd"],
+    scenarios.flatMap((s) => s.lines.map((l) => [s.scenario.id, l.version, l.entity, l.currency, l.account, l.costCenter, l.portfolioId, l.period, `${l.period}-01`, money(l.amountLc), money(l.amountUsd)])));
+  writeCsv(out("fact_scenario_bridge.csv"), ["scenario", "step", "label", "year", "ebitda_effect_usd", "ebit_effect_usd"],
+    scenarios.filter((s) => s.scenario.drivers.length > 0).flatMap((s) => s.bridge.flatMap((b) =>
+      [...new Set([...Object.keys(b.ebitdaEffectUsd), ...Object.keys(b.ebitEffectUsd)].map(Number))].sort()
+        .map((y) => [s.scenario.id, b.step, b.label, y, money(b.ebitdaEffectUsd[y] ?? 0), money(b.ebitEffectUsd[y] ?? 0)]))));
+
+  const risks = parseRisks(readCsv(RISKS), LAST_ACTUAL);
+  const riskByMonth = riskMonths(risks);
+  writeCsv(out("log_risks_opportunities.csv"), ["item_id", "type", "title", "it_function", "entity", "period_from", "period_to", "date", "amount_usd", "probability", "expected_value_usd", "owner", "status", "note"],
+    risks.map((r) => [r.itemId, r.type, r.title, r.itFunction, r.entity, r.periodFrom, r.periodTo, `${r.periodFrom}-01`, money(r.amountUsd), r.probability, money((r.type === "risk" ? 1 : -1) * Math.round(r.amountUsd * r.probability)), r.owner, r.status, r.note]));
+  writeCsv(out("fact_risk_opportunity_months.csv"), ["item_id", "type", "it_function", "entity", "period", "date", "amount_usd", "expected_usd"],
+    riskByMonth.map((m) => [m.itemId, m.type, m.itFunction, m.entity, m.period, `${m.period}-01`, money(m.amountUsd), money(m.expectedUsd)]));
+  const range27 = outlookRange(riskByMonth, 2027);
+
+  return { d, result, assets, shown, plCost, versions, bt, pipeline, locks, lockedBefore, assetMismatch, versionAccuracy, methodRows, methods, scenarios, range27, recordInput, recordGross };
 }
 
 /** Differences between two asset runs in the closed months (capitalization and roll-forward), as messages. */
@@ -234,7 +260,8 @@ function compareAssetRuns(actual: ReturnType<typeof runAssets>, record: ReturnTy
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { d, result, assets, shown, plCost, versions, bt, pipeline, locks, lockedBefore, assetMismatch } = build();
+  const built = build();
+  const { d, result, assets, shown, plCost, versions, bt, pipeline, locks, lockedBefore, assetMismatch } = built;
   const fail = (msg: string) => { console.error(msg); process.exit(1); };
   const broken = result.controls.filter((c) => c.differenceUsd !== 0);
   const byIssue = new Map<string, number>();
@@ -272,5 +299,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   console.log("Forecast of record, pipeline backtest:", Object.fromEntries(pipeline.byAccount.map((b) => [b.account, `${b.method} WAPE ${(b.wape * 100).toFixed(1)}% bias ${(b.bias * 100).toFixed(1)}%`])));
   console.log("Total band by horizon (P10..P90 %):", pipeline.total.p10ByHorizon.map((q, k) => `h${k + 1} ${(q * 100).toFixed(1)}..${(pipeline.total.p90ByHorizon[k]! * 100).toFixed(1)}${pipeline.total.extendedByHorizon[k] ? "*" : ""}`).join(", "));
+  const { scenarios, range27 } = built;
+  const base27 = costByYear(scenarios[0]!.lines);
+  if (sum(scenarios[0]!.lines.map((l) => l.amountUsd)) !== sum(versions.at(-1)!.lines.map((l) => l.amountUsd))) fail("Base scenario does not equal the forecast of record");
+  for (const s of scenarios.slice(1)) {
+    const total = s.bridge.find((b) => b.step === 0)!;
+    const steps = sum(s.bridge.filter((b) => b.step > 0).map((b) => b.ebitdaEffectUsd[2027] ?? 0));
+    if (steps !== (total.ebitdaEffectUsd[2027] ?? 0)) fail(`${s.scenario.name}: bridge steps do not add up to the total`);
+    console.log(`Scenario ${s.scenario.name}: FY2027 EBITDA effect ${M(total.ebitdaEffectUsd[2027] ?? 0)}, EBIT effect ${M(total.ebitEffectUsd[2027] ?? 0)} (base IT cost in EBITDA ${M(base27.ebitda[2027] ?? 0)})`);
+  }
+  console.log(`Risks and opportunities FY2027: risks ${M(range27.risksUsd)}, opportunities ${M(range27.opportunitiesUsd)}, net expected ${M(range27.netExpectedUsd)}`);
   console.log("Method comparison, rank 1:", Object.fromEntries(bt.filter((b) => b.rank === 1).map((b) => [b.account, `${b.method} WAPE ${(b.wape * 100).toFixed(1)}%`])));
 }
