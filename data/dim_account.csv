@@ -1,0 +1,11 @@
+account,name,pl_group,forecast_route,capitalizable
+6100,IT salaries,People,driver,true
+6110,IT payroll on-costs,People,driver,true
+6200,IT contractors,People,statistical,true
+6300,Software licences,Software,driver,false
+6310,SaaS subscriptions,Software,statistical,false
+6400,Cloud hosting,Infrastructure,driver,false
+6500,Telecom and network,Infrastructure,statistical,false
+6600,Hardware maintenance,Infrastructure,statistical,false
+6700,External IT services,Services,statistical,true
+6800,Hardware depreciation,Depreciation and amortization,schedule,false

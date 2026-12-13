@@ -1,0 +1,20 @@
+{
+  "name": "it-cost-forecast",
+  "version": "0.1.0",
+  "description": "IT cost forecast and reporting tool for management decisions (portfolio project, imagined company Example Inc).",
+  "scripts": {
+    "build:data": "tsx scripts/build-data.ts",
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "fast-check": "^4.11.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "module"
+}

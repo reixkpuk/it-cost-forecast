@@ -1,0 +1,54 @@
+// Date table: Modeling > New table, paste this, then Table tools > Mark as date table > Date.
+DimDate =
+VAR firstDate = MIN ( dim_period[date] )
+VAR lastDate = EOMONTH ( MAX ( dim_period[date] ), 0 )
+RETURN
+    ADDCOLUMNS (
+        CALENDAR ( firstDate, lastDate ),
+        "Year", YEAR ( [Date] ),
+        "Quarter", "Q" & QUARTER ( [Date] ),
+        "Month", FORMAT ( [Date], "mmm" ),
+        "Month No", MONTH ( [Date] ),
+        "Period", FORMAT ( [Date], "yyyy-mm" ),
+        "IsActual", LOOKUPVALUE ( dim_period[is_actual], dim_period[period], FORMAT ( [Date], "yyyy-mm" ) )
+    )
+
+// DAX measures for the phase 1 report. Create a table called _Measures (Enter data, one empty column),
+// then add each measure to it: Modeling > New measure, paste one block at a time.
+
+Actuals USD = SUM ( fact_allocated[final_usd] )
+
+Budget USD = SUM ( fact_budget[amount_usd] )
+
+// Budget only for months that already have actuals, so YTD comparisons are like for like.
+Budget to Date USD =
+CALCULATE ( [Budget USD], DimDate[IsActual] = TRUE () )
+
+Variance USD = [Actuals USD] - [Budget to Date USD]          // positive = overspend
+
+Variance % = DIVIDE ( [Variance USD], [Budget to Date USD] )
+
+Actuals YTD USD = TOTALYTD ( [Actuals USD], DimDate[Date] )
+
+Budget YTD USD = TOTALYTD ( [Budget to Date USD], DimDate[Date] )
+
+Full Year Budget USD =
+CALCULATE ( [Budget USD], ALL ( DimDate ), VALUES ( DimDate[Year] ) )
+
+Unallocated USD =
+CALCULATE ( [Actuals USD], fact_allocated[portfolio_id] = "UNALLOC" )
+
+Unallocated % = DIVIDE ( [Unallocated USD], [Actuals USD] )
+
+Keys Pending Review =
+CALCULATE ( COUNTROWS ( fact_recon_exceptions ), fact_recon_exceptions[status] = "pending_review" )
+
+Source GL USD = SUM ( fact_gl_source[amount_usd] )
+
+Control Difference USD = [Source GL USD] - [Actuals USD]
+
+Reconciliation Status =
+IF ( ROUND ( [Control Difference USD], 2 ) = 0, "Ties to source GL", "Does not tie: check control totals" )
+
+Data As Of =
+"Actuals to " & FORMAT ( CALCULATE ( MAX ( fact_gl_source[date] ), ALL ( DimDate ) ), "mmm yyyy" )

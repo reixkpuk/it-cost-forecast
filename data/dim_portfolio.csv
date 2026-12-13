@@ -1,0 +1,14 @@
+portfolio_id,name,type,owner,igcs_project,active_from,active_to,available_for_use,allocation_key,note
+RTB-ERP,ERP Platform,RTB,Head of Business Applications,false,2020-01,,,users,Run and support of the group ERP
+RTB-NET,Network and Data Centers,RTB,Head of Infrastructure,false,2020-01,,,headcount,"WAN, LAN, data centers and hosting"
+RTB-SDK,Service Desk,RTB,Head of End User Services,false,2020-01,,,tickets,First and second line support
+RTB-WPL,Workplace Devices,RTB,Head of End User Services,false,2020-01,,,headcount,"Laptops, phones and collaboration tools"
+RTB-SOC,Security Operations,RTB,CISO,false,2020-01,,,headcount,24/7 security monitoring
+CTB-CPR,Customer Portal Rebuild,CTB,Head of Digital,true,2024-03,,2026-07,revenue,In-house build of the new customer portal
+CTB-HRS,HR System Replacement,CTB,CHRO,true,2025-01,,2027-03,headcount,Custom HR platform replacing three legacy systems
+CTB-DPL,Data Platform,CTB,Chief Data Officer,false,2023-10,,,users,"SaaS data platform; configuration is expensed (IFRIC, April 2021)"
+CTB-AIP,AI Pilot,CTB,Chief Data Officer,false,2025-09,,,users,"Pilot of AI assistants; SaaS configuration, expensed"
+CTB-ZTR,Zero Trust Program,CTB,CISO,false,2024-06,2026-12,,headcount,"Security architecture program, mostly third-party tools"
+PRD-MOB,Mobile App,Product,Head of Digital,true,2023-01,,2025-04,revenue,"Customer mobile app, built in-house"
+PRD-API,Partner API,Product,Head of Digital,true,2023-06,,2025-10,revenue,"API platform for partners, built in-house"
+UNALLOC,Unallocated,RTB,FP&A,false,2020-01,,,headcount,Variance not yet allocated to a portfolio

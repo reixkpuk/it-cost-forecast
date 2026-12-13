@@ -1,0 +1,37 @@
+cost_center,entity,it_function_code,it_function
+US01-INF,US01,INF,Infrastructure and Cloud
+US01-APP,US01,APP,Business Applications
+US01-DAT,US01,DAT,Data and Analytics
+US01-SEC,US01,SEC,Cyber Security
+US01-EUS,US01,EUS,End User Services
+US01-PMO,US01,PMO,IT Strategy and PMO
+UK01-INF,UK01,INF,Infrastructure and Cloud
+UK01-APP,UK01,APP,Business Applications
+UK01-DAT,UK01,DAT,Data and Analytics
+UK01-SEC,UK01,SEC,Cyber Security
+UK01-EUS,UK01,EUS,End User Services
+UK01-PMO,UK01,PMO,IT Strategy and PMO
+DE01-INF,DE01,INF,Infrastructure and Cloud
+DE01-APP,DE01,APP,Business Applications
+DE01-DAT,DE01,DAT,Data and Analytics
+DE01-SEC,DE01,SEC,Cyber Security
+DE01-EUS,DE01,EUS,End User Services
+DE01-PMO,DE01,PMO,IT Strategy and PMO
+PL01-INF,PL01,INF,Infrastructure and Cloud
+PL01-APP,PL01,APP,Business Applications
+PL01-DAT,PL01,DAT,Data and Analytics
+PL01-SEC,PL01,SEC,Cyber Security
+PL01-EUS,PL01,EUS,End User Services
+PL01-PMO,PL01,PMO,IT Strategy and PMO
+IN01-INF,IN01,INF,Infrastructure and Cloud
+IN01-APP,IN01,APP,Business Applications
+IN01-DAT,IN01,DAT,Data and Analytics
+IN01-SEC,IN01,SEC,Cyber Security
+IN01-EUS,IN01,EUS,End User Services
+IN01-PMO,IN01,PMO,IT Strategy and PMO
+JP01-INF,JP01,INF,Infrastructure and Cloud
+JP01-APP,JP01,APP,Business Applications
+JP01-DAT,JP01,DAT,Data and Analytics
+JP01-SEC,JP01,SEC,Cyber Security
+JP01-EUS,JP01,EUS,End User Services
+JP01-PMO,JP01,PMO,IT Strategy and PMO

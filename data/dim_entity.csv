@@ -1,0 +1,7 @@
+entity,name,country,region,currency
+US01,Example Inc USA,United States,North America,USD
+UK01,Example Inc UK,United Kingdom,Europe,GBP
+DE01,Example Inc Germany,Germany,Europe,EUR
+PL01,Example Inc Poland,Poland,Europe,PLN
+IN01,Example Inc India,India,Asia-Pacific,INR
+JP01,Example Inc Japan,Japan,Asia-Pacific,JPY
