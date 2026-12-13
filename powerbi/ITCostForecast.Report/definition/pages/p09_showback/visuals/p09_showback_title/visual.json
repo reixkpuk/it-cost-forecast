@@ -1,0 +1,49 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p09_showback_title",
+  "position": {
+    "x": 168,
+    "y": 0,
+    "z": 2000,
+    "width": 620,
+    "height": 60,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Who consumes IT? Showback, 2026",
+                    "textStyle": {
+                      "fontSize": "15pt",
+                      "color": "#1B2A41",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "IT cost charged back to business units by each portfolio's key (users, headcount, tickets, revenue).",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#5F6670"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

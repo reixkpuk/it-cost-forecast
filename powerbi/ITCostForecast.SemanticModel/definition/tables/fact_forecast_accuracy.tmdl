@@ -30,6 +30,7 @@ table fact_forecast_accuracy
 
 	column points
 		dataType: int64
+		formatString: 0
 		summarizeBy: none
 		sourceColumn: points
 
@@ -47,6 +48,7 @@ table fact_forecast_accuracy
 
 	column rank
 		dataType: int64
+		formatString: 0
 		summarizeBy: none
 		sourceColumn: rank
 

@@ -1,0 +1,48 @@
+table fact_fx_rates
+
+	column currency
+		dataType: string
+		summarizeBy: none
+		sourceColumn: currency
+
+	column period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column average_rate
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: average_rate
+
+	column closing_rate
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: closing_rate
+
+	column budget_rate
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: budget_rate
+
+	column is_actual
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_actual
+
+	partition fact_fx_rates = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("fact_fx_rates.csv", {{"currency", type text}, {"period", type text}, {"date", type date}, {"average_rate", type number}, {"closing_rate", type number}, {"budget_rate", type number}, {"is_actual", type logical}})
+			in
+			    Source

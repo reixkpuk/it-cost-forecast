@@ -1,8 +1,10 @@
 // DAX measures of the Power BI report. scripts/build-powerbi.ts reads this file and writes them into the
 // _Measures table of powerbi/ITCostForecast.SemanticModel: each "// ==== Section ====" line becomes a
-// display folder, and comment lines right above a measure become its description.
+// display folder, comment lines right above a measure become its description, and a "// format: ..." line
+// sets its format string (otherwise money shows in $M, changes with a sign, ratios as %).
 // The date table (DimDate) is built in Power Query by the generator from dim_period and marked as the
-// date table: Date, Year, Quarter, Month, Month No, Month Start, Period, IsActual.
+// date table: Date, Year, Quarter, Month, Month No, Month Start, Period, IsActual. Measures that cut by
+// month filter DimDate[Month Start], never the marked Date column (that would clear the Year filter).
 
 Actuals USD = SUM ( fact_allocated[final_usd] )
 
@@ -38,6 +40,7 @@ CALCULATE ( COUNTROWS ( fact_recon_exceptions ), fact_recon_exceptions[status] =
 
 Source GL USD = SUM ( fact_gl_source[amount_usd] )
 
+// format: \$#,0.00;-\$#,0.00;\$0.00
 Control Difference USD = [Source GL USD] - [Actuals USD]
 
 Reconciliation Status =
@@ -91,11 +94,11 @@ IT P&L Cost USD =
 
 // Closing net book value of the last closed month in the selection (actual months only).
 Net Book Value USD =
-VAR lastClosed = CALCULATE ( MAX ( fact_asset_rollforward[date] ), fact_asset_rollforward[is_actual] = TRUE () )
+VAR _lastClosed = CALCULATE ( MAX ( fact_asset_rollforward[date] ), fact_asset_rollforward[is_actual] = TRUE () )
 RETURN
     CALCULATE (
         SUM ( fact_asset_rollforward[closing_usd] ),
-        DimDate[Date] = lastClosed,
+        DimDate[Date] = _lastClosed,
         fact_asset_rollforward[is_actual] = TRUE ()
     )
 
@@ -114,29 +117,206 @@ AVERAGEX (
     CALCULATE ( SUM ( fact_allocation_keys[value] ), fact_allocation_keys[allocation_key] = "headcount" )
 )
 
+// format: \$#,0
 IT Cost per Employee (annualized) =
 DIVIDE ( [Showback USD], [Employees (avg)] ) * DIVIDE ( 12, DISTINCTCOUNT ( fact_showback[period] ) )
 
-// ======== Milestone 1: forecast ========
-// Budgets cover gross IT cost before IGCS capitalization (hardware depreciation included), so budget
-// comparisons use the gross forecast (excluding the IGCS postings 6900, 6810, 6820). The P&L view adds
-// the IGCS effect separately.
+// ======== Forecast cycles ========
+// Every month FP&A locks a forecast cycle (FC-yyyy-mm): actuals to that month plus the forecast from the
+// next month. The Cycle slicer (dim_forecast_version[version]) picks one cycle; with no pick, the version of
+// record. The Compare to slicer (compare_version[compare_to]) picks what the cycle is measured against: the
+// previous cycle, the budget or any other locked cycle.
+// Budgets cover gross IT cost before IGCS capitalization (hardware depreciation included), so the outlook
+// measures use the gross forecast: every account except the IGCS postings 6900, 6810 and 6820.
 
+Record Cycle =
+CALCULATE (
+    MAX ( dim_forecast_version[version] ),
+    REMOVEFILTERS ( dim_forecast_version ),
+    dim_forecast_version[is_version_of_record] = TRUE ()
+)
+
+// The cycle picked on the Cycle slicer, or the version of record when none (or several) is picked.
+Selected Cycle =
+IF ( HASONEVALUE ( dim_forecast_version[version] ), VALUES ( dim_forecast_version[version] ), [Record Cycle] )
+
+// Last month with actuals in the selected cycle (the forecast starts the month after).
+// format: mmm yyyy
+Selected Cutoff Date =
+VAR _v = [Selected Cycle]
+RETURN
+    CALCULATE ( MAX ( dim_forecast_version[date] ), REMOVEFILTERS ( dim_forecast_version ), dim_forecast_version[version] = _v )
+
+Previous Cycle =
+VAR _cut = [Selected Cutoff Date]
+RETURN
+    CALCULATE ( MAX ( dim_forecast_version[version] ), REMOVEFILTERS ( dim_forecast_version ), dim_forecast_version[date] < _cut )
+
+// What the selected cycle is compared with: a cycle name or "Budget". "Previous cycle" falls back to the
+// budget for the first locked cycle.
+Compare To =
+VAR _pick = SELECTEDVALUE ( compare_version[compare_to], "Previous cycle" )
+VAR _prev = [Previous Cycle]
+RETURN
+    IF ( _pick = "Previous cycle", IF ( ISBLANK ( _prev ), "Budget", _prev ), _pick )
+
+// format: mmm yyyy
+Compare Cutoff Date =
+VAR _c = [Compare To]
+RETURN
+    IF (
+        _c <> "Budget",
+        CALCULATE ( MAX ( dim_forecast_version[date] ), REMOVEFILTERS ( dim_forecast_version ), dim_forecast_version[version] = _c )
+    )
+
+// Actuals of the months that were closed when the selected cycle was locked.
+Cycle Actuals USD =
+VAR _cut = [Selected Cutoff Date]
+RETURN
+    CALCULATE ( [Actuals USD], KEEPFILTERS ( DimDate[Month Start] <= _cut ) )
+
+// Forecast of the selected cycle, every account (P&L basis, IGCS postings included).
 Forecast USD =
-CALCULATE ( SUM ( fact_forecast[amount_usd] ), dim_forecast_version[is_version_of_record] = TRUE () )
+VAR _v = [Selected Cycle]
+RETURN
+    CALCULATE ( SUM ( fact_forecast[amount_usd] ), REMOVEFILTERS ( dim_forecast_version ), dim_forecast_version[version] = _v )
 
+// Forecast of the selected cycle, gross IT cost (the budget basis).
 Forecast Gross USD =
-CALCULATE ( [Forecast USD], NOT fact_forecast[account] IN { "6900", "6810", "6820" } )
+VAR _v = [Selected Cycle]
+RETURN
+    CALCULATE (
+        SUM ( fact_forecast[amount_usd] ),
+        REMOVEFILTERS ( dim_forecast_version ),
+        dim_forecast_version[version] = _v,
+        NOT fact_forecast[account] IN { "6900", "6810", "6820" }
+    )
 
-// Actuals for closed months plus the forecast of record for the rest: the full-year outlook with a Year slicer.
-Outlook Gross USD = [Actuals USD] + [Forecast Gross USD]
+// Actuals to the cutoff plus the forecast of the selected cycle: the full-year outlook with a Year slicer.
+Outlook Gross USD = [Cycle Actuals USD] + [Forecast Gross USD]
 
-Outlook vs Budget USD = [Outlook Gross USD] - [Full Year Budget USD]          // positive = overspend
+Outlook vs Budget USD = [Outlook Gross USD] - [Budget USD]          // positive = overspend
 
-Outlook vs Budget % = DIVIDE ( [Outlook vs Budget USD], [Full Year Budget USD] )
+Outlook vs Budget % = DIVIDE ( [Outlook vs Budget USD], [Budget USD] )
 
-Outlook P&L USD = [IT P&L Cost USD] + [Forecast USD]
+// P&L view of the outlook: actual IT P&L cost (after IGCS) to the cutoff plus the full forecast.
+Outlook P&L USD =
+VAR _cut = [Selected Cutoff Date]
+RETURN
+    CALCULATE ( [IT P&L Cost USD], KEEPFILTERS ( DimDate[Month Start] <= _cut ) ) + [Forecast USD]
 
+// The outlook of the comparison: the budget, or another cycle's actuals to its cutoff plus its forecast.
+Compare Outlook USD =
+VAR _c = [Compare To]
+VAR _cut = [Compare Cutoff Date]
+RETURN
+    IF (
+        _c = "Budget",
+        [Budget USD],
+        CALCULATE ( [Actuals USD], KEEPFILTERS ( DimDate[Month Start] <= _cut ) )
+            + CALCULATE (
+                SUM ( fact_forecast[amount_usd] ),
+                REMOVEFILTERS ( dim_forecast_version ),
+                dim_forecast_version[version] = _c,
+                NOT fact_forecast[account] IN { "6900", "6810", "6820" }
+            )
+    )
+
+Movement vs Compare USD = [Outlook Gross USD] - [Compare Outlook USD]          // positive = outlook went up
+
+Movement vs Compare % = DIVIDE ( [Movement vs Compare USD], [Compare Outlook USD] )
+
+// Change on the cycle locked a month earlier, whatever the Compare to slicer says (for a table of cycles).
+Change vs Previous Cycle USD =
+IF (
+    NOT ISBLANK ( [Previous Cycle] ),
+    CALCULATE ( [Movement vs Compare USD], compare_version[compare_to] = "Previous cycle" )
+)
+
+// The prior year as it lands in the selected cycle, for growth rates. Needs one year in the filter.
+Prior Year Outlook USD =
+VAR _y = SELECTEDVALUE ( DimDate[Year] )
+RETURN
+    IF ( NOT ISBLANK ( _y ), CALCULATE ( [Outlook Gross USD], REMOVEFILTERS ( DimDate ), DimDate[Year] = _y - 1 ) )
+
+Outlook Growth % = DIVIDE ( [Outlook Gross USD], [Prior Year Outlook USD] ) - 1
+
+Budget Growth % = DIVIDE ( [Budget USD], [Prior Year Outlook USD] ) - 1
+
+// ---- Cycle walk ----
+// Walk from the comparison to the selected cycle in three parts that add up to Movement vs Compare USD:
+// 1. months that are actual in one cycle and still forecast in the other (actual against forecast);
+// 2. the change in the months both cycles forecast, at budget rates (constant currency), by P&L group;
+// 3. FX: each cycle translates its forecast at the average rate of its cutoff month, so the rest of the change
+//    is translation.
+
+Walk Actual Months USD =
+VAR _a = [Selected Cutoff Date]
+VAR _b = [Compare Cutoff Date]
+VAR _lo = MIN ( _a, _b )
+VAR _hi = MAX ( _a, _b )
+RETURN
+    IF (
+        NOT ISBLANK ( _b ),
+        CALCULATE ( [Movement vs Compare USD], KEEPFILTERS ( DimDate[Month Start] > _lo && DimDate[Month Start] <= _hi ) ) + 0
+    )
+
+Walk Forecast Months USD =
+VAR _b = [Compare Cutoff Date]
+VAR _hi = MAX ( [Selected Cutoff Date], _b )
+RETURN
+    IF ( NOT ISBLANK ( _b ), CALCULATE ( [Movement vs Compare USD], KEEPFILTERS ( DimDate[Month Start] > _hi ) ) + 0 )
+
+// Gross forecast of the selected cycle at budget rates (constant currency).
+Forecast Gross CC USD =
+VAR _v = [Selected Cycle]
+RETURN
+    CALCULATE (
+        SUM ( fact_forecast[amount_usd_budget_rate] ),
+        REMOVEFILTERS ( dim_forecast_version ),
+        dim_forecast_version[version] = _v,
+        NOT fact_forecast[account] IN { "6900", "6810", "6820" }
+    )
+
+Compare Forecast Gross CC USD =
+VAR _c = [Compare To]
+RETURN
+    CALCULATE (
+        SUM ( fact_forecast[amount_usd_budget_rate] ),
+        REMOVEFILTERS ( dim_forecast_version ),
+        dim_forecast_version[version] = _c,
+        NOT fact_forecast[account] IN { "6900", "6810", "6820" }
+    )
+
+Walk Forecast Change CC USD =
+VAR _b = [Compare Cutoff Date]
+VAR _hi = MAX ( [Selected Cutoff Date], _b )
+RETURN
+    IF (
+        NOT ISBLANK ( _b ),
+        CALCULATE ( [Forecast Gross CC USD] - [Compare Forecast Gross CC USD], KEEPFILTERS ( DimDate[Month Start] > _hi ) ) + 0
+    )
+
+Walk FX USD = IF ( NOT ISBLANK ( [Compare Cutoff Date] ), [Walk Forecast Months USD] - [Walk Forecast Change CC USD] )
+
+// One value per step of walk_step, for a waterfall (walk_step[step] on the axis). Against the budget the
+// steps are the gap by P&L group.
+Walk Value USD =
+VAR _kind = SELECTEDVALUE ( walk_step[kind] )
+VAR _grp = SELECTEDVALUE ( walk_step[pl_group] )
+RETURN
+    IF (
+        [Compare To] = "Budget",
+        IF ( _kind = "forecast", CALCULATE ( [Outlook vs Budget USD], dim_account[pl_group] = _grp ) ),
+        SWITCH (
+            _kind,
+            "actuals", [Walk Actual Months USD],
+            "forecast", CALCULATE ( [Walk Forecast Change CC USD], dim_account[pl_group] = _grp ),
+            "fx", [Walk FX USD]
+        )
+    )
+
+// ---- Forecast range and accuracy ----
 // P10-P90 band of the gross forecast of record, from a backtest of the whole forecast at 12 past cutoffs.
 // Per month it is the empirical band. Summed over several months it assumes errors move together
 // (in the backtest they are mostly a shared bias), so a full-year range is on the wide side.
@@ -154,6 +334,13 @@ IF (
         && NOT ISCROSSFILTERED ( dim_cost_center ) && NOT ISCROSSFILTERED ( dim_portfolio ),
     SUM ( fact_forecast_band[p90_usd] )
 )
+
+// Full-year range of the outlook: actuals plus the forecast band. The band exists for the version of record only.
+Outlook P10 USD =
+IF ( [Selected Cycle] = [Record Cycle] && NOT ISBLANK ( [Forecast Gross P10 USD] ), [Cycle Actuals USD] + [Forecast Gross P10 USD] )
+
+Outlook P90 USD =
+IF ( [Selected Cycle] = [Record Cycle] && NOT ISBLANK ( [Forecast Gross P90 USD] ), [Cycle Actuals USD] + [Forecast Gross P90 USD] )
 
 // Accuracy of locked versions against the actuals booked since, gross accounts, both at the version's
 // cutoff rate (constant currency). Pick a version with a slicer on dim_forecast_version[version].
@@ -284,3 +471,207 @@ Net Expected R&O USD = SUM ( fact_risk_opportunity_months[expected_usd] )
 Outlook Expected USD = [Base IT Cost in EBITDA USD] + [Net Expected R&O USD]
 Outlook Worst Case USD = [Base IT Cost in EBITDA USD] + [Risks USD]
 Outlook Best Case USD = [Base IT Cost in EBITDA USD] - [Opportunities USD]
+
+
+// ======== Gap closure and mix ========
+
+// Savings levers scenario against the Base, gross IT cost (negative = saves cost). Scenarios are run on the
+// version of record only.
+Savings Levers USD =
+CALCULATE (
+    SUM ( fact_scenario[amount_usd] ),
+    REMOVEFILTERS ( dim_scenario ),
+    dim_scenario[scenario] = "Savings",
+    NOT fact_scenario[account] IN { "6900", "6810", "6820" }
+) - [Base Gross USD]
+
+// Gap to budget after the savings levers and the expected value of the risks and opportunities register.
+// Shown for the version of record only, because the scenarios and the register are built on it. The register
+// may overlap a lever (RO-05 reserved cloud capacity and the cloud usage lever), so this is indicative.
+// Company total only: the register has no account, portfolio, entity or cost-center key, so a filter on any of
+// them would set a part of the gap against the whole register.
+Remaining Gap USD =
+IF (
+    [Selected Cycle] = [Record Cycle]
+        && NOT ISCROSSFILTERED ( dim_account ) && NOT ISCROSSFILTERED ( dim_portfolio )
+        && NOT ISCROSSFILTERED ( dim_entity ) && NOT ISCROSSFILTERED ( dim_cost_center ),
+    [Outlook vs Budget USD] + [Savings Levers USD] + [Net Expected R&O USD]
+)
+
+// One value per step of gap_step, for a waterfall: the gap to budget, what the levers close, what the register
+// is expected to add or save. The waterfall total is Remaining Gap USD. Company total only, like Remaining Gap USD.
+Gap Step Value USD =
+VAR _kind = SELECTEDVALUE ( gap_step[kind] )
+RETURN
+    IF (
+        [Selected Cycle] = [Record Cycle]
+            && NOT ISCROSSFILTERED ( dim_account ) && NOT ISCROSSFILTERED ( dim_portfolio )
+            && NOT ISCROSSFILTERED ( dim_entity ) && NOT ISCROSSFILTERED ( dim_cost_center ),
+        SWITCH (
+            _kind,
+            "gap", [Outlook vs Budget USD],
+            "levers", [Savings Levers USD] + 0,
+            "ro", [Net Expected R&O USD] + 0
+        )
+    )
+
+// Share of the outlook spent on changing the business (CTB portfolios).
+Change Share % =
+DIVIDE ( CALCULATE ( [Outlook Gross USD], dim_portfolio[type] = "CTB" ), [Outlook Gross USD] )
+
+// Cost by year for the mix chart (mix_basis[basis] on the axis, portfolio type in the legend).
+Mix Value USD =
+VAR _kind = SELECTEDVALUE ( mix_basis[kind] )
+VAR _y = SELECTEDVALUE ( mix_basis[year] )
+RETURN
+    SWITCH (
+        _kind,
+        "actual", CALCULATE ( [Actuals USD], REMOVEFILTERS ( DimDate ), DimDate[Year] = _y ),
+        "outlook", CALCULATE ( [Outlook Gross USD], REMOVEFILTERS ( DimDate ), DimDate[Year] = _y ),
+        "budget", CALCULATE ( [Budget USD], REMOVEFILTERS ( DimDate ), DimDate[Year] = _y )
+    )
+
+// ======== Report text and colours ========
+// Text measures drive the page header, the key messages and the chart titles, so every page says which cycle
+// it shows. Colour measures return a hex colour for conditional formatting: red = cost above the reference,
+// green = below, grey = within the threshold.
+
+Cycle Header =
+VAR _v = [Selected Cycle]
+VAR _status = IF ( _v = [Record Cycle], "version of record", "earlier cycle" )
+RETURN
+    "Forecast cycle " & _v & " (" & _status & ", locked by the Finance Manager)  |  actuals to "
+        & FORMAT ( [Selected Cutoff Date], "mmm yyyy" ) & ", forecast after  |  compared with " & [Compare To]
+
+Selected Year Text = "FY" & SELECTEDVALUE ( DimDate[Year], 2027 )
+
+Outlook Range Text =
+VAR _lo = [Outlook P10 USD]
+VAR _hi = [Outlook P90 USD]
+RETURN
+    SWITCH (
+        TRUE (),
+        [Selected Cycle] <> [Record Cycle], "Version of record only",
+        ISBLANK ( _lo ), "Company total only",
+        FORMAT ( _lo / 1e6, "$#,0.0" ) & "M to " & FORMAT ( _hi / 1e6, "$#,0.0" ) & "M"
+    )
+
+Message Outlook =
+VAR _o = [Outlook Gross USD]
+VAR _g = [Outlook vs Budget USD]
+VAR _accounts = ADDCOLUMNS ( VALUES ( dim_account[name] ), "@gap", [Outlook vs Budget USD] )
+VAR _top = TOPN ( 1, _accounts, [@gap], DESC )
+VAR _topName = MAXX ( _top, dim_account[name] )
+VAR _topGap = MAXX ( _top, [@gap] )
+RETURN
+    [Selected Year Text] & " outlook is " & FORMAT ( _o / 1e6, "$#,0.0" ) & "M, " & FORMAT ( ABS ( _g ) / 1e6, "$#,0.0" ) & "M ("
+        & FORMAT ( ABS ( [Outlook vs Budget %] ), "0.0%" ) & ") " & IF ( _g > 0, "above", "below" ) & " budget. "
+        & IF ( _g > 0 && _topGap > 0, _topName & " is the largest driver at " & FORMAT ( _topGap / 1e6, "+$#,0.0" ) & "M"
+            & IF ( _topGap <= _g, " (" & FORMAT ( DIVIDE ( _topGap, _g ), "0%" ) & " of the gap)", "" ) & ". ", "" )
+        & IF ( NOT ISBLANK ( [Prior Year Outlook USD] ),
+            "Cost " & IF ( [Outlook Growth %] >= 0, "grows ", "falls " ) & FORMAT ( ABS ( [Outlook Growth %] ), "0.0%" ) & " on FY" & ( SELECTEDVALUE ( DimDate[Year], 2027 ) - 1 )
+                & "; the budget is " & FORMAT ( ABS ( [Budget Growth %] ), "0.0%" ) & IF ( [Budget Growth %] >= 0, " above", " below" ) & " FY" & ( SELECTEDVALUE ( DimDate[Year], 2027 ) - 1 ) & ".", "" )
+
+// Splits the change into FX translation, actual months against forecast, and the forecast in constant
+// currency, because a cycle-to-cycle change in USD can be mostly translation.
+Message Movement =
+VAR _c = [Compare To]
+VAR _m = [Movement vs Compare USD]
+VAR _groups = ADDCOLUMNS ( VALUES ( dim_account[pl_group] ), "@abs", ABS ( [Walk Forecast Change CC USD] ), "@cc", [Walk Forecast Change CC USD] )
+VAR _top = TOPN ( 1, _groups, [@abs], DESC )
+    // Two decimals under 1M, so small changes stay readable. Each part is rounded on its own and may differ by 0.01M.
+VAR _f = IF ( ABS ( _m ) < 1e6, "+$#,0.00;-$#,0.00;$0.00", "+$#,0.0;-$#,0.0;$0.0" )
+VAR _u = IF ( ABS ( _m ) < 1e6, "$#,0.00", "$#,0.0" )
+RETURN
+    IF (
+        _c = "Budget",
+        "Compared with the budget, not with another cycle: pick a cycle in Compare to for the walk.",
+        "Since " & _c & " the outlook " & IF ( _m >= 0, "rose ", "fell " ) & FORMAT ( ABS ( _m ) / 1e6, _u ) & "M: FX translation "
+            & FORMAT ( [Walk FX USD] / 1e6, _f ) & "M, actual months against forecast "
+            & FORMAT ( [Walk Actual Months USD] / 1e6, _f ) & "M, forecast in constant currency "
+            & FORMAT ( [Walk Forecast Change CC USD] / 1e6, _f ) & "M (largest: " & MAXX ( _top, dim_account[pl_group] )
+            & " " & FORMAT ( MAXX ( _top, [@cc] ) / 1e6, _f ) & "M)."
+    )
+
+Message Gap Closure =
+VAR _g = [Outlook vs Budget USD]
+VAR _levers = [Savings Levers USD]
+VAR _ro = [Net Expected R&O USD]
+RETURN
+    SWITCH (
+        TRUE (),
+        [Selected Cycle] <> [Record Cycle],
+            "Scenarios and the risk register are built on the version of record " & [Record Cycle] & ".",
+        ISBLANK ( [Remaining Gap USD] ), "Gap closure is shown for the company total.",
+        IF (
+            _g <= 0,
+            "The outlook is within budget.",
+            "Savings levers would close " & FORMAT ( - _levers / 1e6, "$#,0.0" ) & "M of the " & FORMAT ( _g / 1e6, "$#,0.0" )
+                & "M gap; with the expected risks and opportunities (" & FORMAT ( _ro / 1e6, "+$#,0.0;-$#,0.0" ) & "M) "
+                & FORMAT ( [Remaining Gap USD] / 1e6, "$#,0.0" ) & "M is still open."
+        )
+    )
+
+// One line of the key messages table per message_line row.
+Key Message =
+SWITCH (
+    SELECTEDVALUE ( message_line[sort] ),
+    1, [Message Outlook],
+    2, [Message Movement],
+    3, [Message Gap Closure]
+)
+
+Title Outlook Chart =
+[Selected Year Text] & " by month: actuals and the " & [Selected Cycle] & " forecast against the budget and " & [Compare To]
+
+Title Walk =
+IF (
+    [Compare To] = "Budget",
+    "From budget to the " & [Selected Cycle] & " outlook, by P&L group",
+    "What moved the " & [Selected Year Text] & " outlook from " & [Compare To] & " to " & [Selected Cycle]
+)
+
+Title Evolution = [Selected Year Text] & " outlook at each monthly cycle, against the budget"
+
+Title Gap Closure =
+"How the " & [Selected Year Text] & " gap to budget closes (" & [Record Cycle] & ", indicative)"
+
+Title Movement By Portfolio = "Change in the " & [Selected Year Text] & " outlook since " & [Compare To] & ", by portfolio"
+
+Title Gap By Portfolio = [Selected Year Text] & " outlook against budget, by portfolio"
+
+// Red when the outlook is at least 1% above budget, green when at least 1% below.
+Gap Color =
+VAR _p = [Outlook vs Budget %]
+RETURN
+    SWITCH ( TRUE (), ISBLANK ( _p ), "#616161", _p >= 0.01, "#C4314B", _p <= -0.01, "#107C10", "#616161" )
+
+// Red when the outlook rose by at least 0.5% of the comparison, green when it fell by as much. Against the
+// budget the threshold is 1%, like Gap Color, so the two never disagree.
+Movement Color =
+VAR _p = [Movement vs Compare %]
+VAR _t = IF ( [Compare To] = "Budget", 0.01, 0.005 )
+RETURN
+    SWITCH ( TRUE (), ISBLANK ( _p ), "#616161", _p >= _t, "#C4314B", _p <= - _t, "#107C10", "#616161" )
+
+Variance Color =
+VAR _p = [Variance %]
+RETURN
+    SWITCH ( TRUE (), ISBLANK ( _p ), "#616161", _p >= 0.01, "#C4314B", _p <= -0.01, "#107C10", "#616161" )
+
+Variance YTD Color =
+VAR _p = [Variance YTD %]
+RETURN
+    SWITCH ( TRUE (), ISBLANK ( _p ), "#616161", _p >= 0.01, "#C4314B", _p <= -0.01, "#107C10", "#616161" )
+
+// Risk (cost up) red, opportunity (cost down) green.
+R&O Color = IF ( [Net Expected R&O USD] > 0, "#C4314B", "#107C10" )
+
+// Scenario cost against the Base: more cost red, less cost green.
+Scenario Color =
+VAR _d = [Scenario vs Base USD]
+RETURN
+    SWITCH ( TRUE (), ISBLANK ( _d ), "#616161", _d > 0, "#C4314B", _d < 0, "#107C10", "#616161" )
+
+// Step colours of the gap closure waterfall: the gap red, what closes it green.
+Gap Step Color = IF ( [Gap Step Value USD] > 0, "#C4314B", "#107C10" )

@@ -9,6 +9,7 @@ table dim_scenario
 		dataType: string
 		summarizeBy: none
 		sourceColumn: name
+		sortByColumn: sort_order
 
 	column description
 		dataType: string
@@ -22,6 +23,7 @@ table dim_scenario
 
 	column sort_order
 		dataType: int64
+		formatString: 0
 		summarizeBy: none
 		sourceColumn: sort_order
 

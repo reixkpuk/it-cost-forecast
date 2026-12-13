@@ -8,6 +8,7 @@ table fact_scenario_bridge
 
 	column step
 		dataType: int64
+		formatString: 0
 		summarizeBy: none
 		sourceColumn: step
 
@@ -18,6 +19,7 @@ table fact_scenario_bridge
 
 	column year
 		dataType: int64
+		formatString: 0
 		summarizeBy: none
 		sourceColumn: year
 
@@ -43,6 +45,6 @@ table fact_scenario_bridge
 		source =
 			let
 			    Source = fnLoadCsv("fact_scenario_bridge.csv", {{"scenario", type text}, {"step", Int64.Type}, {"label", type text}, {"year", Int64.Type}, {"ebitda_effect_usd", type number}, {"ebit_effect_usd", type number}}),
-			    Step1 = Table.AddColumn(Source, "step_label", each Text.From([step]) & ". " & [label], type text)
+			    Labeled = Table.AddColumn(Source, "step_label", each Text.From([step]) & ". " & [label], type text)
 			in
-			    Step1
+			    Labeled

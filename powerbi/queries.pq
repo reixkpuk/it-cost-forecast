@@ -1,6 +1,8 @@
 // Power Query (M) for the IT cost forecast model: one query per table, with its column types.
 // scripts/build-powerbi.ts reads the "// ---- table ----" blocks below and writes them into the semantic model
-// (powerbi/ITCostForecast.SemanticModel). BaseUrl is a text parameter that points to the data/ folder:
+// (powerbi/ITCostForecast.SemanticModel). The generator also adds the selection tables (compare_version, message_line,
+// walk_step, gap_step, mix_basis), the forecast at budget rates (a calculated column) and the date table.
+// Every query reads one CSV, so Power BI never asks for privacy levels. BaseUrl points to the data/ folder:
 //    https://raw.githubusercontent.com/reixkpuk/it-cost-forecast/main/data/
 
 // ---- Helper: fnLoadCsv (the generator writes this function into the model) ----
@@ -69,6 +71,9 @@ fnLoadCsv("fact_allocation_keys.csv", {{"business_unit", type text}, {"allocatio
 
 // ---- dim_forecast_version ----
 fnLoadCsv("dim_forecast_version.csv", {{"version", type text}, {"cutoff", type text}, {"date", type date}, {"status", type text}, {"locked_by", type text}, {"is_version_of_record", type logical}, {"lines", Int64.Type}, {"sha256", type text}})
+
+// ---- fact_fx_rates (LC per USD by month: average, closing and budget rate; the forecast at budget rates splits out FX) ----
+fnLoadCsv("fact_fx_rates.csv", {{"currency", type text}, {"period", type text}, {"date", type date}, {"average_rate", type number}, {"closing_rate", type number}, {"budget_rate", type number}, {"is_actual", type logical}})
 
 // ---- fact_forecast (all locked versions; Base scenario) ----
 fnLoadCsv("fact_forecast.csv", {{"version", type text}, {"scenario", type text}, {"entity", type text}, {"currency", type text}, {"account", type text}, {"cost_center", type text}, {"portfolio_id", type text}, {"period", type text}, {"date", type date}, {"method", type text}, {"amount_lc", type number}, {"amount_usd", type number}})

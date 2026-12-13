@@ -1,0 +1,49 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p06_portfolio_title",
+  "position": {
+    "x": 168,
+    "y": 0,
+    "z": 2000,
+    "width": 620,
+    "height": 60,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Portfolio view: run, change and products",
+                    "textStyle": {
+                      "fontSize": "15pt",
+                      "color": "#1B2A41",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "The outlook by shared investment: run (RTB), change (CTB) and products, against budget.",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#5F6670"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

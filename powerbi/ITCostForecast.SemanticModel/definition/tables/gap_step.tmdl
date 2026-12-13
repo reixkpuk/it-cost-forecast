@@ -1,0 +1,32 @@
+table gap_step
+
+	column step
+		dataType: string
+		summarizeBy: none
+		sourceColumn: step
+		sortByColumn: sort
+
+	column sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sort
+
+	column kind
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: kind
+
+	partition gap_step = m
+		mode: import
+		source =
+			let
+			    Source = #table(type table [step = text, sort = Int64.Type, kind = text], {
+			        {"Gap to budget", 1, "gap"},
+			        {"Savings levers", 2, "levers"},
+			        {"Risks and opportunities (expected)", 3, "ro"}
+			    })
+			in
+			    Source

@@ -69,6 +69,12 @@ table fact_forecast
 		summarizeBy: sum
 		sourceColumn: amount_usd
 
+	column amount_usd_budget_rate = ROUND ( DIVIDE ( fact_forecast[amount_lc], LOOKUPVALUE ( fact_fx_rates[budget_rate], fact_fx_rates[currency], fact_forecast[currency], fact_fx_rates[period], fact_forecast[period] ) ), 2 )
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		summarizeBy: sum
+
 	partition fact_forecast = m
 		mode: import
 		source =

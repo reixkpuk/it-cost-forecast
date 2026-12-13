@@ -1,14 +1,17 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
   "pageOrder": [
-    "p01_outlook",
-    "p02_actuals",
-    "p03_reconciliation",
-    "p04_igcs",
-    "p05_showback",
-    "p06_accuracy",
-    "p07_scenarios",
-    "p08_risks"
+    "p01_summary",
+    "p02_outlook",
+    "p03_cycles",
+    "p04_scenarios",
+    "p05_risks",
+    "p06_portfolio",
+    "p07_actuals",
+    "p08_igcs",
+    "p09_showback",
+    "p10_accuracy",
+    "p11_reconciliation"
   ],
-  "activePageName": "p01_outlook"
+  "activePageName": "p01_summary"
 }

@@ -12,7 +12,7 @@ All data is generated. No real company data is used.
 | 2 | IGCS capitalization (IAS 38), asset roll-forward, showback to business units | Done |
 | 3 | Forecasting with backtests and locked monthly versions | Done |
 | 4 | Scenarios, risks and opportunities, AI assistant | Done: engine and web app pages |
-| 5 | Power BI report: 8 pages, opens ready-made | Done: generated and checked; screenshots next |
+| 5 | Power BI report: 11 pages with forecast cycle selection, opens ready-made | Done: generated, checked and opened in Power BI Desktop; screenshots next |
 | 6 | Executive web app and demo polish | Planned |
 
 ## What phase 1 does
@@ -187,7 +187,7 @@ GitHub Actions (`.github/workflows/build-data.yml`) runs the type check and the 
 
 ## Power BI
 
-Open `powerbi/ITCostForecast.pbip` in the free Power BI Desktop and choose **Refresh**: the model, 66 measures and 8 pages are already in the files. The data comes from the CSVs in `data/` on GitHub (`main`), so a change shows in the report after it is pushed and CI has rebuilt the data. See [`powerbi/GUIDE.md`](powerbi/GUIDE.md) for the steps and the numbers each page should show.
+Open `powerbi/ITCostForecast.pbip` in the free Power BI Desktop and choose **Refresh**: the model, 114 measures and 11 pages are already in the files. A **Forecast cycle** slicer picks any locked monthly cycle (default: the version of record) and a **Compare to** slicer sets the comparison (previous cycle, budget or any cycle); the Forecast cycles page walks the change into actual months, business change at constant rates and FX. The data comes from the CSVs in `data/` on GitHub (`main`), so a change shows in the report after it is pushed and CI has rebuilt the data. See [`powerbi/GUIDE.md`](powerbi/GUIDE.md) for the steps and the numbers each page should show.
 
 The project is generated from `powerbi/queries.pq` and `powerbi/measures.dax` by `npm run build:powerbi`, and `test/powerbi.test.ts` keeps the committed files in step with the generator.
 

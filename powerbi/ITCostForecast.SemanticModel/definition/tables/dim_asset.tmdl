@@ -42,6 +42,7 @@ table dim_asset
 
 	column useful_life_months
 		dataType: int64
+		formatString: 0
 		summarizeBy: none
 		sourceColumn: useful_life_months
 

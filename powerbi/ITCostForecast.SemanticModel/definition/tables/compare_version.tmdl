@@ -1,0 +1,26 @@
+table compare_version
+
+	column compare_to
+		dataType: string
+		summarizeBy: none
+		sourceColumn: compare_to
+		sortByColumn: sort
+
+	column sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sort
+
+	partition compare_version = m
+		mode: import
+		source =
+			let
+			    Versions = fnLoadCsv("dim_forecast_version.csv", {{"version", type text}, {"date", type date}}),
+			    Sorted = Table.Sort(Versions, {{"date", Order.Descending}}),
+			    Fixed = #table(type table [compare_to = text, sort = Int64.Type], {{"Previous cycle", 1}, {"Budget", 2}}),
+			    Cycles = Table.FromRecords(List.Transform(List.Positions(Sorted[version]), (i) => [compare_to = Sorted[version]{i}, sort = 3 + i]), type table [compare_to = text, sort = Int64.Type]),
+			    Result = Table.Combine({Fixed, Cycles})
+			in
+			    Result

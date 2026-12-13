@@ -37,6 +37,7 @@ table fact_version_accuracy
 
 	column horizon
 		dataType: int64
+		formatString: 0
 		summarizeBy: none
 		sourceColumn: horizon
 

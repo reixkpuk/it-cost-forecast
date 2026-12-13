@@ -27,6 +27,7 @@ ref table fact_pl_postings
 ref table fact_showback
 ref table fact_allocation_keys
 ref table dim_forecast_version
+ref table fact_fx_rates
 ref table fact_forecast
 ref table fact_forecast_methods
 ref table fact_forecast_accuracy
@@ -37,4 +38,9 @@ ref table fact_scenario
 ref table fact_scenario_bridge
 ref table log_risks_opportunities
 ref table fact_risk_opportunity_months
+ref table compare_version
+ref table message_line
+ref table walk_step
+ref table gap_step
+ref table mix_basis
 ref table _Measures

@@ -1,0 +1,40 @@
+table mix_basis
+
+	column basis
+		dataType: string
+		summarizeBy: none
+		sourceColumn: basis
+		sortByColumn: sort
+
+	column sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sort
+
+	column kind
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: kind
+
+	column year
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: year
+
+	partition mix_basis = m
+		mode: import
+		source =
+			let
+			    Source = #table(type table [basis = text, sort = Int64.Type, kind = text, year = Int64.Type], {
+			        {"FY2025 actual", 1, "actual", 2025},
+			        {"FY2026 landing", 2, "outlook", 2026},
+			        {"FY2027 outlook", 3, "outlook", 2027},
+			        {"FY2027 budget", 4, "budget", 2027}
+			    })
+			in
+			    Source

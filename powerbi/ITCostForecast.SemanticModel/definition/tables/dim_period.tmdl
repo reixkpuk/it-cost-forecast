@@ -13,6 +13,7 @@ table dim_period
 
 	column year
 		dataType: int64
+		formatString: 0
 		summarizeBy: none
 		sourceColumn: year
 
@@ -23,6 +24,7 @@ table dim_period
 
 	column month
 		dataType: int64
+		formatString: 0
 		summarizeBy: none
 		sourceColumn: month
 

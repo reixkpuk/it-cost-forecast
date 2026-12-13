@@ -54,6 +54,7 @@ table dim_portfolio
 		mode: import
 		source =
 			let
-			    Source = fnLoadCsv("dim_portfolio.csv", {{"portfolio_id", type text}, {"name", type text}, {"type", type text}, {"owner", type text}, {"igcs_project", type logical}, {"active_from", type text}, {"active_to", type text}, {"available_for_use", type text}, {"allocation_key", type text}, {"note", type text}})
+			    Source = fnLoadCsv("dim_portfolio.csv", {{"portfolio_id", type text}, {"name", type text}, {"type", type text}, {"owner", type text}, {"igcs_project", type logical}, {"active_from", type text}, {"active_to", type text}, {"available_for_use", type text}, {"allocation_key", type text}, {"note", type text}}),
+			    Typed = Table.ReplaceValue(Source, each [type], each if [portfolio_id] = "UNALLOC" then "Unallocated" else [type], Replacer.ReplaceValue, {"type"})
 			in
-			    Source
+			    Typed

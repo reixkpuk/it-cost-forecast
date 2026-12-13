@@ -1,0 +1,42 @@
+table walk_step
+
+	column step
+		dataType: string
+		summarizeBy: none
+		sourceColumn: step
+		sortByColumn: sort
+
+	column sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sort
+
+	column kind
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: kind
+
+	column pl_group
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: pl_group
+
+	partition walk_step = m
+		mode: import
+		source =
+			let
+			    Source = #table(type table [step = text, sort = Int64.Type, kind = text, pl_group = text], {
+			        {"Actual months", 1, "actuals", null},
+			        {"People", 2, "forecast", "People"},
+			        {"Software", 3, "forecast", "Software"},
+			        {"Infrastructure", 4, "forecast", "Infrastructure"},
+			        {"Services", 5, "forecast", "Services"},
+			        {"Depreciation", 6, "forecast", "Depreciation and amortization"},
+			        {"FX", 7, "fx", null}
+			    })
+			in
+			    Source

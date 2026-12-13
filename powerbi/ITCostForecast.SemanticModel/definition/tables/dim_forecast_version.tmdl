@@ -33,6 +33,7 @@ table dim_forecast_version
 
 	column lines
 		dataType: int64
+		formatString: 0
 		summarizeBy: none
 		sourceColumn: lines
 

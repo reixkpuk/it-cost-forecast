@@ -1,0 +1,22 @@
+table message_line
+
+	column topic
+		dataType: string
+		summarizeBy: none
+		sourceColumn: topic
+		sortByColumn: sort
+
+	column sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sort
+
+	partition message_line = m
+		mode: import
+		source =
+			let
+			    Source = #table(type table [topic = text, sort = Int64.Type], {{"Outlook", 1}, {"Change", 2}, {"Gap closure", 3}})
+			in
+			    Source
