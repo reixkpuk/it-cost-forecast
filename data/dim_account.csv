@@ -9,3 +9,6 @@ account,name,pl_group,forecast_route,capitalizable
 6600,Hardware maintenance,Infrastructure,statistical,false
 6700,External IT services,Services,statistical,true
 6800,Hardware depreciation,Depreciation and amortization,schedule,false
+6900,Capitalized own work (IGCS),Capitalization,schedule,false
+6810,IGCS amortization,Depreciation and amortization,schedule,false
+6820,IGCS impairment,Depreciation and amortization,schedule,false

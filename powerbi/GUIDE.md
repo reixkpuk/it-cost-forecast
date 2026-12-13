@@ -8,6 +8,8 @@ This guide builds the first version of the report in **Power BI Desktop** (free,
 | --- | --- | --- |
 | Actuals vs Budget | YTD actuals, YTD budget, variance %, the monthly trend and a matrix by IT function | Where are we over or under budget? |
 | Reconciliation | Whether the data ties to the source GL, Unallocated cost and the keys waiting for FP&A review | Can we trust these numbers? |
+| IGCS capitalization (phase 2) | Capitalized cost, EBITDA effect, amortization outlook, net book value roll-forward | What is IGCS doing to EBITDA now, and what amortization is coming? |
+| Showback (phase 2) | IT cost by consuming business unit, IT cost per employee | Who consumes IT, and what does it cost per employee? |
 
 ## 1. Install and open
 
@@ -58,6 +60,32 @@ This guide builds the first version of the report in **Power BI Desktop** (free,
 
 Compare the report with `data/control_totals.csv`: for any month and entity, `Source GL USD` and `Actuals USD` must be equal, and `Reconciliation Status` must say "Ties to source GL". If they differ, a relationship or a filter is wrong.
 
-## 6. Save and share
+## 6. Phase 2 pages: IGCS and showback
 
-Save the `.pbix` file and commit it to `powerbi/`. Take screenshots of both pages for the portfolio site.
+**Load** the phase 2 queries at the end of `queries.pq` (dim_asset, dim_business_unit, fact_capitalization, fact_asset_rollforward, fact_pl_postings, fact_showback, fact_allocation_keys) the same way, and add the phase 2 measures from `measures.dax`.
+
+**Relationships** (many-to-one, single direction):
+
+| From (many) | To (one) |
+| --- | --- |
+| fact_capitalization[date], fact_asset_rollforward[date], fact_pl_postings[date], fact_showback[date], fact_allocation_keys[date] | DimDate[Date] |
+| fact_capitalization[asset_id], fact_asset_rollforward[asset_id] | dim_asset[asset_id] |
+| fact_capitalization[portfolio_id], fact_pl_postings[portfolio_id], fact_showback[portfolio_id] | dim_portfolio[portfolio_id] |
+| fact_capitalization[entity], fact_pl_postings[entity] | dim_entity[entity] |
+| fact_capitalization[account], fact_pl_postings[account] | dim_account[account] |
+| fact_showback[business_unit], fact_allocation_keys[business_unit] | dim_business_unit[business_unit] |
+
+**Page 3: IGCS capitalization**
+- Cards: `Capitalized USD` (YTD via the Year slicer), `EBITDA Effect of IGCS USD`, `Capitalization Rate`, `Net Book Value USD`.
+- Clustered column chart: X = `DimDate[Date]`, Y = `Capitalized USD` and `IGCS Amortization USD`. It shows the crossover in 2026, when amortization overtakes new capitalization.
+- Column chart: `Amortization Outlook USD` by `DimDate[Year]` for 2026 to 2029. This is the cost management will carry in future years.
+- Matrix: rows = `dim_asset[portfolio_id]`, `dim_asset[status]`; values = opening, additions, amortization, impairment, FX difference, closing (sums of the roll-forward columns, filtered to one month).
+
+**Page 4: Showback**
+- Bar chart: `Showback USD` by `dim_business_unit[name]`.
+- Matrix: rows = `dim_business_unit[name]`, columns = `dim_portfolio[type]`, values = `Showback USD`.
+- Card: `IT Cost per Employee (annualized)`, with a slicer on `DimDate[Year]`.
+
+## 7. Save and share
+
+Save the `.pbix` file and commit it to `powerbi/`. Take screenshots of every page for the portfolio site.

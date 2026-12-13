@@ -9,7 +9,7 @@ All data is generated. No real company data is used.
 | Phase | Content | Status |
 | --- | --- | --- |
 | 1 | Data foundation, GL reconciliation, Power BI starter | Done |
-| 2 | IGCS capitalization (IAS 38), showback to business units | Planned |
+| 2 | IGCS capitalization (IAS 38), asset roll-forward, showback to business units | Done |
 | 3 | Forecasting with backtests | Planned |
 | 4 | Scenarios and AI assistant | Planned |
 | 5 | Executive web app and demo polish | Planned |
@@ -36,6 +36,25 @@ All data is generated. No real company data is used.
 | Opposite signs, or lines that nearly cancel out | Never allocated automatically; flagged for review |
 | Rounding | Leftover cents go to the largest line, in local currency and in USD |
 
+## What phase 2 adds
+
+1. **Hardware register:** an annual refresh every January, depreciated straight line over 36 months. The GL's hardware depreciation (account 6800) is derived from it.
+2. **IGCS capitalization (IAS 38):** for in-house software projects, development-phase cost is capitalized from the reconciled actuals:
+   - **Scope:** internal payroll and on-costs (IAS 38.66) and contractors, by the share of development hours in time tracking, plus 60% of external services.
+   - **Expensed:** research-phase cost (IAS 38.54), SaaS configuration (IFRIC agenda decision, April 2021), and anything after the software is available for use.
+   - **Booking:** gross cost stays in the GL. The engine posts a credit to *Capitalized own work* (6900).
+3. **Amortization and impairment:** straight line from the available-for-use month (IAS 38.97), with an IAS 36 impairment of the Partner API in October 2026. The remaining value is re-spread over the remaining life.
+4. **Roll-forward:** opening, additions, amortization, impairment, FX difference and closing net book value, for every asset and month. The outlook runs to December 2029.
+5. **Showback:** each portfolio's P&L cost is split to 7 business units by its allocation key (users, tickets, headcount, cloud tags or revenue). Showback ties to total IT P&L cost.
+
+| Year | IGCS capitalized | IGCS amortization and impairment |
+| --- | --- | --- |
+| 2024 | 29.3M USD | 0 |
+| 2025 | 25.6M USD | 6.9M USD |
+| 2026 (Jan–Nov) | 12.7M USD | 20.5M USD |
+
+In 2026, amortization overtakes new capitalization: the EBITDA benefit of earlier years now comes back as a cost. This is exactly what management needs to see before approving the next build.
+
 ## Run it
 
 Requires Node.js 22.
@@ -58,6 +77,12 @@ GitHub Actions (`.github/workflows/build-data.yml`) runs the tests and rebuilds 
 | `fact_recon_exceptions` | Every key that needed a rule other than automatic allocation |
 | `control_totals` | Source vs allocated USD per entity and month |
 | `fact_budget`, `fact_drivers`, `fact_fx_rates` | Budget, operational drivers, exchange rates |
+| `fact_capitalization` | IGCS cost capitalized, by line, with the development share used |
+| `fact_asset_rollforward` | Net book value roll-forward per asset and month, to 2029 |
+| `fact_pl_postings` | Engine postings: capitalization credit (6900), amortization (6810), impairment (6820) |
+| `fact_time_tracking` | Share of development-phase hours per IGCS project, entity and month |
+| `fact_showback`, `fact_allocation_keys` | IT cost by business unit, and the key volumes behind it |
+| `dim_asset`, `dim_business_unit` | IGCS and hardware assets with status, and the business units |
 | `dim_*`, `map_*` | Entities, accounts, IT cost centers, portfolios, periods, code mappings |
 
 ## Power BI
@@ -67,7 +92,7 @@ See [`powerbi/GUIDE.md`](powerbi/GUIDE.md). It builds the starter report in the 
 ## Project structure
 
 ```
-src/engine/       calculation engine (TypeScript): generator, reconciliation, money and FX helpers
+src/engine/       calculation engine (TypeScript): generator, reconciliation, assets (IGCS, hardware), showback
 scripts/          build-data (CSV build), approve-closed-months (demo approvals)
 test/             unit and property tests (Vitest, fast-check)
 config/           FP&A approvals of above-tolerance variances

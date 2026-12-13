@@ -52,3 +52,49 @@ IF ( ROUND ( [Control Difference USD], 2 ) = 0, "Ties to source GL", "Does not t
 
 Data As Of =
 "Actuals to " & FORMAT ( CALCULATE ( MAX ( fact_gl_source[date] ), ALL ( DimDate ) ), "mmm yyyy" )
+
+// ======== Phase 2: IGCS and showback ========
+
+Capitalized USD = SUM ( fact_capitalization[capitalized_usd] )
+
+Capitalization Rate = DIVIDE ( [Capitalized USD], [Actuals USD] )
+
+IGCS Amortization USD =
+CALCULATE ( SUM ( fact_pl_postings[amount_usd] ), fact_pl_postings[account] = "6810" )
+
+IGCS Impairment USD =
+CALCULATE ( SUM ( fact_pl_postings[amount_usd] ), fact_pl_postings[account] = "6820" )
+
+// Positive = IGCS improves EBITDA this period. Amortization and impairment sit below EBITDA.
+EBITDA Effect of IGCS USD = [Capitalized USD]
+
+// Net effect on operating profit: capitalized cost less amortization and impairment.
+EBIT Effect of IGCS USD = [Capitalized USD] - [IGCS Amortization USD] - [IGCS Impairment USD]
+
+// IT cost as it lands in the P&L: reconciled actuals, less capitalization, plus amortization and impairment.
+IT P&L Cost USD =
+[Actuals USD]
+    + CALCULATE ( SUM ( fact_pl_postings[amount_usd] ), fact_pl_postings[is_actual] = TRUE () )
+
+Net Book Value USD =
+VAR lastDate = MAX ( DimDate[Date] )
+RETURN
+    CALCULATE ( SUM ( fact_asset_rollforward[closing_usd] ), DimDate[Date] = EOMONTH ( lastDate, -1 ) + 1 )
+
+Amortization Outlook USD =
+CALCULATE (
+    SUM ( fact_pl_postings[amount_usd] ),
+    fact_pl_postings[account] IN { "6810", "6820" },
+    fact_pl_postings[is_actual] = FALSE ()
+)
+
+Showback USD = SUM ( fact_showback[amount_usd] )
+
+Employees (avg) =
+AVERAGEX (
+    VALUES ( DimDate[Period] ),
+    CALCULATE ( SUM ( fact_allocation_keys[value] ), fact_allocation_keys[allocation_key] = "headcount" )
+)
+
+IT Cost per Employee (annualized) =
+DIVIDE ( [Showback USD], [Employees (avg)] ) * DIVIDE ( 12, DISTINCTCOUNT ( fact_showback[period] ) )

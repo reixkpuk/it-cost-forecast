@@ -25,6 +25,7 @@ import {
   type Entity,
 } from "./masterdata";
 import type { PortfolioLine, SourceLine } from "./types";
+import { hardwareDepreciationLc, hardwareRegister, type HardwareVintage } from "./assets";
 
 export interface FxRate {
   currency: string;
@@ -60,6 +61,10 @@ export interface GeneratedData {
   budget: BudgetLine[];
   mapAccount: Map<string, string>;
   mapCostCenter: Map<string, string>;
+  hardware: HardwareVintage[];
+  /** Average rate with a fallback to the nearest month available (for dates outside the table). */
+  fxAverage: (currency: string, period: Period) => number;
+  fxClosing: (currency: string, period: Period) => number;
 }
 
 const monthIndex = (p: Period) => (yearOf(p) - yearOf(FIRST_ACTUAL)) * 12 + monthOf(p) - monthOf(FIRST_ACTUAL);
@@ -118,10 +123,6 @@ export function costUsd(e: Entity, fnCode: string, acct: Account, p: Period, rng
     case "flat": {
       const share = acct.functionSplit?.[fnCode] ?? 0;
       let base = (acct.baseMonthlyUsd ?? 0) * e.employeeShare * share;
-      if (acct.code === "6800") {
-        // Depreciation steps up every January after the annual hardware refresh.
-        return base * (1 + (acct.annualGrowth ?? 0)) ** (yearOf(p) - 2024) * jitter(rng, 0.002);
-      }
       base *= (1 + (acct.annualGrowth ?? 0)) ** (t / 12);
       if (acct.code === "6700") {
         if (fnCode === "PMO") return m % 3 === 0 ? base * 3 * jitter(rng, 0.05) : 0; // billed quarterly
@@ -130,6 +131,8 @@ export function costUsd(e: Entity, fnCode: string, acct: Account, p: Period, rng
       }
       return base * jitter(rng, 0.03);
     }
+    case "depreciation":
+      throw new Error("Depreciation comes from the hardware register, not from costUsd");
   }
 }
 
@@ -176,6 +179,10 @@ export function generate(seed = 20261213): GeneratedData {
   const rng = new Rng(seed);
   const fx = generateFx(rng);
   const fxAvg = new Map(fx.map((r) => [`${r.currency}|${r.period}`, r.averageRate]));
+  const fxAverage = fxLookup(fx, "averageRate");
+  const fxClosing = fxLookup(fx, "closingRate");
+  const budgetRate = fxLookup(fx, "budgetRate");
+  const hardware = hardwareRegister(fxAverage);
   const actualPeriods = periodRange(FIRST_ACTUAL, LAST_ACTUAL);
 
   const sourceGl: SourceLine[] = [];
@@ -202,9 +209,10 @@ export function generate(seed = 20261213): GeneratedData {
 
         for (const acct of ACCOUNTS) {
           if (!accountRuns(acct, fn.code)) continue;
-          const usd = costUsd(e, fn.code, acct, p, rng);
-          if (usd === 0) continue;
-          const S = toCents(usd * rate);
+          const S = acct.kind === "depreciation"
+            ? hardwareDepreciationLc(hardware, e.id, cc, p)
+            : toCents(costUsd(e, fn.code, acct, p, rng) * rate);
+          if (S === 0) continue;
           sourceGl.push({ entity: e.id, currency: e.currency, account: acct.code, costCenter: cc, period: p, amountLc: S });
 
           // Portfolio GL: the same cost by portfolio, with realistic disagreements.
@@ -235,7 +243,9 @@ export function generate(seed = 20261213): GeneratedData {
         for (const fn of IT_FUNCTIONS) {
           for (const acct of ACCOUNTS) {
             if (!accountRuns(acct, fn.code)) continue;
-            const usd = costUsd(e, fn.code, acct, p, null) * (1 + acct.budgetBias);
+            const usd = (acct.kind === "depreciation"
+              ? hardwareDepreciationLc(hardware, e.id, costCenterCode(e.id, fn.code), p) / 100 / budgetRate(e.currency, p)
+              : costUsd(e, fn.code, acct, p, null)) * (1 + acct.budgetBias);
             if (usd === 0) continue;
             for (const [pid, w] of portfolioWeights(fn.code, p)) {
               budget.push({ entity: e.id, account: acct.code, costCenter: costCenterCode(e.id, fn.code), portfolioId: pid, period: p, amountUsd: toCents(usd * w) });
@@ -253,7 +263,21 @@ export function generate(seed = 20261213): GeneratedData {
     mapCostCenter.set(pfCostCenter(cc), cc);
   }
 
-  return { sourceGl, portfolioGl, fx, drivers, budget, mapAccount, mapCostCenter };
+  return { sourceGl, portfolioGl, fx, drivers, budget, mapAccount, mapCostCenter, hardware, fxAverage, fxClosing };
+}
+
+/** Rate lookup that falls back to the first or last month in the table for dates outside it. */
+function fxLookup(fx: readonly FxRate[], field: "averageRate" | "closingRate" | "budgetRate") {
+  const m = new Map(fx.map((r) => [`${r.currency}|${r.period}`, r[field]]));
+  const periods = [...new Set(fx.map((r) => r.period))].sort();
+  const first = periods[0]!;
+  const last = periods.at(-1)!;
+  return (currency: string, period: Period): number => {
+    const p = period < first ? first : period > last ? last : period;
+    const v = m.get(`${currency}|${p}`);
+    if (v === undefined) throw new Error(`No ${field} for ${currency} ${period}`);
+    return v;
+  };
 }
 
 /** A handful of deliberate problem cases, so every reconciliation rule is exercised by the demo data. */

@@ -66,7 +66,7 @@ export const IT_FUNCTIONS: readonly ItFunction[] = [
 
 export const costCenterCode = (entity: string, fn: string) => `${entity}-${fn}`;
 
-export type AccountKind = "payroll" | "oncost" | "contractors" | "licences" | "saas" | "cloud" | "flat";
+export type AccountKind = "payroll" | "oncost" | "contractors" | "licences" | "saas" | "cloud" | "flat" | "depreciation";
 
 export interface Account {
   code: string;
@@ -98,7 +98,7 @@ export const ACCOUNTS: readonly Account[] = [
   { code: "6500", name: "Telecom and network", group: "Infrastructure", kind: "flat", forecastRoute: "statistical", capitalizable: false, portfolioCode: "6500", functionSplit: { INF: 0.7, EUS: 0.3 }, baseMonthlyUsd: 400_000, annualGrowth: 0.01, budgetBias: 0.02 },
   { code: "6600", name: "Hardware maintenance", group: "Infrastructure", kind: "flat", forecastRoute: "statistical", capitalizable: false, portfolioCode: "6600", functionSplit: { INF: 0.8, EUS: 0.2 }, baseMonthlyUsd: 300_000, annualGrowth: 0.02, budgetBias: 0.0 },
   { code: "6700", name: "External IT services", group: "Services", kind: "flat", forecastRoute: "statistical", capitalizable: true, portfolioCode: "6700", functionSplit: { APP: 0.4, INF: 0.3, SEC: 0.2, PMO: 0.1 }, baseMonthlyUsd: 900_000, annualGrowth: 0.05, budgetBias: -0.04 },
-  { code: "6800", name: "Hardware depreciation", group: "Depreciation and amortization", kind: "flat", forecastRoute: "schedule", capitalizable: false, portfolioCode: "6800", functionSplit: { INF: 0.7, EUS: 0.3 }, baseMonthlyUsd: 1_100_000, annualGrowth: 0.03, budgetBias: 0.0 },
+  { code: "6800", name: "Hardware depreciation", group: "Depreciation and amortization", kind: "depreciation", forecastRoute: "schedule", capitalizable: false, portfolioCode: "6800", functionSplit: { INF: 0.7, EUS: 0.3 }, budgetBias: 0.0 },
 ];
 
 export type PortfolioType = "RTB" | "CTB" | "Product";
@@ -113,8 +113,16 @@ export interface Portfolio {
   /** Active window; outside it the portfolio receives no new cost. */
   activeFrom: Period;
   activeTo?: Period;
-  /** Date the software is available for use (IGCS only). */
+  /** IGCS only: first month all six IAS 38.57 criteria are met (development phase starts). */
+  devStart?: Period;
+  /** IGCS only: month the software is available for use (IAS 38.97); capitalization stops, amortization starts. */
   availableForUse?: Period;
+  /** IGCS only: useful life in months. */
+  usefulLifeMonths?: number;
+  /** IGCS only: development cost capitalized before the data starts (Dec 2023), in USD. */
+  openingCapitalizedUsd?: number;
+  /** IGCS only: average share of development-phase hours in time tracking. */
+  devTimeShare?: number;
   /** Allocation key used for showback to business units (phase 2). */
   allocationKey: "headcount" | "users" | "tickets" | "cloud_tags" | "revenue";
   note: string;
@@ -126,13 +134,13 @@ export const PORTFOLIOS: readonly Portfolio[] = [
   { id: "RTB-SDK", name: "Service Desk", type: "RTB", owner: "Head of End User Services", igcs: false, activeFrom: "2020-01", allocationKey: "tickets", note: "First and second line support" },
   { id: "RTB-WPL", name: "Workplace Devices", type: "RTB", owner: "Head of End User Services", igcs: false, activeFrom: "2020-01", allocationKey: "headcount", note: "Laptops, phones and collaboration tools" },
   { id: "RTB-SOC", name: "Security Operations", type: "RTB", owner: "CISO", igcs: false, activeFrom: "2020-01", allocationKey: "headcount", note: "24/7 security monitoring" },
-  { id: "CTB-CPR", name: "Customer Portal Rebuild", type: "CTB", owner: "Head of Digital", igcs: true, activeFrom: "2024-03", availableForUse: "2026-07", allocationKey: "revenue", note: "In-house build of the new customer portal" },
-  { id: "CTB-HRS", name: "HR System Replacement", type: "CTB", owner: "CHRO", igcs: true, activeFrom: "2025-01", availableForUse: "2027-03", allocationKey: "headcount", note: "Custom HR platform replacing three legacy systems" },
+  { id: "CTB-CPR", name: "Customer Portal Rebuild", type: "CTB", owner: "Head of Digital", igcs: true, activeFrom: "2024-03", devStart: "2024-07", availableForUse: "2026-07", usefulLifeMonths: 36, devTimeShare: 0.7, allocationKey: "revenue", note: "In-house build of the new customer portal" },
+  { id: "CTB-HRS", name: "HR System Replacement", type: "CTB", owner: "CHRO", igcs: true, activeFrom: "2025-01", devStart: "2025-04", availableForUse: "2027-03", usefulLifeMonths: 60, devTimeShare: 0.65, allocationKey: "headcount", note: "Custom HR platform replacing three legacy systems" },
   { id: "CTB-DPL", name: "Data Platform", type: "CTB", owner: "Chief Data Officer", igcs: false, activeFrom: "2023-10", allocationKey: "users", note: "SaaS data platform; configuration is expensed (IFRIC, April 2021)" },
   { id: "CTB-AIP", name: "AI Pilot", type: "CTB", owner: "Chief Data Officer", igcs: false, activeFrom: "2025-09", allocationKey: "users", note: "Pilot of AI assistants; SaaS configuration, expensed" },
   { id: "CTB-ZTR", name: "Zero Trust Program", type: "CTB", owner: "CISO", igcs: false, activeFrom: "2024-06", activeTo: "2026-12", allocationKey: "headcount", note: "Security architecture program, mostly third-party tools" },
-  { id: "PRD-MOB", name: "Mobile App", type: "Product", owner: "Head of Digital", igcs: true, activeFrom: "2023-01", availableForUse: "2025-04", allocationKey: "revenue", note: "Customer mobile app, built in-house" },
-  { id: "PRD-API", name: "Partner API", type: "Product", owner: "Head of Digital", igcs: true, activeFrom: "2023-06", availableForUse: "2025-10", allocationKey: "revenue", note: "API platform for partners, built in-house" },
+  { id: "PRD-MOB", name: "Mobile App", type: "Product", owner: "Head of Digital", igcs: true, activeFrom: "2023-01", devStart: "2023-06", availableForUse: "2025-04", usefulLifeMonths: 36, openingCapitalizedUsd: 3_500_000, devTimeShare: 0.75, allocationKey: "revenue", note: "Customer mobile app, built in-house" },
+  { id: "PRD-API", name: "Partner API", type: "Product", owner: "Head of Digital", igcs: true, activeFrom: "2023-06", devStart: "2023-09", availableForUse: "2025-10", usefulLifeMonths: 36, openingCapitalizedUsd: 1_800_000, devTimeShare: 0.7, allocationKey: "revenue", note: "API platform for partners, built in-house" },
   { id: "UNALLOC", name: "Unallocated", type: "RTB", owner: "FP&A", igcs: false, activeFrom: "2020-01", allocationKey: "headcount", note: "Variance not yet allocated to a portfolio" },
 ];
 
@@ -155,3 +163,53 @@ export const LEGACY_COST_CENTERS: Record<string, string> = {
   "DE01-EUS": "DE-WORK",
   "DE01-PMO": "DE-PMO",
 };
+
+/**
+ * Accounts the capitalization engine posts (phase 2). They are not in the source GL:
+ * the engine derives them from the reconciled actuals and the asset register.
+ */
+export const ENGINE_ACCOUNTS = [
+  { code: "6900", name: "Capitalized own work (IGCS)", group: "Capitalization", forecastRoute: "schedule", capitalizable: false },
+  { code: "6810", name: "IGCS amortization", group: "Depreciation and amortization", forecastRoute: "schedule", capitalizable: false },
+  { code: "6820", name: "IGCS impairment", group: "Depreciation and amortization", forecastRoute: "schedule", capitalizable: false },
+] as const;
+
+/**
+ * Share of each capitalizable account that counts as development cost, on top of the time-tracking share.
+ * Payroll, on-costs (IAS 38.66) and contractors follow time tracking fully; external services are
+ * capitalized only for the part invoiced as development work.
+ */
+export const CAPITALIZABLE_FACTOR: Record<string, number> = { "6100": 1, "6110": 1, "6200": 1, "6700": 0.6 };
+
+/** Manual impairments (IAS 36): asset portfolio, month, share of net book value written off. */
+export const IMPAIRMENTS: readonly { portfolioId: string; period: Period; share: number; reason: string }[] = [
+  { portfolioId: "PRD-API", period: "2026-10", share: 0.3, reason: "Partner program scaled back; lower expected usage" },
+];
+
+/** Hardware refresh: capex every January per entity, depreciated straight line over 36 months. */
+export const HARDWARE = {
+  firstVintage: 2021,
+  /** Group capex in USD for the 2024 refresh; other years grow 3% a year. */
+  capexUsd2024: 13_600_000,
+  growth: 0.03,
+  lifeMonths: 36,
+  functionSplit: { INF: 0.7, EUS: 0.3 } as Record<string, number>,
+};
+
+export interface BusinessUnit {
+  id: string;
+  name: string;
+  /** Shares of each allocation key. Every key sums to 1 across business units. */
+  keys: Record<"headcount" | "users" | "tickets" | "cloud_tags" | "revenue", number>;
+}
+
+/** The consumers of IT: Example Inc's business units. */
+export const BUSINESS_UNITS: readonly BusinessUnit[] = [
+  { id: "BU-SAL", name: "Sales and Marketing", keys: { headcount: 0.22, users: 0.2, tickets: 0.18, cloud_tags: 0.15, revenue: 0.4 } },
+  { id: "BU-OPS", name: "Operations", keys: { headcount: 0.35, users: 0.3, tickets: 0.3, cloud_tags: 0.2, revenue: 0.3 } },
+  { id: "BU-CSV", name: "Customer Service", keys: { headcount: 0.18, users: 0.15, tickets: 0.25, cloud_tags: 0.1, revenue: 0.15 } },
+  { id: "BU-RND", name: "Research and Development", keys: { headcount: 0.1, users: 0.1, tickets: 0.08, cloud_tags: 0.4, revenue: 0.1 } },
+  { id: "BU-FIN", name: "Finance", keys: { headcount: 0.05, users: 0.12, tickets: 0.07, cloud_tags: 0.05, revenue: 0.02 } },
+  { id: "BU-HRL", name: "HR and Legal", keys: { headcount: 0.04, users: 0.08, tickets: 0.07, cloud_tags: 0.05, revenue: 0.02 } },
+  { id: "BU-COR", name: "Corporate Functions", keys: { headcount: 0.06, users: 0.05, tickets: 0.05, cloud_tags: 0.05, revenue: 0.01 } },
+];

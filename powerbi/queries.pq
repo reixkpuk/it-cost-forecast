@@ -41,3 +41,26 @@ fnLoadCsv("fact_recon_exceptions.csv", {{"entity", type text}, {"account", type 
 
 // ---- control_totals ----
 fnLoadCsv("control_totals.csv", {{"entity", type text}, {"period", type text}, {"date", type date}, {"source_usd", type number}, {"allocated_usd", type number}, {"difference_usd", type number}, {"ties", type logical}})
+
+// ======== Phase 2 ========
+
+// ---- dim_asset ----
+fnLoadCsv("dim_asset.csv", {{"asset_id", type text}, {"asset_type", type text}, {"entity", type text}, {"currency", type text}, {"portfolio_id", type text}, {"cost_center", type text}, {"dev_start", type text}, {"available_for_use", type text}, {"useful_life_months", Int64.Type}, {"status", type text}})
+
+// ---- dim_business_unit ----
+fnLoadCsv("dim_business_unit.csv", {{"business_unit", type text}, {"name", type text}})
+
+// ---- fact_capitalization ----
+fnLoadCsv("fact_capitalization.csv", {{"entity", type text}, {"currency", type text}, {"portfolio_id", type text}, {"asset_id", type text}, {"account", type text}, {"cost_center", type text}, {"period", type text}, {"date", type date}, {"cost_lc", type number}, {"capitalized_share", type number}, {"capitalized_lc", type number}, {"capitalized_usd", type number}})
+
+// ---- fact_asset_rollforward ----
+fnLoadCsv("fact_asset_rollforward.csv", {{"asset_id", type text}, {"period", type text}, {"date", type date}, {"opening_lc", type number}, {"additions_lc", type number}, {"amortization_lc", type number}, {"impairment_lc", type number}, {"closing_lc", type number}, {"opening_usd", type number}, {"additions_usd", type number}, {"amortization_usd", type number}, {"impairment_usd", type number}, {"fx_difference_usd", type number}, {"closing_usd", type number}, {"is_actual", type logical}})
+
+// ---- fact_pl_postings (capitalization credit 6900, IGCS amortization 6810, impairment 6820) ----
+fnLoadCsv("fact_pl_postings.csv", {{"entity", type text}, {"currency", type text}, {"account", type text}, {"cost_center", type text}, {"portfolio_id", type text}, {"period", type text}, {"date", type date}, {"amount_lc", type number}, {"amount_usd", type number}, {"is_actual", type logical}})
+
+// ---- fact_showback ----
+fnLoadCsv("fact_showback.csv", {{"portfolio_id", type text}, {"business_unit", type text}, {"period", type text}, {"date", type date}, {"allocation_key", type text}, {"key_share", type number}, {"amount_usd", type number}})
+
+// ---- fact_allocation_keys ----
+fnLoadCsv("fact_allocation_keys.csv", {{"business_unit", type text}, {"allocation_key", type text}, {"period", type text}, {"date", type date}, {"value", type number}})
