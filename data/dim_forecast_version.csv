@@ -1,7 +1,7 @@
-version,cutoff,status,locked_by,is_version_of_record
-FC-2026-06,2026-06,Locked,Finance Manager,false
-FC-2026-07,2026-07,Locked,Finance Manager,false
-FC-2026-08,2026-08,Locked,Finance Manager,false
-FC-2026-09,2026-09,Locked,Finance Manager,false
-FC-2026-10,2026-10,Locked,Finance Manager,false
-FC-2026-11,2026-11,Locked,Finance Manager,true
+version,cutoff,date,status,locked_by,is_version_of_record,lines,sha256
+FC-2026-06,2026-06,2026-06-01,Locked,Finance Manager,false,14460,90a364ad0503895a995f6b4fdbac5cd55de5af958d260fa111760c424c22d367
+FC-2026-07,2026-07,2026-07-01,Locked,Finance Manager,false,13578,f156c282e9eebf5a23cefd0d11ea9cee31d0f210673106feae7a12ab51d6b20b
+FC-2026-08,2026-08,2026-08-01,Locked,Finance Manager,false,12696,13cfb146177340697786ffde7b52c175001503e3f20625a9c38aada99d898d60
+FC-2026-09,2026-09,2026-09-01,Locked,Finance Manager,false,11778,1875e463fec8b6eb6bd2fcd807b3248676a3987e6fd44b1eab2849a609015471
+FC-2026-10,2026-10,2026-10-01,Locked,Finance Manager,false,10896,a1c3fb70e87fb1968e05937f8d3452fa76afd662a5807ccdecd3537b1c9f72d9
+FC-2026-11,2026-11,2026-11-01,Locked,Finance Manager,true,10014,0add15b5a568bb3313df771877a4141f56d4b56dfc1d7c071fb017a54563c729

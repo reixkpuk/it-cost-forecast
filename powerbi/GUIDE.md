@@ -78,7 +78,7 @@ Compare the report with `data/control_totals.csv`: for any month and entity, `So
 | fact_showback[business_unit], fact_allocation_keys[business_unit] | dim_business_unit[business_unit] |
 
 **Page 3: IGCS capitalization**
-- Cards: `Capitalized USD` (YTD via the Year slicer), `EBITDA Effect of IGCS USD`, `Capitalization Rate`, `Net Book Value USD`.
+- Cards: `Capitalized USD` (YTD via the Year slicer), `EBITDA Effect of IGCS USD`, `Capitalization Rate`, `Net Book Value USD`. These are actuals only; `Planned Capitalization USD` shows the plan of the forecast of record.
 - Clustered column chart: X = `DimDate[Date]`, Y = `Capitalized USD` and `IGCS Amortization USD`. It shows the crossover in 2026, when amortization overtakes new capitalization.
 - Column chart: `Amortization Outlook USD` by `DimDate[Year]` for 2026 to 2029. This is the cost management will carry in future years.
 - Matrix: rows = `dim_asset[portfolio_id]`, `dim_asset[status]`; values = opening, additions, amortization, impairment, FX difference, closing (sums of the roll-forward columns, filtered to one month).
@@ -90,30 +90,32 @@ Compare the report with `data/control_totals.csv`: for any month and entity, `So
 
 ## 7. Forecast pages (milestone 1)
 
-**Load** the forecast queries at the end of `queries.pq` (dim_forecast_version, fact_forecast, fact_forecast_methods, fact_forecast_accuracy) and add the forecast measures.
+**Load** the forecast queries at the end of `queries.pq` (dim_forecast_version, fact_forecast, fact_forecast_methods, fact_forecast_accuracy, fact_forecast_band, fact_version_accuracy) and add the forecast measures.
 
 **Relationships** (many-to-one, single direction):
 
 | From (many) | To (one) |
 | --- | --- |
-| fact_forecast[date], fact_forecast_methods[date] | DimDate[Date] |
-| fact_forecast[version] | dim_forecast_version[version] |
-| fact_forecast[entity], fact_forecast_methods[entity] | dim_entity[entity] |
-| fact_forecast[account], fact_forecast_methods[account], fact_forecast_accuracy[account] | dim_account[account] |
+| fact_forecast[date], fact_forecast_methods[date], fact_forecast_band[date], fact_version_accuracy[date] | DimDate[Date] |
+| fact_forecast[version], fact_version_accuracy[version] | dim_forecast_version[version] |
+| fact_forecast[entity], fact_forecast_methods[entity], fact_version_accuracy[entity] | dim_entity[entity] |
+| fact_forecast[account], fact_forecast_methods[account], fact_forecast_accuracy[account], fact_version_accuracy[account] | dim_account[account] |
 | fact_forecast[cost_center] | dim_cost_center[cost_center] |
 | fact_forecast[portfolio_id] | dim_portfolio[portfolio_id] |
 
 **Page 5: Full-year outlook** (the CFO's first page)
 - Cards for the selected year: `Outlook Gross USD`, `Full Year Budget USD`, `Outlook vs Budget USD`, `Outlook vs Budget %`.
-- Combo chart by month: columns = `Actuals USD` and `Forecast Gross USD` (stacked, so the line between actual and forecast is visible), line = `Budget USD`.
+- Combo chart by month: columns = `Actuals USD` and `Forecast Gross USD` (stacked, so the line between actual and forecast is visible), line = `Budget USD`. Add `Forecast Gross P10 USD` and `Forecast Gross P90 USD` as error bars on the forecast columns: the range the backtest says the month will land in, 8 times out of 10.
+- Card row "IGCS this year": `EBITDA Effect of IGCS Outlook USD` and `EBIT Effect of IGCS Outlook USD` (actual months plus the plan of the forecast of record).
 - Matrix: rows = `dim_account[pl_group]`, `dim_account[name]`; values = `Outlook Gross USD`, `Full Year Budget USD`, `Outlook vs Budget %`. Use conditional formatting to show cloud hosting as the main overrun.
 - Slicer: `DimDate[Year]` (2026, 2027).
 
 **Page 6: Forecast workbench and accuracy**
 - Slicers: `dim_account[name]`, `dim_entity[name]`.
 - Line chart: X = `DimDate[Date]`, Y = `Method Forecast USD`, Legend = `fact_forecast_methods[method]`. Turn on **error bars** (Analytics pane) with `Method P10 USD` as lower bound and `Method P90 USD` as upper bound for the selected method.
-- Table from `fact_forecast_accuracy`: method, wape, bias, rank, is_selected. It shows FP&A's choice next to the backtest's recommendation.
-- Line chart "How good were our forecasts?": X = `DimDate[Date]` (Jul to Nov 2026), Y = `Actuals USD` and `Version Forecast Gross USD`, with a slicer on `dim_forecast_version[version]`. Card: `Version Error %`.
+- Card: `Backtest WAPE` (the forecast of record, every route, re-run at 12 past cutoffs).
+- Table from `fact_forecast_accuracy` filtered to basis = comparison: method, `Method Backtest WAPE`, bias, rank, is_selected. It shows FP&A's choice next to the statistical alternatives.
+- Line chart "How good were our forecasts?": X = `DimDate[Date]` (Jul to Nov 2026), Y = `Version Actual USD` and `Version Forecast Gross USD`, with a slicer on `dim_forecast_version[version]`. Cards: `Version Error %` and `Version WAPE`. Both sides use the version's cutoff rate, so FX moves after the cutoff do not count as forecast error.
 
 ## 8. Save and share
 

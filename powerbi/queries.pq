@@ -51,7 +51,7 @@ fnLoadCsv("dim_asset.csv", {{"asset_id", type text}, {"asset_type", type text}, 
 fnLoadCsv("dim_business_unit.csv", {{"business_unit", type text}, {"name", type text}})
 
 // ---- fact_capitalization ----
-fnLoadCsv("fact_capitalization.csv", {{"entity", type text}, {"currency", type text}, {"portfolio_id", type text}, {"asset_id", type text}, {"account", type text}, {"cost_center", type text}, {"period", type text}, {"date", type date}, {"cost_lc", type number}, {"capitalized_share", type number}, {"capitalized_lc", type number}, {"capitalized_usd", type number}})
+fnLoadCsv("fact_capitalization.csv", {{"entity", type text}, {"currency", type text}, {"portfolio_id", type text}, {"asset_id", type text}, {"account", type text}, {"cost_center", type text}, {"period", type text}, {"date", type date}, {"cost_lc", type number}, {"capitalized_share", type number}, {"capitalized_lc", type number}, {"capitalized_usd", type number}, {"is_actual", type logical}})
 
 // ---- fact_asset_rollforward ----
 fnLoadCsv("fact_asset_rollforward.csv", {{"asset_id", type text}, {"period", type text}, {"date", type date}, {"opening_lc", type number}, {"additions_lc", type number}, {"amortization_lc", type number}, {"impairment_lc", type number}, {"closing_lc", type number}, {"opening_usd", type number}, {"additions_usd", type number}, {"amortization_usd", type number}, {"impairment_usd", type number}, {"fx_difference_usd", type number}, {"closing_usd", type number}, {"is_actual", type logical}})
@@ -68,13 +68,19 @@ fnLoadCsv("fact_allocation_keys.csv", {{"business_unit", type text}, {"allocatio
 // ======== Milestone 1: forecast ========
 
 // ---- dim_forecast_version ----
-fnLoadCsv("dim_forecast_version.csv", {{"version", type text}, {"cutoff", type text}, {"status", type text}, {"locked_by", type text}, {"is_version_of_record", type logical}})
+fnLoadCsv("dim_forecast_version.csv", {{"version", type text}, {"cutoff", type text}, {"date", type date}, {"status", type text}, {"locked_by", type text}, {"is_version_of_record", type logical}, {"lines", Int64.Type}, {"sha256", type text}})
 
 // ---- fact_forecast (all locked versions; Base scenario) ----
 fnLoadCsv("fact_forecast.csv", {{"version", type text}, {"scenario", type text}, {"entity", type text}, {"currency", type text}, {"account", type text}, {"cost_center", type text}, {"portfolio_id", type text}, {"period", type text}, {"date", type date}, {"method", type text}, {"amount_lc", type number}, {"amount_usd", type number}})
 
-// ---- fact_forecast_methods (method comparison with P10-P90 band, latest version) ----
-fnLoadCsv("fact_forecast_methods.csv", {{"version", type text}, {"entity", type text}, {"account", type text}, {"method", type text}, {"period", type text}, {"date", type date}, {"amount_usd", type number}, {"p10_usd", type number}, {"p90_usd", type number}, {"is_selected", type logical}})
+// ---- fact_forecast_methods (forecast of record next to the statistical alternatives, P10-P90 band, latest version) ----
+fnLoadCsv("fact_forecast_methods.csv", {{"version", type text}, {"entity", type text}, {"account", type text}, {"method", type text}, {"period", type text}, {"date", type date}, {"amount_usd", type number}, {"p10_usd", type number}, {"p90_usd", type number}, {"is_selected", type logical}, {"band_source", type text}})
 
-// ---- fact_forecast_accuracy (backtest) ----
-fnLoadCsv("fact_forecast_accuracy.csv", {{"account", type text}, {"method", type text}, {"wape", type number}, {"bias", type number}, {"points", Int64.Type}, {"rank", Int64.Type}, {"is_selected", type logical}})
+// ---- fact_forecast_accuracy (backtest: basis "record" = whole forecast pipeline, "comparison" = statistical methods) ----
+fnLoadCsv("fact_forecast_accuracy.csv", {{"account", type text}, {"method", type text}, {"basis", type text}, {"wape", type number}, {"bias", type number}, {"points", Int64.Type}, {"abs_error_usd", type number}, {"actual_usd", type number}, {"rank", Int64.Type}, {"is_selected", type logical}})
+
+// ---- fact_forecast_band (P10-P90 of the total gross forecast of record, by month) ----
+fnLoadCsv("fact_forecast_band.csv", {{"version", type text}, {"period", type text}, {"date", type date}, {"horizon", Int64.Type}, {"forecast_gross_usd", type number}, {"p10_usd", type number}, {"p90_usd", type number}, {"backtest_points", Int64.Type}, {"band_extended", type logical}})
+
+// ---- fact_version_accuracy (locked versions vs the actuals booked since, constant currency) ----
+fnLoadCsv("fact_version_accuracy.csv", {{"version", type text}, {"cutoff", type text}, {"entity", type text}, {"account", type text}, {"period", type text}, {"date", type date}, {"horizon", Int64.Type}, {"forecast_lc", type number}, {"actual_lc", type number}, {"forecast_usd", type number}, {"actual_usd", type number}})

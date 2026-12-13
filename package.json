@@ -4,6 +4,7 @@
   "description": "IT cost forecast and reporting tool for management decisions (portfolio project, imagined company Example Inc).",
   "scripts": {
     "build:data": "tsx scripts/build-data.ts",
+    "lock:versions": "tsx scripts/lock-versions.ts",
     "test": "vitest run",
     "typecheck": "tsc"
   },

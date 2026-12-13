@@ -80,25 +80,74 @@ export function statForecast(method: StatMethod, y: readonly number[], h: number
   }
 }
 
-export interface BacktestResult {
+export interface Band {
+  /** Relative error quantiles by horizon (index 0 = 1 month ahead): actual = forecast x (1 + q). */
+  p10ByHorizon: number[];
+  p50ByHorizon: number[];
+  p90ByHorizon: number[];
+  /** Observations behind each horizon's quantiles. */
+  pointsByHorizon: number[];
+  /** True where a horizon had too few observations and the band was extended from the last observed horizon. */
+  extendedByHorizon: boolean[];
+}
+
+export interface BacktestResult extends Band {
   account: string;
   method: StatMethod;
   wape: number;
   bias: number;
   points: number;
+  /** Sums behind WAPE, so it can be pooled across accounts: WAPE = absError / actual. */
+  absError: number;
+  actual: number;
   rank: number;
-  /** Relative error quantiles by horizon (1-based index), used for the P10-P90 band. */
-  p10ByHorizon: number[];
-  p90ByHorizon: number[];
+}
+
+/** Minimum observations for a horizon's quantiles to be used as they are. */
+export const MIN_BAND_POINTS = 6;
+
+/**
+ * P10, P50 and P90 of relative errors per horizon. A horizon with fewer than `minPoints` observations keeps
+ * the last well-observed horizon's median (bias) and widens its spread around it with the square root of the
+ * horizon (errors that behave like a random walk). Nothing is ever read as zero error for lack of data.
+ */
+export function bandsByHorizon(errorsByHorizon: readonly (readonly number[])[], minPoints = MIN_BAND_POINTS): Band {
+  const band: Band = { p10ByHorizon: [], p50ByHorizon: [], p90ByHorizon: [], pointsByHorizon: [], extendedByHorizon: [] };
+  let last = -1;
+  errorsByHorizon.forEach((errs, k) => {
+    band.pointsByHorizon.push(errs.length);
+    if (errs.length >= minPoints || (last < 0 && errs.length > 0)) {
+      band.p10ByHorizon.push(quantile(errs, 0.1));
+      band.p50ByHorizon.push(quantile(errs, 0.5));
+      band.p90ByHorizon.push(quantile(errs, 0.9));
+      band.extendedByHorizon.push(false);
+      last = k;
+    } else if (last >= 0) {
+      const widen = Math.sqrt((k + 1) / (last + 1));
+      const m = band.p50ByHorizon[last]!;
+      band.p10ByHorizon.push(m + (band.p10ByHorizon[last]! - m) * widen);
+      band.p50ByHorizon.push(m);
+      band.p90ByHorizon.push(m + (band.p90ByHorizon[last]! - m) * widen);
+      band.extendedByHorizon.push(true);
+    } else {
+      band.p10ByHorizon.push(Number.NaN);
+      band.p50ByHorizon.push(Number.NaN);
+      band.p90ByHorizon.push(Number.NaN);
+      band.extendedByHorizon.push(true);
+    }
+  });
+  return band;
 }
 
 /**
- * Expanding-window backtest: for every origin with at least `minTrain` months of history, forecast up to
- * `horizon` months and compare with actuals. Errors are pooled per account across the given series.
+ * Expanding-window backtest of the statistical methods: for every origin with at least `minTrain` months of
+ * history, forecast up to `horizon` months and compare with actuals. Errors are pooled per account across the
+ * given series, which should be in one currency (USD at a constant rate) so no entity dominates by its unit.
+ * `minTrain` is 24 so seasonal naive + growth is tested as it is used (it needs two years for its growth rate).
  */
 export function backtest(
   seriesByAccount: ReadonlyMap<string, readonly (readonly number[])[]>,
-  minTrain = 12,
+  minTrain = 24,
   horizon = 13,
 ): BacktestResult[] {
   const out: BacktestResult[] = [];
@@ -127,7 +176,7 @@ export function backtest(
       }
       rows.push({
         account, method, wape: actualSum ? absErr / actualSum : 0, bias: actualSum ? err / actualSum : 0, points,
-        p10ByHorizon: relByH.map((r) => quantile(r, 0.1)), p90ByHorizon: relByH.map((r) => quantile(r, 0.9)),
+        absError: absErr, actual: actualSum, ...bandsByHorizon(relByH),
       });
     }
     rows.sort((a, b) => a.wape - b.wape).forEach((r, i) => out.push({ ...r, rank: i + 1 }));
@@ -135,8 +184,9 @@ export function backtest(
   return out;
 }
 
+/** Linear-interpolated quantile; NaN for an empty list (callers must handle missing data explicitly). */
 export function quantile(xs: readonly number[], q: number): number {
-  if (xs.length === 0) return 0;
+  if (xs.length === 0) return Number.NaN;
   const s = [...xs].sort((a, b) => a - b);
   const pos = (s.length - 1) * q;
   const lo = Math.floor(pos);
@@ -380,19 +430,153 @@ function splitCents(total: Cents, weights: readonly number[]): Cents[] {
   return parts;
 }
 
-/** Account-level series per entity (summed over cost centers), for the backtest. */
-export function seriesForBacktest(sourceGl: readonly SourceLine[], cutoff: Period): Map<string, number[][]> {
+/**
+ * Account-level series per entity (summed over cost centers), for the backtest, in USD at the cutoff
+ * month's rate: constant currency, so errors are not FX moves and entities pool by their USD size.
+ */
+export function seriesForBacktest(
+  sourceGl: readonly SourceLine[],
+  cutoff: Period,
+  fxAverage: (currency: string, period: Period) => number,
+): Map<string, number[][]> {
   const hist = historySeries(sourceGl, cutoff);
+  const currencyOf = new Map(ENTITIES.map((e) => [e.id, e.currency]));
   const byEntityAccount = new Map<string, number[]>();
   for (const [k, y] of hist) {
     const [entity, account] = k.split("|") as [string, string];
+    const rate = fxAverage(currencyOf.get(entity)!, cutoff);
     const key = `${account}|${entity}`;
     const acc = byEntityAccount.get(key) ?? Array(y.length).fill(0);
-    y.forEach((v, i) => (acc[i] += v));
+    y.forEach((v, i) => (acc[i] += v / rate / 100));
     byEntityAccount.set(key, acc);
   }
   const out = new Map<string, number[][]>();
   for (const a of ACCOUNTS) out.set(a.code, []);
   for (const [k, y] of byEntityAccount) out.get(k.split("|")[0]!)?.push(y);
   return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Accuracy of the forecast of record (the whole pipeline, every route)
+// ---------------------------------------------------------------------------------------------
+
+export const GROSS_ACCOUNTS: ReadonlySet<string> = new Set(ACCOUNTS.map((a) => a.code));
+
+export interface AccuracyRow {
+  version: string;
+  cutoff: Period;
+  entity: string;
+  currency: string;
+  account: string;
+  period: Period;
+  /** Months after the cutoff (1 = the first forecast month). */
+  horizon: number;
+  forecastLc: Cents;
+  actualLc: Cents;
+  /** Both translated at the cutoff month's average rate, so the comparison excludes FX moves. */
+  forecastUsd: Cents;
+  actualUsd: Cents;
+}
+
+/**
+ * Compares a version's gross forecast with the source GL actuals booked after its cutoff,
+ * per entity, account and month.
+ */
+export function compareToActuals(
+  cutoff: Period,
+  lines: readonly ForecastLine[],
+  sourceGl: readonly SourceLine[],
+  fxAverage: (currency: string, period: Period) => number,
+  lastActual: Period,
+): AccuracyRow[] {
+  const rows = new Map<string, AccuracyRow>();
+  const currencyOf = new Map(ENTITIES.map((e) => [e.id, e.currency]));
+  const row = (entity: string, account: string, period: Period) => {
+    const k = `${entity}|${account}|${period}`;
+    let r = rows.get(k);
+    if (!r) {
+      r = {
+        version: versionId(cutoff), cutoff, entity, currency: currencyOf.get(entity)!, account, period,
+        horizon: -monthsBack(period, cutoff), forecastLc: 0, actualLc: 0, forecastUsd: 0, actualUsd: 0,
+      };
+      rows.set(k, r);
+    }
+    return r;
+  };
+  for (const l of lines) {
+    if (!GROSS_ACCOUNTS.has(l.account) || l.period <= cutoff || l.period > lastActual) continue;
+    const r = row(l.entity, l.account, l.period);
+    r.forecastLc += l.amountLc;
+    r.forecastUsd += l.amountUsd;
+  }
+  for (const s of sourceGl) {
+    if (!GROSS_ACCOUNTS.has(s.account) || s.period <= cutoff || s.period > lastActual) continue;
+    row(s.entity, s.account, s.period).actualLc += s.amountLc;
+  }
+  const out = [...rows.values()];
+  for (const r of out) r.actualUsd = toUsd(r.actualLc, fxAverage(r.currency, cutoff));
+  return out.sort((a, b) => a.entity.localeCompare(b.entity) || a.account.localeCompare(b.account) || a.period.localeCompare(b.period));
+}
+
+export interface RecordAccuracy extends Band {
+  account: string;
+  method: Method;
+  wape: number;
+  bias: number;
+  points: number;
+  absError: number;
+  actual: number;
+}
+
+export interface PipelineBacktest {
+  /** Per account: WAPE, bias and the band of the route of record, from entity-level errors. */
+  byAccount: RecordAccuracy[];
+  /** Band of the total gross forecast (all entities and accounts), from each origin's total error. */
+  total: Band;
+}
+
+/**
+ * Backtest of the whole forecast pipeline: the same code that produces the forecast of record, run at past
+ * cutoffs (origins). Every route (schedule, driver, statistical) gets its own error distribution, and the
+ * total band comes from errors of the total, so it reflects how errors offset or add up across accounts.
+ */
+export function pipelineBacktest(
+  rowsByOrigin: readonly (readonly AccuracyRow[])[],
+  methods: Record<string, Method>,
+  horizon = 13,
+): PipelineBacktest {
+  const byAccount: RecordAccuracy[] = [];
+  const accounts = [...new Set(rowsByOrigin.flat().map((r) => r.account))].sort();
+  for (const account of accounts) {
+    const rel: number[][] = Array.from({ length: horizon }, () => []);
+    let absError = 0;
+    let err = 0;
+    let actual = 0;
+    let points = 0;
+    for (const r of rowsByOrigin.flat()) {
+      if (r.account !== account || r.horizon > horizon) continue;
+      absError += Math.abs(r.actualUsd - r.forecastUsd);
+      err += r.forecastUsd - r.actualUsd;
+      actual += Math.abs(r.actualUsd);
+      points++;
+      if (r.forecastUsd !== 0) rel[r.horizon - 1]!.push((r.actualUsd - r.forecastUsd) / Math.abs(r.forecastUsd));
+    }
+    byAccount.push({
+      account, method: methods[account] ?? "run_rate", wape: actual ? absError / actual : 0, bias: actual ? err / actual : 0,
+      points, absError, actual, ...bandsByHorizon(rel),
+    });
+  }
+  const totalRel: number[][] = Array.from({ length: horizon }, () => []);
+  for (const rows of rowsByOrigin) {
+    const byH = new Map<number, { f: number; a: number }>();
+    for (const r of rows) {
+      if (r.horizon > horizon) continue;
+      const t = byH.get(r.horizon) ?? { f: 0, a: 0 };
+      t.f += r.forecastUsd;
+      t.a += r.actualUsd;
+      byH.set(r.horizon, t);
+    }
+    for (const [h, t] of byH) if (t.f !== 0) totalRel[h - 1]!.push((t.a - t.f) / Math.abs(t.f));
+  }
+  return { byAccount, total: bandsByHorizon(totalRel) };
 }

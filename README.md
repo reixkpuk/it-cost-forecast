@@ -65,15 +65,28 @@ Each account follows one route, chosen by FP&A in `config/forecast_methods.csv`:
 | Driver | IT payroll and on-costs, licences, cloud hosting | IT FTE plan × cost per FTE (April salary round, March bonus); seats × price (6% January uplift); cloud units × unit price |
 | Statistical | Contractors, SaaS, telecom, maintenance, external services | Run rate, linear trend, or seasonal naive + growth |
 
-- **Backtest:** an expanding window with a 13-month horizon. Methods are ranked by WAPE, which still works for months near zero.
-- **Confidence band:** P10–P90 from each method's own backtest errors.
-- **Locked versions:** each month-end close locks a version (FC-2026-06 to FC-2026-11). The June version forecast July–November gross IT cost within 5% of actuals (this is tested).
+- **Each version sees only its own past.** A version locked at a month-end close uses GL lines posted up to that close, reconciled as of that close, and drivers, time tracking and FX rates up to it. Lines booked later (for example a late timing difference) cannot change it.
+- **Locked versions:** FC-2026-06 to FC-2026-11, one per close. `config/locked_versions.csv` holds a SHA-256 hash of each version's lines, and the data build fails if a locked version changes.
 - **Planning basis:** forecasts run per entity, account and cost center in local currency. They are split to portfolios by the latest shares, respecting portfolio end dates, and translated at the cutoff month's rate.
-- **IGCS in the forecast:** the forecast keeps capitalizing the HR system's development cost until it is available for use (March 2027). Impairments are never forecast.
+- **IGCS in the forecast:** the forecast keeps capitalizing the HR system's development cost until it is available for use (March 2027): 0.8M USD planned for December 2026 and 1.4M USD for 2027. Actual and planned rows are flagged (`is_actual`), so plan never mixes into actuals. Impairments are never forecast.
 
-**Budget basis:** budgets cover gross IT spend. The IGCS effect (capitalization, amortization, impairment) is reported separately in the P&L view.
+### How accurate is it?
 
-**FY2027 outlook (version FC-2026-11):** gross IT spend of 328.2M USD against a budget of 316.7M USD (+3.6%). Cloud hosting drives most of the gap: it is forecast at 61.7M USD vs a 55.9M USD budget.
+Two backtests, both with 12 origins (cutoffs from November 2025 to October 2026, each with at least 24 months of history) and a 13-month horizon. Errors are in USD at each origin's cutoff rate, so FX moves do not count as forecast error.
+
+| Backtest | What it tests | Used for |
+| --- | --- | --- |
+| **Forecast of record** | The whole pipeline (schedule, driver and statistical routes), re-run at each origin | WAPE and bias per account, the P10–P90 band of every account and of the total |
+| **Method comparison** | Run rate, linear trend and seasonal naive + growth on entity-level series | The workbench: FP&A's choice next to the alternatives |
+
+- **WAPE of the forecast of record:** 1.3% (hardware depreciation) to 4.8% (contractors) per entity, account and month.
+- **Band:** P10–P90 of relative errors by horizon. The total band comes from errors of the total, so errors that offset across accounts do not widen it. A horizon with fewer than 6 observations keeps the last observed median and widens with the square root of the horizon.
+- **Locked versions vs actuals:** `fact_version_accuracy` compares each locked version with the actuals booked since, per entity, account and month.
+- **Plan vs actual, on purpose.** The generator lets 2026 depart from plan, so the backtest measures real forecast error: hiring runs at 6% a year from April 2026 against the 4% HR plan, the January 2026 licence renewal brought 8% instead of 6%, and cloud consumption grows 0.5% a month faster from April 2026. Budgets and the forecast's assumptions stay on the plan.
+
+**Budget basis:** budgets cover gross IT cost before IGCS capitalization (including hardware depreciation). The IGCS effect (capitalization, amortization, impairment) is reported separately in the P&L view.
+
+**FY2027 outlook (version FC-2026-11):** gross IT cost of 335.2M USD against a budget of 316.7M USD, 18.5M USD (5.8%) over. Cloud hosting drives 56% of the gap (66.3M vs 55.9M USD) and contractors 29% (47.5M vs 42.1M USD). The outlook has risen at every close since June (327.2M USD), as the faster hiring and cloud growth show up in the actuals. The backtest band for the year (monthly P10 and P90 added up, which assumes errors move together) is 334.9M to 339.8M USD: in the backtest, the forecast has tended to land slightly below actuals.
 
 ## Run it
 
@@ -82,7 +95,8 @@ Requires Node.js 22.
 ```bash
 npm ci
 npm test              # property tests: allocated totals always equal the source GL
-npm run build:data    # writes the star-schema CSVs to data/
+npm run build:data    # writes the star-schema CSVs to data/; fails if controls, showback or locked versions break
+npm run lock:versions # records the hash of each forecast version (only for a deliberate, explained change)
 ```
 
 GitHub Actions (`.github/workflows/build-data.yml`) runs the tests and rebuilds `data/` on every push to `main`.
@@ -97,15 +111,17 @@ GitHub Actions (`.github/workflows/build-data.yml`) runs the tests and rebuilds 
 | `fact_recon_exceptions` | Every key that needed a rule other than automatic allocation |
 | `control_totals` | Source vs allocated USD per entity and month |
 | `fact_budget`, `fact_drivers`, `fact_fx_rates` | Budget, operational drivers, exchange rates |
-| `fact_capitalization` | IGCS cost capitalized, by line, with the development share used |
+| `fact_capitalization` | IGCS cost capitalized, by line, with the development share used; `is_actual` separates actuals from the plan of the forecast of record |
 | `fact_asset_rollforward` | Net book value roll-forward per asset and month, to 2029 |
-| `fact_pl_postings` | Engine postings: capitalization credit (6900), amortization (6810), impairment (6820) |
+| `fact_pl_postings` | Engine postings: capitalization credit (6900), amortization (6810), impairment (6820); actual months, then the outlook to 2029 |
 | `fact_time_tracking` | Share of development-phase hours per IGCS project, entity and month |
 | `fact_showback`, `fact_allocation_keys` | IT cost by business unit, and the key volumes behind it |
 | `dim_asset`, `dim_business_unit` | IGCS and hardware assets with status, and the business units |
 | `fact_forecast`, `dim_forecast_version` | Forecast lines of every locked version (method, LC and USD), and the version list |
-| `fact_forecast_methods` | Every method side by side per entity and account, with the P10–P90 band (latest version) |
-| `fact_forecast_accuracy` | Backtest WAPE, bias and rank per account and method |
+| `fact_forecast_methods` | Workbench: the forecast of record next to the statistical alternatives, per entity and account, with P10–P90 bands (latest version) |
+| `fact_forecast_accuracy` | Backtest WAPE and bias per account: the forecast of record (`basis = record`) and each statistical method (`basis = comparison`, ranked) |
+| `fact_forecast_band` | P10–P90 band of the total gross forecast of record, by month |
+| `fact_version_accuracy` | Each locked version against the actuals booked since, per entity, account and month, at the cutoff rate |
 | `dim_*`, `map_*` | Entities, accounts, IT cost centers, portfolios, periods, code mappings |
 
 ## Power BI
@@ -116,9 +132,9 @@ See [`powerbi/GUIDE.md`](powerbi/GUIDE.md). It builds the starter report in the 
 
 ```
 src/engine/       calculation engine (TypeScript): generator, reconciliation, assets (IGCS, hardware), showback
-scripts/          build-data (CSV build), approve-closed-months (demo approvals)
+scripts/          build-data (CSV build), lock-versions, approve-closed-months (demo approvals)
 test/             unit and property tests (Vitest, fast-check)
-config/           FP&A approvals of above-tolerance variances
+config/           FP&A approvals, forecast method per account, locked version hashes
 data/             generated star-schema CSVs (built by CI)
 powerbi/          Power Query, DAX and the step-by-step report guide
 ```

@@ -789,7 +789,7 @@ DE01,6800,DE01-INF,2026-01,2026-01-01,above_tolerance,85260.09,76640.77,8619.32,
 IN01,6110,IN01-APP,2026-01,2026-01-01,no_portfolio_lines,4833216.43,0.00,4833216.43,53173.69,auto,Split by the last 3 months of portfolio shares
 IN01,6200,IN01-APP,2026-01,2026-01-01,above_tolerance,10644689.52,9406086.05,1238603.47,13626.77,approved,Above tolerance; allocated after FP&A approval
 IN01,6200,IN01-INF,2026-01,2026-01-01,above_tolerance,3454067.31,3267542.66,186524.65,2052.09,approved,Above tolerance; allocated after FP&A approval
-IN01,6300,IN01-SEC,2026-01,2026-01-01,above_tolerance,9256839.76,8170226.33,1086613.43,11954.62,approved,Above tolerance; allocated after FP&A approval
+IN01,6300,IN01-SEC,2026-01,2026-01-01,above_tolerance,9431497.12,8324381.55,1107115.57,12180.17,approved,Above tolerance; allocated after FP&A approval
 IN01,6500,IN01-INF,2026-01,2026-01-01,above_tolerance,5756733.97,4956538.31,800195.66,8803.53,approved,Above tolerance; allocated after FP&A approval
 IN01,6600,IN01-EUS,2026-01,2026-01-01,above_tolerance,1215477.38,1062795.50,152681.88,1679.76,approved,Above tolerance; allocated after FP&A approval
 IN01,6600,IN01-INF,2026-01,2026-01-01,above_tolerance,4894044.62,4338086.39,555958.23,6116.50,approved,Above tolerance; allocated after FP&A approval
@@ -804,7 +804,7 @@ PL01,6400,PL01-DAT,2026-01,2026-01-01,above_tolerance,248038.81,215752.00,32286.
 UK01,6100,UK01-DAT,2026-01,2026-01-01,above_tolerance,91747.31,81029.22,10718.09,12530.15,approved,Above tolerance; allocated after FP&A approval
 UK01,6110,UK01-APP,2026-01,2026-01-01,above_tolerance,45032.92,41481.90,3551.02,4151.38,approved,Above tolerance; allocated after FP&A approval
 UK01,6110,UK01-EUS,2026-01,2026-01-01,above_tolerance,23117.27,21375.74,1741.53,2035.96,approved,Above tolerance; allocated after FP&A approval
-UK01,6300,UK01-EUS,2026-01,2026-01-01,no_portfolio_lines,99713.18,0.00,99713.18,116571.25,auto,Split by the last 3 months of portfolio shares
+UK01,6300,UK01-EUS,2026-01,2026-01-01,no_portfolio_lines,101594.56,0.00,101594.56,118770.70,auto,Split by the last 3 months of portfolio shares
 UK01,6310,UK01-APP,2026-01,2026-01-01,above_tolerance,59965.63,53081.73,6883.90,8047.73,approved,Above tolerance; allocated after FP&A approval
 UK01,6310,UK01-DAT,2026-01,2026-01-01,above_tolerance,29329.63,26912.82,2416.81,2825.41,approved,Above tolerance; allocated after FP&A approval
 UK01,6700,UK01-INF,2026-01,2026-01-01,above_tolerance,36503.45,32935.60,3567.85,4171.05,approved,Above tolerance; allocated after FP&A approval
@@ -818,14 +818,14 @@ DE01,6110,DE01-APP,2026-02,2026-02-01,no_portfolio_lines,59509.83,0.00,59509.83,
 DE01,6600,DE01-INF,2026-02,2026-02-01,above_tolerance,26107.29,22388.25,3719.04,4369.37,approved,Above tolerance; allocated after FP&A approval
 IN01,6100,IN01-PMO,2026-02,2026-02-01,above_tolerance,4042739.59,3528286.94,514452.65,5802.54,approved,Above tolerance; allocated after FP&A approval
 IN01,6110,IN01-APP,2026-02,2026-02-01,above_tolerance,4749253.42,4168092.81,581160.61,6554.94,approved,Above tolerance; allocated after FP&A approval
-IN01,6300,IN01-SEC,2026-02,2026-02-01,above_tolerance,9054422.29,8198155.95,856266.34,9657.87,approved,Above tolerance; allocated after FP&A approval
+IN01,6300,IN01-SEC,2026-02,2026-02-01,above_tolerance,9225260.44,8352838.13,872422.31,9840.09,approved,Above tolerance; allocated after FP&A approval
 IN01,6600,IN01-INF,2026-02,2026-02-01,above_tolerance,5089559.52,4628580.02,460979.50,5199.41,approved,Above tolerance; allocated after FP&A approval
 IN01,6700,IN01-SEC,2026-02,2026-02-01,above_tolerance,4019529.64,3430825.98,588703.66,6640.02,approved,Above tolerance; allocated after FP&A approval
 JP01,6100,JP01-EUS,2026-02,2026-02-01,above_tolerance,12912386.56,11865216.69,1047169.87,7581.88,approved,Above tolerance; allocated after FP&A approval
 JP01,6200,JP01-INF,2026-02,2026-02-01,above_tolerance,5416299.41,4955554.41,460745.00,3335.96,approved,Above tolerance; allocated after FP&A approval
 JP01,6200,JP01-PMO,2026-02,2026-02-01,above_tolerance,3436148.81,2949150.66,486998.15,3526.04,approved,Above tolerance; allocated after FP&A approval
 JP01,6200,JP01-SEC,2026-02,2026-02-01,no_portfolio_lines,3579991.51,0.00,3579991.51,25920.41,auto,Split by the last 3 months of portfolio shares
-JP01,6300,JP01-EUS,2026-02,2026-02-01,above_tolerance,13097996.25,11634026.60,1463969.65,10599.66,approved,Above tolerance; allocated after FP&A approval
+JP01,6300,JP01-EUS,2026-02,2026-02-01,above_tolerance,13345128.26,11853536.54,1491591.72,10799.66,approved,Above tolerance; allocated after FP&A approval
 PL01,6100,PL01-PMO,2026-02,2026-02-01,above_tolerance,227113.16,203103.61,24009.55,6468.70,approved,Above tolerance; allocated after FP&A approval
 PL01,6310,PL01-DAT,2026-02,2026-02-01,above_tolerance,171534.37,160808.75,10725.62,2889.72,approved,Above tolerance; allocated after FP&A approval
 PL01,6400,PL01-DAT,2026-02,2026-02-01,above_tolerance,248215.48,214963.79,33251.69,8958.74,approved,Above tolerance; allocated after FP&A approval
@@ -852,7 +852,7 @@ DE01,6800,DE01-INF,2026-03,2026-03-01,above_tolerance,85260.09,79805.67,5454.42,
 IN01,6100,IN01-EUS,2026-03,2026-03-01,above_tolerance,13637990.98,12029582.46,1608408.52,18051.03,approved,Above tolerance; allocated after FP&A approval
 IN01,6100,IN01-PMO,2026-03,2026-03-01,above_tolerance,5042959.79,4609585.42,433374.37,4863.72,approved,Above tolerance; allocated after FP&A approval
 IN01,6110,IN01-DAT,2026-03,2026-03-01,no_portfolio_lines,2724653.02,0.00,2724653.02,30578.55,auto,Split by the last 3 months of portfolio shares
-IN01,6300,IN01-SEC,2026-03,2026-03-01,no_portfolio_lines,9240761.20,0.00,9240761.20,103708.29,auto,Split by the last 3 months of portfolio shares
+IN01,6300,IN01-SEC,2026-03,2026-03-01,no_portfolio_lines,9415115.19,0.00,9415115.19,105665.05,auto,Split by the last 3 months of portfolio shares
 IN01,6400,IN01-DAT,2026-03,2026-03-01,above_tolerance,18359688.07,16387348.39,1972339.68,22135.40,approved,Above tolerance; allocated after FP&A approval
 IN01,6500,IN01-INF,2026-03,2026-03-01,no_portfolio_lines,5861562.78,0.00,5861562.78,65783.83,auto,Split by the last 3 months of portfolio shares
 IN01,6700,IN01-APP,2026-03,2026-03-01,above_tolerance,10379753.90,8912017.28,1467736.62,16472.28,approved,Above tolerance; allocated after FP&A approval
@@ -879,8 +879,8 @@ US01,6400,US01-APP,2026-03,2026-03-01,above_tolerance,107686.43,94106.39,13580.0
 US01,6700,US01-APP,2026-03,2026-03-01,above_tolerance,177513.98,151975.76,25538.22,25538.22,approved,Above tolerance; allocated after FP&A approval
 DE01,6100,DE01-PMO,2026-04,2026-04-01,above_tolerance,53476.80,47789.58,5687.22,6923.05,approved,Above tolerance; allocated after FP&A approval
 DE01,6110,DE01-APP,2026-04,2026-04-01,no_portfolio_lines,59226.81,0.00,59226.81,72096.81,auto,Split by the last 3 months of portfolio shares
-DE01,6300,DE01-EUS,2026-04,2026-04-01,above_tolerance,115899.33,107479.36,8419.97,10249.63,approved,Above tolerance; allocated after FP&A approval
-DE01,6400,DE01-DAT,2026-04,2026-04-01,above_tolerance,175967.67,154089.70,21877.97,26632.06,approved,Above tolerance; allocated after FP&A approval
+DE01,6300,DE01-EUS,2026-04,2026-04-01,above_tolerance,118086.11,109507.28,8578.83,10443.01,approved,Above tolerance; allocated after FP&A approval
+DE01,6400,DE01-DAT,2026-04,2026-04-01,above_tolerance,176847.87,154860.45,21987.42,26765.29,approved,Above tolerance; allocated after FP&A approval
 DE01,6500,DE01-EUS,2026-04,2026-04-01,no_portfolio_lines,12525.04,0.00,12525.04,15246.73,auto,Split by the last 3 months of portfolio shares
 DE01,6800,DE01-INF,2026-04,2026-04-01,above_tolerance,85260.09,75733.37,9526.72,11596.88,approved,Above tolerance; allocated after FP&A approval
 IN01,6100,IN01-DAT,2026-04,2026-04-01,above_tolerance,10572905.60,9547088.00,1025817.60,11459.18,approved,Above tolerance; allocated after FP&A approval
@@ -890,23 +890,23 @@ IN01,6110,IN01-DAT,2026-04,2026-04-01,above_tolerance,2352924.13,2167501.97,1854
 IN01,6200,IN01-APP,2026-04,2026-04-01,above_tolerance,12882410.22,11032346.00,1850064.22,20666.65,approved,Above tolerance; allocated after FP&A approval
 IN01,6200,IN01-DAT,2026-04,2026-04-01,above_tolerance,5856537.50,5271263.31,585274.19,6537.97,approved,Above tolerance; allocated after FP&A approval
 IN01,6200,IN01-PMO,2026-04,2026-04-01,above_tolerance,2910757.08,2718016.95,192740.13,2153.06,approved,Above tolerance; allocated after FP&A approval
-IN01,6300,IN01-SEC,2026-04,2026-04-01,no_portfolio_lines,9231995.43,0.00,9231995.43,103128.53,auto,Split by the last 3 months of portfolio shares
+IN01,6300,IN01-SEC,2026-04,2026-04-01,no_portfolio_lines,9406184.03,0.00,9406184.03,105074.35,auto,Split by the last 3 months of portfolio shares
 IN01,6500,IN01-INF,2026-04,2026-04-01,above_tolerance,5678082.39,4899564.66,778517.73,8696.65,approved,Above tolerance; allocated after FP&A approval
 IN01,6700,IN01-APP,2026-04,2026-04-01,no_portfolio_lines,7926540.69,0.00,7926540.69,88545.59,auto,Split by the last 3 months of portfolio shares
 IN01,6700,IN01-INF,2026-04,2026-04-01,above_tolerance,5915638.89,5383114.20,532524.69,5948.71,approved,Above tolerance; allocated after FP&A approval
 JP01,6100,JP01-EUS,2026-04,2026-04-01,above_tolerance,13060494.83,11258798.51,1801696.32,13102.65,approved,Above tolerance; allocated after FP&A approval
 JP01,6110,JP01-INF,2026-04,2026-04-01,above_tolerance,4181846.65,3769406.51,412440.14,2999.43,approved,Above tolerance; allocated after FP&A approval
 JP01,6200,JP01-INF,2026-04,2026-04-01,above_tolerance,5225015.45,4736241.34,488774.11,3554.56,approved,Above tolerance; allocated after FP&A approval
-JP01,6300,JP01-APP,2026-04,2026-04-01,no_portfolio_lines,7838199.41,0.00,7838199.41,57002.51,auto,Split by the last 3 months of portfolio shares
+JP01,6300,JP01-APP,2026-04,2026-04-01,no_portfolio_lines,7986089.96,0.00,7986089.96,58078.02,auto,Split by the last 3 months of portfolio shares
 PL01,6100,PL01-PMO,2026-04,2026-04-01,no_portfolio_lines,244023.74,0.00,244023.74,65303.06,auto,Split by the last 3 months of portfolio shares
 PL01,6200,PL01-PMO,2026-04,2026-04-01,above_tolerance,173515.38,154368.95,19146.43,5123.77,approved,Above tolerance; allocated after FP&A approval
 PL01,6700,PL01-APP,2026-04,2026-04-01,above_tolerance,195872.43,178287.75,17584.68,4705.83,approved,Above tolerance; allocated after FP&A approval
 PL01,6800,PL01-EUS,2026-04,2026-04-01,above_tolerance,179080.97,167743.01,11337.96,3034.15,approved,Above tolerance; allocated after FP&A approval
 UK01,6200,UK01-APP,2026-04,2026-04-01,above_tolerance,155056.10,135040.37,20015.73,23629.20,approved,Above tolerance; allocated after FP&A approval
 UK01,6200,UK01-SEC,2026-04,2026-04-01,no_portfolio_lines,37186.77,0.00,37186.77,43900.16,auto,Split by the last 3 months of portfolio shares
-UK01,6300,UK01-SEC,2026-04,2026-04-01,above_tolerance,39261.75,36230.43,3031.32,3578.57,approved,Above tolerance; allocated after FP&A approval
+UK01,6300,UK01-SEC,2026-04,2026-04-01,above_tolerance,40002.53,36914.03,3088.50,3646.07,approved,Above tolerance; allocated after FP&A approval
 UK01,6310,UK01-APP,2026-04,2026-04-01,no_portfolio_lines,63220.58,0.00,63220.58,74633.89,auto,Split by the last 3 months of portfolio shares
-UK01,6400,UK01-INF,2026-04,2026-04-01,above_tolerance,101175.69,87156.17,14019.52,16550.49,approved,Above tolerance; allocated after FP&A approval
+UK01,6400,UK01-INF,2026-04,2026-04-01,above_tolerance,101680.31,87590.86,14089.45,16633.04,approved,Above tolerance; allocated after FP&A approval
 UK01,6600,UK01-INF,2026-04,2026-04-01,no_portfolio_lines,21615.61,0.00,21615.61,25517.91,auto,Split by the last 3 months of portfolio shares
 US01,6110,US01-EUS,2026-04,2026-04-01,above_tolerance,129032.22,113107.28,15924.94,15924.94,approved,Above tolerance; allocated after FP&A approval
 US01,6200,US01-APP,2026-04,2026-04-01,no_portfolio_lines,767523.96,0.00,767523.96,767523.96,auto,Split by the last 3 months of portfolio shares
@@ -924,7 +924,7 @@ IN01,6200,IN01-APP,2026-05,2026-05-01,above_tolerance,12987181.64,12026385.78,96
 IN01,6200,IN01-DAT,2026-05,2026-05-01,above_tolerance,5908186.98,5238873.17,669313.81,7383.29,approved,Above tolerance; allocated after FP&A approval
 IN01,6200,IN01-INF,2026-05,2026-05-01,above_tolerance,4398659.55,4023726.89,374932.66,4135.93,approved,Above tolerance; allocated after FP&A approval
 IN01,6310,IN01-PMO,2026-05,2026-05-01,above_tolerance,2460692.15,2141859.81,318832.34,3517.08,approved,Above tolerance; allocated after FP&A approval
-IN01,6400,IN01-APP,2026-05,2026-05-01,above_tolerance,2800677.24,2529109.21,271568.03,2995.70,approved,Above tolerance; allocated after FP&A approval
+IN01,6400,IN01-APP,2026-05,2026-05-01,above_tolerance,2828906.49,2554601.21,274305.28,3025.90,approved,Above tolerance; allocated after FP&A approval
 IN01,6700,IN01-APP,2026-05,2026-05-01,above_tolerance,8125929.57,7202155.87,923773.70,10190.26,approved,Above tolerance; allocated after FP&A approval
 IN01,6800,IN01-EUS,2026-05,2026-05-01,above_tolerance,6531993.12,5719488.87,812504.25,8962.84,approved,Above tolerance; allocated after FP&A approval
 IN01,6800,IN01-INF,2026-05,2026-05-01,above_tolerance,15241317.28,12900759.91,2340557.37,25818.98,approved,Above tolerance; allocated after FP&A approval
@@ -932,7 +932,7 @@ JP01,6100,JP01-PMO,2026-05,2026-05-01,above_tolerance,5427793.45,5075450.16,3523
 JP01,6110,JP01-EUS,2026-05,2026-05-01,no_portfolio_lines,3122581.47,0.00,3122581.47,22788.57,auto,Split by the last 3 months of portfolio shares
 JP01,6200,JP01-DAT,2026-05,2026-05-01,no_portfolio_lines,8726221.29,0.00,8726221.29,63683.87,auto,Split by the last 3 months of portfolio shares
 JP01,6200,JP01-SEC,2026-05,2026-05-01,above_tolerance,3564676.49,3315899.28,248777.21,1815.57,approved,Above tolerance; allocated after FP&A approval
-JP01,6400,JP01-INF,2026-05,2026-05-01,above_tolerance,17192065.76,15404004.39,1788061.37,13049.25,approved,Above tolerance; allocated after FP&A approval
+JP01,6400,JP01-INF,2026-05,2026-05-01,above_tolerance,17361612.76,15555917.65,1805695.11,13177.94,approved,Above tolerance; allocated after FP&A approval
 JP01,6600,JP01-INF,2026-05,2026-05-01,above_tolerance,2686396.79,2473030.62,213366.17,1557.14,approved,Above tolerance; allocated after FP&A approval
 JP01,6700,JP01-INF,2026-05,2026-05-01,above_tolerance,3410189.28,3061056.79,349132.49,2547.97,approved,Above tolerance; allocated after FP&A approval
 PL01,6100,PL01-INF,2026-05,2026-05-01,above_tolerance,910456.43,794979.77,115476.66,30494.89,approved,Above tolerance; allocated after FP&A approval
@@ -946,7 +946,7 @@ UK01,6110,UK01-INF,2026-05,2026-05-01,above_tolerance,31797.76,29674.99,2122.77,
 UK01,6110,UK01-PMO,2026-05,2026-05-01,above_tolerance,8552.69,7363.44,1189.25,1424.23,approved,Above tolerance; allocated after FP&A approval
 UK01,6200,UK01-APP,2026-05,2026-05-01,above_tolerance,151590.87,131723.92,19866.95,23792.41,approved,Above tolerance; allocated after FP&A approval
 UK01,6200,UK01-INF,2026-05,2026-05-01,no_portfolio_lines,49269.67,0.00,49269.67,59004.74,auto,Split by the last 3 months of portfolio shares
-UK01,6300,UK01-APP,2026-05,2026-05-01,above_tolerance,59114.12,54166.67,4947.45,5925.00,approved,Above tolerance; allocated after FP&A approval
+UK01,6300,UK01-APP,2026-05,2026-05-01,above_tolerance,60229.48,55188.68,5040.80,6036.80,approved,Above tolerance; allocated after FP&A approval
 UK01,6500,UK01-INF,2026-05,2026-05-01,above_tolerance,24221.61,21058.12,3163.49,3788.56,approved,Above tolerance; allocated after FP&A approval
 UK01,6700,UK01-INF,2026-05,2026-05-01,above_tolerance,25870.67,23742.27,2128.40,2548.95,approved,Above tolerance; allocated after FP&A approval
 US01,6100,US01-APP,2026-05,2026-05-01,above_tolerance,1174249.88,997581.33,176668.55,176668.55,approved,Above tolerance; allocated after FP&A approval
@@ -959,15 +959,15 @@ US01,6700,US01-SEC,2026-05,2026-05-01,no_portfolio_lines,70826.63,0.00,70826.63,
 DE01,6110,DE01-SEC,2026-06,2026-06-01,above_tolerance,17707.31,15079.12,2628.19,3247.75,approved,Above tolerance; allocated after FP&A approval
 DE01,6200,DE01-APP,2026-06,2026-06-01,above_tolerance,174091.14,151955.76,22135.38,27353.46,approved,Above tolerance; allocated after FP&A approval
 DE01,6200,DE01-SEC,2026-06,2026-06-01,above_tolerance,37974.46,34664.94,3309.52,4089.69,approved,Above tolerance; allocated after FP&A approval
-DE01,6400,DE01-APP,2026-06,2026-06-01,above_tolerance,25358.61,22915.13,2443.48,3019.49,approved,Above tolerance; allocated after FP&A approval
-IN01,6300,IN01-SEC,2026-06,2026-06-01,above_tolerance,9471683.53,8498559.80,973123.73,10768.71,approved,Above tolerance; allocated after FP&A approval
-JP01,6300,JP01-SEC,2026-06,2026-06-01,above_tolerance,5040416.16,4553761.41,486654.75,3621.80,approved,Above tolerance; allocated after FP&A approval
+DE01,6400,DE01-APP,2026-06,2026-06-01,above_tolerance,25741.29,23260.92,2480.37,3065.08,approved,Above tolerance; allocated after FP&A approval
+IN01,6300,IN01-SEC,2026-06,2026-06-01,above_tolerance,9650394.54,8658909.99,991484.55,10971.89,approved,Above tolerance; allocated after FP&A approval
+JP01,6300,JP01-SEC,2026-06,2026-06-01,above_tolerance,5135518.35,4639681.44,495836.91,3690.13,approved,Above tolerance; allocated after FP&A approval
 JP01,6600,JP01-INF,2026-06,2026-06-01,above_tolerance,2610533.09,2366078.40,244454.69,1819.29,approved,Above tolerance; allocated after FP&A approval
 JP01,6800,JP01-EUS,2026-06,2026-06-01,above_tolerance,3922651.32,3624770.02,297881.30,2216.90,approved,Above tolerance; allocated after FP&A approval
 JP01,6800,JP01-INF,2026-06,2026-06-01,above_tolerance,9152853.07,7903911.45,1248941.62,9294.91,approved,Above tolerance; allocated after FP&A approval
 PL01,6100,PL01-DAT,2026-06,2026-06-01,above_tolerance,566438.00,505149.45,61288.55,16729.72,approved,Above tolerance; allocated after FP&A approval
 PL01,6100,PL01-PMO,2026-06,2026-06-01,above_tolerance,239226.67,213089.97,26136.70,7134.44,approved,Above tolerance; allocated after FP&A approval
-PL01,6110,PL01-APP,2026-06,2026-06-01,above_tolerance,282632.10,250832.15,31799.95,8680.32,approved,Above tolerance; allocated after FP&A approval
+PL01,6110,PL01-APP,2026-06,2026-06-01,above_tolerance,286669.71,254415.47,32254.24,8804.33,approved,Above tolerance; allocated after FP&A approval
 PL01,6110,PL01-DAT,2026-06,2026-06-01,above_tolerance,121651.37,104896.42,16754.95,4573.54,approved,Above tolerance; allocated after FP&A approval
 PL01,6310,PL01-PMO,2026-06,2026-06-01,above_tolerance,60154.98,54739.52,5415.46,1478.24,approved,Above tolerance; allocated after FP&A approval
 UK01,6100,UK01-APP,2026-06,2026-06-01,above_tolerance,222521.70,192798.42,29723.28,35504.98,approved,Above tolerance; allocated after FP&A approval
@@ -975,7 +975,7 @@ UK01,6100,UK01-DAT,2026-06,2026-06-01,above_tolerance,92282.53,81696.80,10585.73
 UK01,6200,UK01-DAT,2026-06,2026-06-01,no_portfolio_lines,62514.19,0.00,62514.19,74674.30,auto,Split by the last 3 months of portfolio shares
 UK01,6200,UK01-PMO,2026-06,2026-06-01,above_tolerance,38316.72,35772.94,2543.78,3038.59,approved,Above tolerance; allocated after FP&A approval
 UK01,6310,UK01-DAT,2026-06,2026-06-01,above_tolerance,30500.99,28615.68,1885.31,2252.04,approved,Above tolerance; allocated after FP&A approval
-UK01,6400,UK01-DAT,2026-06,2026-06-01,no_portfolio_lines,61954.78,0.00,61954.78,74006.08,auto,Split by the last 3 months of portfolio shares
+UK01,6400,UK01-DAT,2026-06,2026-06-01,no_portfolio_lines,62894.58,0.00,62894.58,75128.69,auto,Split by the last 3 months of portfolio shares
 UK01,6500,UK01-INF,2026-06,2026-06-01,above_tolerance,23434.25,20683.07,2751.18,3286.33,approved,Above tolerance; allocated after FP&A approval
 UK01,6700,UK01-APP,2026-06,2026-06-01,above_tolerance,43619.49,40605.39,3014.10,3600.40,approved,Above tolerance; allocated after FP&A approval
 US01,6110,US01-PMO,2026-06,2026-06-01,above_tolerance,49891.76,47035.69,2856.07,2856.07,approved,Above tolerance; allocated after FP&A approval
@@ -985,10 +985,10 @@ US01,6310,US01-DAT,2026-06,2026-06-01,above_tolerance,130992.82,116258.58,14734.
 US01,6500,US01-EUS,2026-06,2026-06-01,above_tolerance,43362.86,38918.10,4444.76,4444.76,approved,Above tolerance; allocated after FP&A approval
 US01,6500,US01-INF,2026-06,2026-06-01,above_tolerance,104735.12,97417.32,7317.80,7317.80,approved,Above tolerance; allocated after FP&A approval
 US01,6700,US01-SEC,2026-06,2026-06-01,above_tolerance,92442.44,82402.87,10039.57,10039.57,approved,Above tolerance; allocated after FP&A approval
-DE01,6100,DE01-INF,2026-07,2026-07-01,no_portfolio_lines,182681.28,0.00,182681.28,224407.64,auto,Split by the last 3 months of portfolio shares
+DE01,6100,DE01-INF,2026-07,2026-07-01,no_portfolio_lines,190293.00,0.00,190293.00,233757.95,auto,Split by the last 3 months of portfolio shares
 DE01,6100,DE01-SEC,2026-07,2026-07-01,no_portfolio_lines,83559.00,0.00,83559.00,102644.77,auto,Split by the last 3 months of portfolio shares
 IN01,6100,IN01-APP,2026-07,2026-07-01,above_tolerance,24808958.89,22070433.34,2738525.55,30315.92,approved,Above tolerance; allocated after FP&A approval
-IN01,6400,IN01-DAT,2026-07,2026-07-01,above_tolerance,19817806.60,17285332.88,2532473.72,28034.89,approved,Above tolerance; allocated after FP&A approval
+IN01,6400,IN01-DAT,2026-07,2026-07-01,above_tolerance,20217040.32,17633549.42,2583490.90,28599.66,approved,Above tolerance; allocated after FP&A approval
 IN01,6700,IN01-INF,2026-07,2026-07-01,above_tolerance,6147981.41,5565159.14,582822.27,6451.94,approved,Above tolerance; allocated after FP&A approval
 JP01,6100,JP01-EUS,2026-07,2026-07-01,above_tolerance,12775023.61,11650066.73,1124956.88,8418.56,approved,Above tolerance; allocated after FP&A approval
 JP01,6100,JP01-PMO,2026-07,2026-07-01,above_tolerance,5361810.34,5009303.08,352507.26,2637.97,approved,Above tolerance; allocated after FP&A approval
@@ -1000,40 +1000,40 @@ PL01,6100,PL01-DAT,2026-07,2026-07-01,above_tolerance,575207.63,502528.48,72679.
 PL01,6110,PL01-INF,2026-07,2026-07-01,above_tolerance,200586.91,181649.55,18937.36,5113.57,approved,Above tolerance; allocated after FP&A approval
 PL01,6200,PL01-APP,2026-07,2026-07-01,above_tolerance,838043.27,784532.31,53510.96,14449.32,approved,Above tolerance; allocated after FP&A approval
 PL01,6200,PL01-DAT,2026-07,2026-07-01,above_tolerance,394397.47,362673.69,31723.78,8566.23,approved,Above tolerance; allocated after FP&A approval
-PL01,6300,PL01-APP,2026-07,2026-07-01,above_tolerance,344973.62,303705.26,41268.36,11143.51,approved,Above tolerance; allocated after FP&A approval
+PL01,6300,PL01-APP,2026-07,2026-07-01,above_tolerance,351482.56,309435.55,42047.01,11353.76,approved,Above tolerance; allocated after FP&A approval
 PL01,6310,PL01-APP,2026-07,2026-07-01,above_tolerance,366392.60,318969.40,47423.20,12805.47,approved,Above tolerance; allocated after FP&A approval
-PL01,6400,PL01-DAT,2026-07,2026-07-01,above_tolerance,263576.99,243963.56,19613.43,5296.12,approved,Above tolerance; allocated after FP&A approval
+PL01,6400,PL01-DAT,2026-07,2026-07-01,above_tolerance,268891.04,248882.16,20008.88,5402.91,approved,Above tolerance; allocated after FP&A approval
 UK01,6110,UK01-EUS,2026-07,2026-07-01,above_tolerance,23615.03,21328.51,2286.52,2734.42,approved,Above tolerance; allocated after FP&A approval
 UK01,6200,UK01-INF,2026-07,2026-07-01,above_tolerance,52369.89,47345.18,5024.71,6009.00,approved,Above tolerance; allocated after FP&A approval
 UK01,6800,UK01-INF,2026-07,2026-07-01,above_tolerance,67669.32,61895.61,5773.71,6904.72,approved,Above tolerance; allocated after FP&A approval
 US01,6200,US01-INF,2026-07,2026-07-01,above_tolerance,266657.00,252051.93,14605.07,14605.07,approved,Above tolerance; allocated after FP&A approval
-US01,6400,US01-DAT,2026-07,2026-07-01,above_tolerance,811868.58,718192.61,93675.97,93675.97,approved,Above tolerance; allocated after FP&A approval
+US01,6400,US01-DAT,2026-07,2026-07-01,above_tolerance,828241.12,732676.03,95565.09,95565.09,approved,Above tolerance; allocated after FP&A approval
 US01,6500,US01-EUS,2026-07,2026-07-01,above_tolerance,42665.34,38840.96,3824.38,3824.38,approved,Above tolerance; allocated after FP&A approval
 DE01,6110,DE01-EUS,2026-08,2026-08-01,above_tolerance,30306.53,25826.83,4479.70,5479.96,approved,Above tolerance; allocated after FP&A approval
 DE01,6200,DE01-DAT,2026-08,2026-08-01,above_tolerance,78354.37,70802.76,7551.61,9237.79,approved,Above tolerance; allocated after FP&A approval
 DE01,6200,DE01-INF,2026-08,2026-08-01,above_tolerance,48485.93,43269.13,5216.80,6381.65,approved,Above tolerance; allocated after FP&A approval
 DE01,6200,DE01-SEC,2026-08,2026-08-01,no_portfolio_lines,36670.52,0.00,36670.52,44858.61,auto,Split by the last 3 months of portfolio shares
-DE01,6300,DE01-SEC,2026-08,2026-08-01,above_tolerance,46762.85,40811.05,5951.80,7280.77,approved,Above tolerance; allocated after FP&A approval
-DE01,6400,DE01-INF,2026-08,2026-08-01,above_tolerance,315040.85,280324.64,34716.21,42467.92,approved,Above tolerance; allocated after FP&A approval
+DE01,6300,DE01-SEC,2026-08,2026-08-01,above_tolerance,47645.16,41581.06,6064.10,7418.14,approved,Above tolerance; allocated after FP&A approval
+DE01,6400,DE01-INF,2026-08,2026-08-01,above_tolerance,323000.07,287406.79,35593.28,43540.83,approved,Above tolerance; allocated after FP&A approval
 DE01,6600,DE01-INF,2026-08,2026-08-01,above_tolerance,25225.82,21501.45,3724.37,4555.98,approved,Above tolerance; allocated after FP&A approval
 DE01,6700,DE01-INF,2026-08,2026-08-01,above_tolerance,32368.57,27630.41,4738.16,5796.13,approved,Above tolerance; allocated after FP&A approval
 DE01,6700,DE01-SEC,2026-08,2026-08-01,above_tolerance,18955.76,16676.40,2279.36,2788.31,approved,Above tolerance; allocated after FP&A approval
 IN01,6110,IN01-APP,2026-08,2026-08-01,above_tolerance,5535116.57,4722972.71,812143.86,8871.68,approved,Above tolerance; allocated after FP&A approval
-IN01,6110,IN01-EUS,2026-08,2026-08-01,above_tolerance,2744857.03,2494885.07,249971.96,2730.64,approved,Above tolerance; allocated after FP&A approval
+IN01,6110,IN01-EUS,2026-08,2026-08-01,above_tolerance,2807240.14,2551586.99,255653.15,2792.70,approved,Above tolerance; allocated after FP&A approval
 IN01,6200,IN01-DAT,2026-08,2026-08-01,above_tolerance,5496480.08,4894286.36,602193.72,6578.23,approved,Above tolerance; allocated after FP&A approval
 IN01,6200,IN01-INF,2026-08,2026-08-01,above_tolerance,4065392.07,3673537.96,391854.11,4280.53,approved,Above tolerance; allocated after FP&A approval
 IN01,6310,IN01-PMO,2026-08,2026-08-01,above_tolerance,2542127.68,2196533.35,345594.33,3775.20,approved,Above tolerance; allocated after FP&A approval
-IN01,6400,IN01-APP,2026-08,2026-08-01,above_tolerance,2818162.13,2587396.29,230765.84,2520.84,approved,Above tolerance; allocated after FP&A approval
+IN01,6400,IN01-APP,2026-08,2026-08-01,above_tolerance,2889444.07,2652841.29,236602.78,2584.60,approved,Above tolerance; allocated after FP&A approval
 IN01,6800,IN01-INF,2026-08,2026-08-01,above_tolerance,15241317.28,13701830.58,1539486.70,16817.02,approved,Above tolerance; allocated after FP&A approval
 JP01,6100,JP01-DAT,2026-08,2026-08-01,above_tolerance,11292455.84,10019236.73,1273219.11,9783.04,approved,Above tolerance; allocated after FP&A approval
 JP01,6110,JP01-APP,2026-08,2026-08-01,above_tolerance,5694793.08,5189973.56,504819.52,3878.88,approved,Above tolerance; allocated after FP&A approval
 JP01,6110,JP01-SEC,2026-08,2026-08-01,no_portfolio_lines,1823761.29,0.00,1823761.29,14013.24,auto,Split by the last 3 months of portfolio shares
 JP01,6500,JP01-EUS,2026-08,2026-08-01,above_tolerance,1254650.25,1105201.58,149448.67,1148.32,approved,Above tolerance; allocated after FP&A approval
 JP01,6600,JP01-EUS,2026-08,2026-08-01,no_portfolio_lines,639391.59,0.00,639391.59,4912.89,auto,Split by the last 3 months of portfolio shares
-PL01,6100,PL01-APP,2026-08,2026-08-01,above_tolerance,1313699.85,1131977.49,181722.36,48561.33,approved,Above tolerance; allocated after FP&A approval
-PL01,6110,PL01-APP,2026-08,2026-08-01,above_tolerance,293619.15,271809.54,21809.61,5828.14,approved,Above tolerance; allocated after FP&A approval
+PL01,6100,PL01-APP,2026-08,2026-08-01,above_tolerance,1332466.99,1148148.60,184318.39,49255.06,approved,Above tolerance; allocated after FP&A approval
+PL01,6110,PL01-APP,2026-08,2026-08-01,above_tolerance,297754.63,275637.86,22116.77,5910.22,approved,Above tolerance; allocated after FP&A approval
 PL01,6110,PL01-DAT,2026-08,2026-08-01,above_tolerance,127828.27,109331.35,18496.92,4942.90,approved,Above tolerance; allocated after FP&A approval
-PL01,6110,PL01-PMO,2026-08,2026-08-01,above_tolerance,53898.32,48678.23,5220.09,1394.95,approved,Above tolerance; allocated after FP&A approval
+PL01,6110,PL01-PMO,2026-08,2026-08-01,above_tolerance,58044.34,52422.72,5621.62,1502.26,approved,Above tolerance; allocated after FP&A approval
 PL01,6110,PL01-SEC,2026-08,2026-08-01,above_tolerance,90417.41,84619.50,5797.91,1549.36,approved,Above tolerance; allocated after FP&A approval
 PL01,6200,PL01-INF,2026-08,2026-08-01,above_tolerance,273552.68,254486.13,19066.55,5095.12,approved,Above tolerance; allocated after FP&A approval
 PL01,6310,PL01-APP,2026-08,2026-08-01,no_portfolio_lines,368451.13,0.00,368451.13,98460.51,auto,Split by the last 3 months of portfolio shares
@@ -1047,7 +1047,7 @@ UK01,6200,UK01-DAT,2026-08,2026-08-01,above_tolerance,65957.47,58101.79,7855.68,
 UK01,6600,UK01-INF,2026-08,2026-08-01,above_tolerance,21073.71,19117.73,1955.98,2295.34,approved,Above tolerance; allocated after FP&A approval
 UK01,6800,UK01-EUS,2026-08,2026-08-01,above_tolerance,29001.14,26759.28,2241.86,2630.82,approved,Above tolerance; allocated after FP&A approval
 UK01,6800,UK01-INF,2026-08,2026-08-01,above_tolerance,67669.32,60501.82,7167.50,8411.04,approved,Above tolerance; allocated after FP&A approval
-US01,6110,US01-EUS,2026-08,2026-08-01,above_tolerance,133127.84,123804.61,9323.23,9323.23,approved,Above tolerance; allocated after FP&A approval
+US01,6110,US01-EUS,2026-08,2026-08-01,above_tolerance,135639.69,126140.55,9499.14,9499.14,approved,Above tolerance; allocated after FP&A approval
 US01,6110,US01-SEC,2026-08,2026-08-01,above_tolerance,82233.67,72391.13,9842.54,9842.54,approved,Above tolerance; allocated after FP&A approval
 US01,6310,US01-DAT,2026-08,2026-08-01,above_tolerance,128912.97,115711.22,13201.75,13201.75,approved,Above tolerance; allocated after FP&A approval
 US01,6600,US01-INF,2026-08,2026-08-01,above_tolerance,90714.67,82734.59,7980.08,7980.08,approved,Above tolerance; allocated after FP&A approval
@@ -1064,77 +1064,77 @@ IN01,6700,IN01-INF,2026-09,2026-09-01,above_tolerance,8019324.21,7495535.60,5237
 IN01,6700,IN01-PMO,2026-09,2026-09-01,no_portfolio_lines,6236079.46,0.00,6236079.46,70931.61,auto,Split by the last 3 months of portfolio shares
 JP01,6110,JP01-DAT,2026-09,2026-09-01,above_tolerance,2439200.26,2160860.34,278339.92,2139.23,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 JP01,6700,JP01-INF,2026-09,2026-09-01,above_tolerance,3995657.52,3467566.72,528090.80,4058.73,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-PL01,6100,PL01-PMO,2026-09,2026-09-01,above_tolerance,244868.09,218247.95,26620.14,7064.69,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+PL01,6100,PL01-PMO,2026-09,2026-09-01,above_tolerance,263704.10,235036.25,28667.85,7608.13,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 PL01,6110,PL01-APP,2026-09,2026-09-01,no_portfolio_lines,308289.32,0.00,308289.32,81816.57,auto,Split by the last 3 months of portfolio shares
 PL01,6110,PL01-EUS,2026-09,2026-09-01,no_portfolio_lines,145874.18,0.00,145874.18,38713.39,auto,Split by the last 3 months of portfolio shares
-PL01,6110,PL01-INF,2026-09,2026-09-01,above_tolerance,199332.87,184105.48,15227.39,4041.18,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+PL01,6110,PL01-INF,2026-09,2026-09-01,above_tolerance,203400.89,187862.73,15538.16,4123.66,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 PL01,6110,PL01-SEC,2026-09,2026-09-01,above_tolerance,91271.94,84737.84,6534.10,1734.08,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 PL01,6700,PL01-INF,2026-09,2026-09-01,no_portfolio_lines,190915.10,0.00,190915.10,50666.75,auto,Split by the last 3 months of portfolio shares
-UK01,6100,UK01-APP,2026-09,2026-09-01,above_tolerance,219352.81,202411.18,16941.63,19895.94,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+UK01,6100,UK01-APP,2026-09,2026-09-01,above_tolerance,227186.83,209640.14,17546.69,20606.51,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 UK01,6100,UK01-SEC,2026-09,2026-09-01,no_portfolio_lines,70859.87,0.00,70859.87,83216.53,auto,Split by the last 3 months of portfolio shares
 UK01,6110,UK01-DAT,2026-09,2026-09-01,above_tolerance,22891.01,19567.46,3323.55,3903.12,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 UK01,6200,UK01-PMO,2026-09,2026-09-01,above_tolerance,38637.65,33222.79,5414.86,6359.11,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-UK01,6300,UK01-EUS,2026-09,2026-09-01,above_tolerance,102993.02,96380.34,6612.68,7765.81,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-UK01,6300,UK01-SEC,2026-09,2026-09-01,no_portfolio_lines,40718.94,0.00,40718.94,47819.57,auto,Split by the last 3 months of portfolio shares
+UK01,6300,UK01-EUS,2026-09,2026-09-01,above_tolerance,104936.28,98198.83,6737.45,7912.34,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+UK01,6300,UK01-SEC,2026-09,2026-09-01,no_portfolio_lines,41487.23,0.00,41487.23,48721.84,auto,Split by the last 3 months of portfolio shares
 UK01,6500,UK01-INF,2026-09,2026-09-01,above_tolerance,23611.08,22113.42,1497.66,1758.82,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 UK01,6700,UK01-APP,2026-09,2026-09-01,above_tolerance,44580.47,41335.36,3245.11,3811.00,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 UK01,6700,UK01-SEC,2026-09,2026-09-01,no_portfolio_lines,23199.12,0.00,23199.12,27244.62,auto,Split by the last 3 months of portfolio shares
 UK01,6800,UK01-INF,2026-09,2026-09-01,above_tolerance,67669.32,60488.18,7181.14,8433.40,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-US01,6100,US01-APP,2026-09,2026-09-01,above_tolerance,1199220.05,1074616.37,124603.68,124603.68,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+US01,6100,US01-APP,2026-09,2026-09-01,above_tolerance,1221846.84,1094892.17,126954.67,126954.67,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 US01,6100,US01-INF,2026-09,2026-09-01,above_tolerance,840886.11,782407.29,58478.82,58478.82,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-US01,6110,US01-SEC,2026-09,2026-09-01,above_tolerance,84314.12,72389.07,11925.05,11925.05,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+US01,6110,US01-SEC,2026-09,2026-09-01,above_tolerance,86869.09,74582.68,12286.41,12286.41,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 US01,6200,US01-APP,2026-09,2026-09-01,above_tolerance,800811.52,712259.42,88552.10,88552.10,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 US01,6200,US01-DAT,2026-09,2026-09-01,no_portfolio_lines,357778.97,0.00,357778.97,357778.97,auto,Split by the last 3 months of portfolio shares
 US01,6200,US01-INF,2026-09,2026-09-01,above_tolerance,273049.37,253788.96,19260.41,19260.41,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 US01,6800,US01-EUS,2026-09,2026-09-01,above_tolerance,122605.71,108174.17,14431.54,14431.54,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 DE01,6100,DE01-APP,2026-10,2026-10-01,above_tolerance,266027.08,248997.99,17029.09,21398.36,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-DE01,6110,DE01-APP,2026-10,2026-10-01,above_tolerance,56378.62,52650.63,3727.99,4684.51,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+DE01,6110,DE01-APP,2026-10,2026-10-01,above_tolerance,57989.44,54154.93,3834.51,4818.36,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 DE01,6110,DE01-INF,2026-10,2026-10-01,above_tolerance,41433.22,36012.12,5421.10,6812.03,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 DE01,6200,DE01-APP,2026-10,2026-10-01,above_tolerance,184853.42,157168.51,27684.91,34788.21,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 DE01,6200,DE01-SEC,2026-10,2026-10-01,above_tolerance,36482.06,32039.51,4442.55,5582.40,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 DE01,6600,DE01-INF,2026-10,2026-10-01,above_tolerance,24428.20,21397.69,3030.51,3808.07,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-IN01,6100,IN01-APP,2026-10,2026-10-01,above_tolerance,24268898.20,22762944.56,1505953.64,17422.63,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-IN01,6100,IN01-EUS,2026-10,2026-10-01,no_portfolio_lines,11908913.32,0.00,11908913.32,137776.19,auto,Split by the last 3 months of portfolio shares
-IN01,6100,IN01-INF,2026-10,2026-10-01,above_tolerance,16239834.68,14358652.82,1881181.86,21763.70,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-IN01,6110,IN01-EUS,2026-10,2026-10-01,above_tolerance,2674115.38,2462747.50,211367.88,2445.35,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+IN01,6100,IN01-APP,2026-10,2026-10-01,above_tolerance,24535589.38,23013086.80,1522502.58,17614.08,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+IN01,6100,IN01-EUS,2026-10,2026-10-01,no_portfolio_lines,12173555.84,0.00,12173555.84,140837.89,auto,Split by the last 3 months of portfolio shares
+IN01,6100,IN01-INF,2026-10,2026-10-01,above_tolerance,16506061.48,14594040.59,1912020.89,22120.49,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+IN01,6110,IN01-EUS,2026-10,2026-10-01,above_tolerance,2733540.17,2517475.23,216064.94,2499.69,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 IN01,6310,IN01-PMO,2026-10,2026-10-01,no_portfolio_lines,2560032.93,0.00,2560032.93,29617.45,auto,Split by the last 3 months of portfolio shares
-IN01,6400,IN01-APP,2026-10,2026-10-01,no_portfolio_lines,2784960.47,0.00,2784960.47,32219.67,auto,Split by the last 3 months of portfolio shares
-IN01,6400,IN01-DAT,2026-10,2026-10-01,above_tolerance,21387653.57,19180965.54,2206688.03,25529.54,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+IN01,6400,IN01-APP,2026-10,2026-10-01,no_portfolio_lines,2883821.30,0.00,2883821.30,33363.41,auto,Split by the last 3 months of portfolio shares
+IN01,6400,IN01-DAT,2026-10,2026-10-01,above_tolerance,22147284.02,19862220.52,2285063.50,26436.28,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 IN01,6800,IN01-INF,2026-10,2026-10-01,no_portfolio_lines,15241317.28,0.00,15241317.28,176329.33,auto,Split by the last 3 months of portfolio shares
 JP01,6100,JP01-DAT,2026-10,2026-10-01,above_tolerance,11278698.47,10187341.72,1091356.75,8469.50,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 JP01,6100,JP01-EUS,2026-10,2026-10-01,above_tolerance,12276837.32,11189793.35,1087043.97,8436.03,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 JP01,6100,JP01-SEC,2026-10,2026-10-01,above_tolerance,8189459.89,7657692.94,531766.95,4126.79,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 JP01,6200,JP01-DAT,2026-10,2026-10-01,above_tolerance,8237756.85,7387905.09,849851.76,6595.29,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 JP01,6200,JP01-SEC,2026-10,2026-10-01,above_tolerance,3356485.48,3068354.87,288130.61,2236.04,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-JP01,6300,JP01-APP,2026-10,2026-10-01,above_tolerance,7402702.90,6900999.79,501703.11,3893.48,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+JP01,6300,JP01-APP,2026-10,2026-10-01,above_tolerance,7542376.54,7031207.35,511169.19,3966.94,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 JP01,6310,JP01-APP,2026-10,2026-10-01,above_tolerance,8026410.78,7001324.91,1025085.87,7955.20,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 JP01,6700,JP01-INF,2026-10,2026-10-01,above_tolerance,3212225.28,2957585.06,254640.22,1976.14,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 JP01,6800,JP01-INF,2026-10,2026-10-01,opposite_sign,-1830570.61,9032773.77,-10863344.38,-84305.22,not_allocated,Source and portfolio totals have opposite signs
-PL01,6100,PL01-APP,2026-10,2026-10-01,above_tolerance,1358143.60,1226581.19,131562.41,34076.77,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-PL01,6100,PL01-PMO,2026-10,2026-10-01,above_tolerance,249739.70,221669.03,28070.67,7270.75,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-PL01,6110,PL01-DAT,2026-10,2026-10-01,above_tolerance,133183.57,117476.01,15707.56,4068.51,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-PL01,6110,PL01-INF,2026-10,2026-10-01,above_tolerance,206602.81,184933.39,21669.42,5612.73,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+PL01,6100,PL01-APP,2026-10,2026-10-01,above_tolerance,1377545.65,1244103.77,133441.88,34563.59,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+PL01,6100,PL01-PMO,2026-10,2026-10-01,above_tolerance,268950.45,238720.49,30229.96,7830.04,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+PL01,6110,PL01-DAT,2026-10,2026-10-01,above_tolerance,137479.82,121265.57,16214.25,4199.75,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+PL01,6110,PL01-INF,2026-10,2026-10-01,above_tolerance,210819.19,188707.55,22111.64,5727.27,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 PL01,6200,PL01-APP,2026-10,2026-10-01,above_tolerance,918965.78,835023.71,83942.07,21742.34,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 PL01,6200,PL01-PMO,2026-10,2026-10-01,above_tolerance,216814.81,192019.81,24795.00,6422.30,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-PL01,6300,PL01-APP,2026-10,2026-10-01,above_tolerance,353803.42,300405.80,53397.62,13830.84,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+PL01,6300,PL01-APP,2026-10,2026-10-01,above_tolerance,360478.96,306073.85,54405.11,14091.80,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 PL01,6600,PL01-INF,2026-10,2026-10-01,no_portfolio_lines,128721.07,0.00,128721.07,33340.82,auto,Split by the last 3 months of portfolio shares
 UK01,6110,UK01-APP,2026-10,2026-10-01,above_tolerance,50499.77,45981.20,4518.57,5308.28,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 UK01,6200,UK01-SEC,2026-10,2026-10-01,above_tolerance,40302.54,36340.22,3962.32,4654.82,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-UK01,6300,UK01-SEC,2026-10,2026-10-01,above_tolerance,40667.78,37412.18,3255.60,3824.58,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+UK01,6300,UK01-SEC,2026-10,2026-10-01,above_tolerance,41435.10,38118.08,3317.02,3896.74,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 UK01,6310,UK01-DAT,2026-10,2026-10-01,above_tolerance,34763.94,31058.39,3705.55,4353.17,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 UK01,6310,UK01-PMO,2026-10,2026-10-01,above_tolerance,11182.84,9677.22,1505.62,1768.76,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 US01,6100,US01-DAT,2026-10,2026-10-01,above_tolerance,533284.84,485175.19,48109.65,48109.65,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-US01,6300,US01-APP,2026-10,2026-10-01,above_tolerance,248306.43,225748.68,22557.75,22557.75,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+US01,6300,US01-APP,2026-10,2026-10-01,above_tolerance,252991.46,230008.08,22983.38,22983.38,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 US01,6500,US01-EUS,2026-10,2026-10-01,above_tolerance,43566.28,40493.21,3073.07,3073.07,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 DE01,6110,DE01-INF,2026-11,2026-11-01,above_tolerance,41124.38,36120.53,5003.85,6314.60,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 DE01,6110,DE01-PMO,2026-11,2026-11-01,above_tolerance,11488.16,10673.96,814.20,1027.48,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 DE01,6110,DE01-SEC,2026-11,2026-11-01,above_tolerance,18023.05,16743.90,1279.15,1614.22,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 DE01,6500,DE01-INF,2026-11,2026-11-01,above_tolerance,27006.83,24387.32,2619.51,3305.68,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 IN01,6100,IN01-EUS,2026-11,2026-11-01,above_tolerance,11428113.06,9668308.40,1759804.66,21340.92,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-IN01,6110,IN01-INF,2026-11,2026-11-01,above_tolerance,3385770.44,3030485.92,355284.52,4308.49,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+IN01,6110,IN01-INF,2026-11,2026-11-01,above_tolerance,3441274.87,3080166.03,361108.84,4379.12,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 IN01,6200,IN01-SEC,2026-11,2026-11-01,above_tolerance,3058832.54,2819871.70,238960.84,2897.85,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-IN01,6300,IN01-EUS,2026-11,2026-11-01,above_tolerance,21964281.77,19925236.29,2039045.48,24727.23,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-IN01,6300,IN01-SEC,2026-11,2026-11-01,above_tolerance,8659309.06,8010431.39,648877.67,7868.85,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+IN01,6300,IN01-EUS,2026-11,2026-11-01,above_tolerance,22378702.18,20301184.15,2077518.03,25193.78,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
+IN01,6300,IN01-SEC,2026-11,2026-11-01,above_tolerance,8822692.25,8161571.61,661120.64,8017.32,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 IN01,6800,IN01-EUS,2026-11,2026-11-01,above_tolerance,6531993.12,6061363.23,470629.89,5707.27,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 JP01,6200,JP01-APP,2026-11,2026-11-01,above_tolerance,20445689.30,18444142.17,2001547.13,15769.76,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 JP01,6200,JP01-SEC,2026-11,2026-11-01,above_tolerance,4591521.53,4140906.92,450614.61,3550.29,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
@@ -1147,7 +1147,7 @@ PL01,6700,PL01-APP,2026-11,2026-11-01,above_tolerance,227431.75,208446.59,18985.
 PL01,6700,PL01-SEC,2026-11,2026-11-01,above_tolerance,104139.41,94614.07,9525.34,2471.68,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 PL01,6800,PL01-EUS,2026-11,2026-11-01,above_tolerance,179080.97,162366.35,16714.62,4337.18,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 UK01,6110,UK01-DAT,2026-11,2026-11-01,above_tolerance,20821.22,18420.38,2400.84,2838.14,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
-UK01,6300,UK01-EUS,2026-11,2026-11-01,no_portfolio_lines,100563.20,0.00,100563.20,118880.27,auto,Split by the last 3 months of portfolio shares
+UK01,6300,UK01-EUS,2026-11,2026-11-01,no_portfolio_lines,102460.62,0.00,102460.62,121123.30,auto,Split by the last 3 months of portfolio shares
 US01,6200,US01-PMO,2026-11,2026-11-01,above_tolerance,211576.56,185839.08,25737.48,25737.48,pending_review,Above tolerance; variance parked on Unallocated until FP&A approves
 US01,6310,US01-APP,2026-11,2026-11-01,no_portfolio_lines,289876.62,0.00,289876.62,289876.62,auto,Split by the last 3 months of portfolio shares
 US01,6600,US01-EUS,2026-11,2026-11-01,no_portfolio_lines,22603.72,0.00,22603.72,22603.72,auto,Split by the last 3 months of portfolio shares

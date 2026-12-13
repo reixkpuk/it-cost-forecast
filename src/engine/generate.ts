@@ -77,8 +77,22 @@ const contractorSeason: Record<number, number> = { 1: 0.85, 8: 0.9, 11: 1.15, 12
 /** Noise helper: a multiplicative factor around 1, or exactly 1 when generating expected values. */
 const jitter = (rng: Rng | null, sd: number) => (rng ? 1 + rng.normal(0, sd) : 1);
 
-export function itFte(e: Entity, fnShare: number, p: Period, rng: Rng | null): number {
-  return Math.max(1, Math.round(1000 * e.itFteShare * fnShare * 1.04 ** (monthIndex(p) / 12) * jitter(rng, 0.01)));
+/**
+ * Plan or actual. Budgets and the forecast's planning assumptions follow the plan. Actual business in 2026
+ * departs from it, so forecast errors are real rather than built in:
+ * - hiring runs at 6% a year from April 2026 instead of the 4% HR plan;
+ * - the January 2026 licence renewal brought an 8% uplift instead of the contracted 6%;
+ * - cloud consumption grows 0.5% a month faster than its trend from April 2026.
+ */
+export type Basis = "plan" | "actual";
+export const DEVIATION_START: Period = "2026-04";
+const monthsSince = (p: Period, start: Period) => Math.max(0, monthIndex(p) - monthIndex(start) + 1);
+const fteDeviation = (p: Period, basis: Basis) => (basis === "plan" ? 1 : (1.06 / 1.04) ** (monthsSince(p, DEVIATION_START) / 12));
+const licenceDeviation = (p: Period, basis: Basis) => (basis === "plan" || yearOf(p) < 2026 ? 1 : 1.08 / 1.06);
+const cloudDeviation = (p: Period, basis: Basis) => (basis === "plan" ? 1 : 1.005 ** monthsSince(p, DEVIATION_START));
+
+export function itFte(e: Entity, fnShare: number, p: Period, rng: Rng | null, basis: Basis = "actual"): number {
+  return Math.max(1, Math.round(1000 * e.itFteShare * fnShare * 1.04 ** (monthIndex(p) / 12) * fteDeviation(p, basis) * jitter(rng, 0.01)));
 }
 
 export function contractors(e: Entity, fnShare: number, p: Period): number {
@@ -88,38 +102,38 @@ export function contractors(e: Entity, fnShare: number, p: Period): number {
 export const employees = (e: Entity, p: Period) =>
   Math.round(EMPLOYEES_START * e.employeeShare * 1.02 ** (monthIndex(p) / 12));
 
-/** Licence price per seat per month in USD, with a 6% uplift at every January renewal. */
-export const licencePrice = (p: Period) => 100 * 1.06 ** (yearOf(p) - 2024);
+/** Licence price per seat per month in USD: a 6% uplift at every January renewal in the plan. */
+export const licencePrice = (p: Period, basis: Basis = "actual") => 100 * 1.06 ** (yearOf(p) - 2024) * licenceDeviation(p, basis);
 
-export const cloudUnits = (e: Entity, p: Period, rng: Rng | null) =>
-  Math.round(55_000 * e.cloudShare * 1.02 ** monthIndex(p) * jitter(rng, 0.03));
+export const cloudUnits = (e: Entity, p: Period, rng: Rng | null, basis: Basis = "actual") =>
+  Math.round(55_000 * e.cloudShare * 1.02 ** monthIndex(p) * cloudDeviation(p, basis) * jitter(rng, 0.03));
 
 export const cloudUnitCost = (p: Period) => 45 * 0.997 ** monthIndex(p);
 
 /**
  * Monthly cost in USD for one entity, IT function and account.
- * With rng = null it returns the expected value (used for budgets); otherwise actuals with noise.
+ * With rng = null it returns the expected value on the plan basis (used for budgets); otherwise actuals with noise.
  */
-export function costUsd(e: Entity, fnCode: string, acct: Account, p: Period, rng: Rng | null): number {
+export function costUsd(e: Entity, fnCode: string, acct: Account, p: Period, rng: Rng | null, basis: Basis = rng ? "actual" : "plan"): number {
   const fn = IT_FUNCTIONS.find((f) => f.code === fnCode)!;
   const m = monthOf(p);
   const t = monthIndex(p);
   switch (acct.kind) {
     case "payroll": {
-      const fte = itFte(e, fn.fteShare, p, rng);
+      const fte = itFte(e, fn.fteShare, p, rng, basis);
       const bonus = m === 3 ? 1.25 : 1;
       return ((fte * e.costPerFteUsd) / 1.22 / 12) * (1 + e.salaryIncrease) ** salaryRounds(p) * bonus * jitter(rng, 0.005);
     }
     case "oncost":
-      return costUsd(e, fnCode, { ...acct, kind: "payroll" }, p, rng) * 0.22 * jitter(rng, 0.01);
+      return costUsd(e, fnCode, { ...acct, kind: "payroll" }, p, rng, basis) * 0.22 * jitter(rng, 0.01);
     case "contractors":
       return contractors(e, fn.contractorShare, p) * e.contractorMonthlyUsd * jitter(rng, 0.03);
     case "licences":
-      return employees(e, p) * licencePrice(p) * (acct.functionSplit?.[fnCode] ?? 0) * jitter(rng, 0.01);
+      return employees(e, p) * licencePrice(p, basis) * (acct.functionSplit?.[fnCode] ?? 0) * jitter(rng, 0.01);
     case "saas":
       return 800_000 * e.employeeShare * 1.015 ** t * (acct.functionSplit?.[fnCode] ?? 0) * jitter(rng, 0.02);
     case "cloud":
-      return cloudUnits(e, p, rng) * cloudUnitCost(p) * (acct.functionSplit?.[fnCode] ?? 0);
+      return cloudUnits(e, p, rng, basis) * cloudUnitCost(p) * (acct.functionSplit?.[fnCode] ?? 0);
     case "flat": {
       const share = acct.functionSplit?.[fnCode] ?? 0;
       let base = (acct.baseMonthlyUsd ?? 0) * e.employeeShare * share;

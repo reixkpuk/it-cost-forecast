@@ -81,6 +81,20 @@ interface Group {
   period: Period;
 }
 
+/**
+ * The reconciliation as it stood at a month-end close: only lines posted up to the cutoff are known.
+ * A locked forecast version uses this, so lines booked after its close (for example a late timing
+ * difference) can never change it.
+ */
+export function reconcileAsOf(
+  source: readonly SourceLine[],
+  portfolio: readonly PortfolioLine[],
+  cutoff: Period,
+  opts: ReconcileOptions,
+): ReconcileResult {
+  return reconcile(source.filter((s) => s.period <= cutoff), portfolio.filter((l) => l.period <= cutoff), opts);
+}
+
 export function reconcile(
   source: readonly SourceLine[],
   portfolio: readonly PortfolioLine[],

@@ -5,13 +5,14 @@
  */
 import { join } from "node:path";
 import { generate } from "../src/engine/generate";
-import { reconcile } from "../src/engine/reconcile";
+import { reconcileAsOf } from "../src/engine/reconcile";
+import { LAST_ACTUAL } from "../src/engine/masterdata";
 import { writeCsv } from "../src/engine/csv";
 
 const upTo = process.argv[2] ?? "2026-08";
 const d = generate();
 const fxAvg = new Map(d.fx.map((r) => [`${r.currency}|${r.period}`, r.averageRate]));
-const { exceptions } = reconcile(d.sourceGl, d.portfolioGl, {
+const { exceptions } = reconcileAsOf(d.sourceGl, d.portfolioGl, LAST_ACTUAL, {
   mapAccount: d.mapAccount, mapCostCenter: d.mapCostCenter, fxAverage: (c, p) => fxAvg.get(`${c}|${p}`)!,
 });
 const rows = exceptions
