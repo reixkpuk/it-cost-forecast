@@ -64,3 +64,17 @@ fnLoadCsv("fact_showback.csv", {{"portfolio_id", type text}, {"business_unit", t
 
 // ---- fact_allocation_keys ----
 fnLoadCsv("fact_allocation_keys.csv", {{"business_unit", type text}, {"allocation_key", type text}, {"period", type text}, {"date", type date}, {"value", type number}})
+
+// ======== Milestone 1: forecast ========
+
+// ---- dim_forecast_version ----
+fnLoadCsv("dim_forecast_version.csv", {{"version", type text}, {"cutoff", type text}, {"status", type text}, {"locked_by", type text}, {"is_version_of_record", type logical}})
+
+// ---- fact_forecast (all locked versions; Base scenario) ----
+fnLoadCsv("fact_forecast.csv", {{"version", type text}, {"scenario", type text}, {"entity", type text}, {"currency", type text}, {"account", type text}, {"cost_center", type text}, {"portfolio_id", type text}, {"period", type text}, {"date", type date}, {"method", type text}, {"amount_lc", type number}, {"amount_usd", type number}})
+
+// ---- fact_forecast_methods (method comparison with P10-P90 band, latest version) ----
+fnLoadCsv("fact_forecast_methods.csv", {{"version", type text}, {"entity", type text}, {"account", type text}, {"method", type text}, {"period", type text}, {"date", type date}, {"amount_usd", type number}, {"p10_usd", type number}, {"p90_usd", type number}, {"is_selected", type logical}})
+
+// ---- fact_forecast_accuracy (backtest) ----
+fnLoadCsv("fact_forecast_accuracy.csv", {{"account", type text}, {"method", type text}, {"wape", type number}, {"bias", type number}, {"points", Int64.Type}, {"rank", Int64.Type}, {"is_selected", type logical}})

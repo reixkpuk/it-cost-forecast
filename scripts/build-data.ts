@@ -9,15 +9,18 @@ import { generate } from "../src/engine/generate";
 import { keyOf, reconcile } from "../src/engine/reconcile";
 import { readCsv, writeCsv } from "../src/engine/csv";
 import {
-  ACCOUNTS, BUSINESS_UNITS, COMPANY, ENGINE_ACCOUNTS, ENTITIES, FIRST_ACTUAL, IT_FUNCTIONS, LAST_ACTUAL, PORTFOLIOS, costCenterCode,
+  ACCOUNTS, BUSINESS_UNITS, COMPANY, ENGINE_ACCOUNTS, ENTITIES, FIRST_ACTUAL, IT_FUNCTIONS, LAST_ACTUAL, LAST_FORECAST, PORTFOLIOS, costCenterCode,
 } from "../src/engine/masterdata";
 import { OUTLOOK_END, assetStatus, runAssets, timeTracking } from "../src/engine/assets";
 import { allocationKeys, showback } from "../src/engine/showback";
+import { backtest, forecastVersion, seriesForBacktest, statForecast, versionId, STAT_METHODS, type Method } from "../src/engine/forecast";
 
 const DATA = join(import.meta.dirname, "..", "data");
 const APPROVALS = join(import.meta.dirname, "..", "config", "approved_reviews.csv");
+const METHODS = join(import.meta.dirname, "..", "config", "forecast_methods.csv");
 const out = (f: string) => join(DATA, f);
 const money = formatCents;
+const round4 = (x: number) => Math.round(x * 1e4) / 1e4;
 
 export function build() {
   const d = generate();
@@ -33,7 +36,22 @@ export function build() {
 
   // Phase 2: IGCS capitalization, asset roll-forward and showback.
   const tracking = timeTracking();
-  const assets = runAssets(result.allocated, d.hardware, tracking, d.fxAverage, d.fxClosing);
+  const actualAssets = runAssets(result.allocated, d.hardware, tracking, d.fxAverage, d.fxClosing);
+
+  // Milestone 1: forecast versions, locked at each month-end close from June to November 2026.
+  const methods = Object.fromEntries(readCsv(METHODS).map((r) => [r.account!, r.method as Method]));
+  const cutoffs = ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", LAST_ACTUAL];
+  const versions = cutoffs.map((cutoff) => ({
+    cutoff,
+    ...forecastVersion({
+      cutoff, sourceGl: d.sourceGl, allocated: result.allocated.filter((a) => a.period <= cutoff), drivers: d.drivers,
+      hardware: d.hardware, tracking, fxAverage: d.fxAverage, fxClosing: d.fxClosing, methods,
+    }),
+  }));
+  const latest = versions.at(-1)!;
+  // The latest version's asset run equals the actuals for past months and adds planned IGCS additions to the outlook.
+  const assets = { ...actualAssets, rollforward: latest.assets.rollforward, plPostings: latest.assets.plPostings };
+  const bt = backtest(seriesForBacktest(d.sourceGl, LAST_ACTUAL));
   const keys = allocationKeys();
   const plCost = new Map<string, number>();
   const addCost = (portfolioId: string, period: string, v: number) => plCost.set(`${portfolioId}|${period}`, (plCost.get(`${portfolioId}|${period}`) ?? 0) + v);
@@ -90,11 +108,58 @@ export function build() {
   writeCsv(out("fact_showback.csv"), ["portfolio_id", "business_unit", "period", "date", "allocation_key", "key_share", "amount_usd"],
     shown.map((x) => [x.portfolioId, x.businessUnit, x.period, `${x.period}-01`, x.allocationKey, x.keyShare, money(x.amountUsd)]));
 
-  return { d, result, assets, shown, plCost };
+  writeCsv(out("dim_forecast_version.csv"), ["version", "cutoff", "status", "locked_by", "is_version_of_record"],
+    versions.map((v) => [versionId(v.cutoff), v.cutoff, "Locked", "Finance Manager", v === latest]));
+  writeCsv(out("fact_forecast.csv"), ["version", "scenario", "entity", "currency", "account", "cost_center", "portfolio_id", "period", "date", "method", "amount_lc", "amount_usd"],
+    versions.flatMap((v) => v.lines.map((f) => [f.version, f.scenario, f.entity, f.currency, f.account, f.costCenter, f.portfolioId, f.period, `${f.period}-01`, f.method, money(f.amountLc), money(f.amountUsd)])));
+  writeCsv(out("fact_forecast_accuracy.csv"), ["account", "method", "wape", "bias", "points", "rank", "is_selected"],
+    bt.map((b) => [b.account, b.method, round4(b.wape), round4(b.bias), b.points, b.rank, methods[b.account] === b.method]));
+
+  // Method comparison for the forecast workbench: every statistical method next to the route of record,
+  // per entity and account, for the latest version, with a P10-P90 band from backtest errors.
+  const horizonPeriods = periodRange(addMonths(LAST_ACTUAL, 1), LAST_FORECAST);
+  const series = seriesForBacktest(d.sourceGl, LAST_ACTUAL);
+  const methodRows: (string | number | boolean)[][] = [];
+  for (const [account, list] of series) {
+    const btRows = bt.filter((b) => b.account === account);
+    const best = btRows.find((b) => b.rank === 1)!;
+    const byEntity = new Map<string, number[]>();
+    for (const s of d.sourceGl) {
+      if (s.account !== account || s.period > LAST_ACTUAL) continue;
+      const arr = byEntity.get(s.entity) ?? Array(periodRange(FIRST_ACTUAL, LAST_ACTUAL).length).fill(0);
+      arr[periodRange(FIRST_ACTUAL, LAST_ACTUAL).indexOf(s.period)] += s.amountLc;
+      byEntity.set(s.entity, arr);
+    }
+    for (const [entity, y] of byEntity) {
+      const ccy = ENTITIES.find((e) => e.id === entity)!.currency;
+      const rate = d.fxAverage(ccy, LAST_ACTUAL);
+      const selected = methods[account] ?? "run_rate";
+      for (const m of STAT_METHODS) {
+        const fc = statForecast(m, y, horizonPeriods.length);
+        const b = btRows.find((r) => r.method === m)!;
+        horizonPeriods.forEach((p, k) => {
+          const f = Math.round(fc[k]! / rate);
+          methodRows.push([versionId(LAST_ACTUAL), entity, account, m, p, `${p}-01`, money(f), money(Math.round(f * (1 + b.p10ByHorizon[k]!))), money(Math.round(f * (1 + b.p90ByHorizon[k]!))), m === selected]);
+        });
+      }
+      if (selected === "driver" || selected === "schedule") {
+        const band = selected === "driver" ? best : undefined;
+        horizonPeriods.forEach((p, k) => {
+          const f = sum(latest.lines.filter((l) => l.entity === entity && l.account === account && l.period === p).map((l) => l.amountUsd));
+          const lo = band ? Math.round(f * (1 + band.p10ByHorizon[k]!)) : f;
+          const hi = band ? Math.round(f * (1 + band.p90ByHorizon[k]!)) : f;
+          methodRows.push([versionId(LAST_ACTUAL), entity, account, selected, p, `${p}-01`, money(f), money(lo), money(hi), true]);
+        });
+      }
+    }
+  }
+  writeCsv(out("fact_forecast_methods.csv"), ["version", "entity", "account", "method", "period", "date", "amount_usd", "p10_usd", "p90_usd", "is_selected"], methodRows);
+
+  return { d, result, assets, shown, plCost, versions, bt };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { d, result, assets, shown, plCost } = build();
+  const { d, result, assets, shown, plCost, versions, bt } = build();
   const broken = result.controls.filter((c) => c.differenceUsd !== 0);
   const byIssue = new Map<string, number>();
   for (const x of result.exceptions) byIssue.set(`${x.issue} (${x.status})`, (byIssue.get(`${x.issue} (${x.status})`) ?? 0) + 1);
@@ -116,5 +181,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const showTotal = sum(shown.map((x) => x.amountUsd));
   const plTotal = sum([...plCost.values()]);
   if (showTotal !== plTotal) { console.error(`Showback ${showTotal} does not tie to P&L cost ${plTotal}`); process.exit(1); }
+  for (const v of versions) {
+    const fy27 = sum(v.lines.filter((l) => l.period.startsWith("2027")).map((l) => l.amountUsd)) / 100;
+    console.log(`${versionId(v.cutoff)}: ${v.lines.length} lines, FY2027 forecast ${Math.round(fy27).toLocaleString("en-US")} USD`);
+  }
+  console.log("Backtest rank 1 by account:", Object.fromEntries(bt.filter((b) => b.rank === 1).map((b) => [b.account, `${b.method} WAPE ${(b.wape * 100).toFixed(1)}%`])));
   console.log(`Showback ties to P&L IT cost: ${(plTotal / 100).toLocaleString("en-US", { maximumFractionDigits: 0 })} USD across ${BUSINESS_UNITS.length} business units.`);
 }

@@ -1,0 +1,11 @@
+account,method,rationale
+6100,driver,"IT FTE plan x cost per FTE, salary increase in April, bonus in March"
+6110,driver,On-cost ratio of the last 12 months x payroll forecast
+6200,seasonal_naive_growth,Contractor spend peaks at year end; backtest rank 1 or 2
+6300,driver,"Seats (employees) x price per seat, 6% uplift at the January renewal"
+6310,linear_trend,Subscriptions grow steadily with new SaaS products
+6400,driver,"Cloud units (log-linear trend) x unit price, contracted -0.3% a month"
+6500,run_rate,Stable telecom contracts
+6600,run_rate,Stable maintenance contracts
+6700,seasonal_naive_growth,Quarter-end invoicing pattern
+6800,schedule,Hardware register plus the planned January refresh

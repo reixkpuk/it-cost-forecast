@@ -98,3 +98,37 @@ AVERAGEX (
 
 IT Cost per Employee (annualized) =
 DIVIDE ( [Showback USD], [Employees (avg)] ) * DIVIDE ( 12, DISTINCTCOUNT ( fact_showback[period] ) )
+
+// ======== Milestone 1: forecast ========
+// Budgets are set on a gross-spend basis, so budget comparisons use gross forecast (excluding the
+// IGCS postings 6900, 6810, 6820). The P&L view adds the IGCS effect separately.
+
+Forecast USD =
+CALCULATE ( SUM ( fact_forecast[amount_usd] ), dim_forecast_version[is_version_of_record] = TRUE () )
+
+Forecast Gross USD =
+CALCULATE ( [Forecast USD], NOT fact_forecast[account] IN { "6900", "6810", "6820" } )
+
+// Actuals for closed months plus the forecast of record for the rest: the full-year outlook with a Year slicer.
+Outlook Gross USD = [Actuals USD] + [Forecast Gross USD]
+
+Outlook vs Budget USD = [Outlook Gross USD] - [Full Year Budget USD]          // positive = overspend
+
+Outlook vs Budget % = DIVIDE ( [Outlook vs Budget USD], [Full Year Budget USD] )
+
+Outlook P&L USD = [IT P&L Cost USD] + [Forecast USD]
+
+// Accuracy of locked versions: pick a version with a slicer on dim_forecast_version[version].
+Version Forecast Gross USD =
+CALCULATE ( SUM ( fact_forecast[amount_usd] ), NOT fact_forecast[account] IN { "6900", "6810", "6820" } )
+
+Version Error % =
+VAR act = CALCULATE ( [Actuals USD], DimDate[IsActual] = TRUE () )
+VAR fc = CALCULATE ( [Version Forecast Gross USD], DimDate[IsActual] = TRUE () )
+RETURN IF ( act <> 0 && fc <> 0, DIVIDE ( fc - act, act ) )
+
+Method Forecast USD = SUM ( fact_forecast_methods[amount_usd] )
+Method P10 USD = SUM ( fact_forecast_methods[p10_usd] )
+Method P90 USD = SUM ( fact_forecast_methods[p90_usd] )
+
+Backtest WAPE = MIN ( fact_forecast_accuracy[wape] )

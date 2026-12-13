@@ -96,9 +96,8 @@ export interface HardwareVintage extends Asset {
 }
 
 /** Hardware refresh vintages from the first vintage year up to the last actual year. */
-export function hardwareRegister(fxAverage: Fx): HardwareVintage[] {
+export function hardwareRegister(fxAverage: Fx, lastYear = Number(LAST_ACTUAL.slice(0, 4))): HardwareVintage[] {
   const out: HardwareVintage[] = [];
-  const lastYear = Number(LAST_ACTUAL.slice(0, 4));
   for (let year = HARDWARE.firstVintage; year <= lastYear; year++) {
     for (const e of ENTITIES) {
       for (const [fn, split] of Object.entries(HARDWARE.functionSplit)) {
@@ -172,6 +171,7 @@ export function runAssets(
   tracking: readonly TimeTracking[],
   fxAverage: Fx,
   fxClosing: Fx,
+  impairmentList: typeof IMPAIRMENTS = IMPAIRMENTS,
 ): AssetResult {
   const share = new Map(tracking.map((t) => [`${t.portfolioId}|${t.entity}|${t.period}`, t.devShare]));
   const capitalization: CapitalizationLine[] = [];
@@ -196,7 +196,7 @@ export function runAssets(
     });
     plPostings.push({
       entity: l.entity, currency: l.currency, account: "6900", costCenter: l.costCenter, portfolioId: pf.id,
-      period: l.period, amountLc: -capitalizedLc, amountUsd: -capitalizedUsd, isActual: true,
+      period: l.period, amountLc: -capitalizedLc, amountUsd: -capitalizedUsd, isActual: l.period <= LAST_ACTUAL,
     });
   }
 
@@ -268,7 +268,7 @@ export function runAssets(
         }
       }
       let impLc = 0;
-      const imp = IMPAIRMENTS.find((i) => i.portfolioId === a.portfolioId && i.period === p);
+      const imp = impairmentList.find((i) => i.portfolioId === a.portfolioId && i.period === p);
       if (imp && !hw) {
         impLc = Math.round((openLc + addLc - amortLc) * imp.share);
         impairments.push({ assetId: a.assetId, period: p, impairmentLc: impLc, reason: imp.reason });

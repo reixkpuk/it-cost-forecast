@@ -183,6 +183,8 @@ export function generate(seed = 20261213): GeneratedData {
   const fxClosing = fxLookup(fx, "closingRate");
   const budgetRate = fxLookup(fx, "budgetRate");
   const hardware = hardwareRegister(fxAverage);
+  // Budgets include the planned refresh of every budget year, so the budget register runs to the last budget year.
+  const budgetHardware = hardwareRegister(fxAverage, Math.max(...BUDGET_YEARS));
   const actualPeriods = periodRange(FIRST_ACTUAL, LAST_ACTUAL);
 
   const sourceGl: SourceLine[] = [];
@@ -244,7 +246,7 @@ export function generate(seed = 20261213): GeneratedData {
           for (const acct of ACCOUNTS) {
             if (!accountRuns(acct, fn.code)) continue;
             const usd = (acct.kind === "depreciation"
-              ? hardwareDepreciationLc(hardware, e.id, costCenterCode(e.id, fn.code), p) / 100 / budgetRate(e.currency, p)
+              ? hardwareDepreciationLc(budgetHardware, e.id, costCenterCode(e.id, fn.code), p) / 100 / budgetRate(e.currency, p)
               : costUsd(e, fn.code, acct, p, null)) * (1 + acct.budgetBias);
             if (usd === 0) continue;
             for (const [pid, w] of portfolioWeights(fn.code, p)) {

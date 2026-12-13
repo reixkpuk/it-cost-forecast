@@ -10,6 +10,8 @@ This guide builds the first version of the report in **Power BI Desktop** (free,
 | Reconciliation | Whether the data ties to the source GL, Unallocated cost and the keys waiting for FP&A review | Can we trust these numbers? |
 | IGCS capitalization (phase 2) | Capitalized cost, EBITDA effect, amortization outlook, net book value roll-forward | What is IGCS doing to EBITDA now, and what amortization is coming? |
 | Showback (phase 2) | IT cost by consuming business unit, IT cost per employee | Who consumes IT, and what does it cost per employee? |
+| Full-year outlook | Actuals plus forecast vs budget, by account | Will we land on budget this year and next, and where not? |
+| Forecast workbench and accuracy | Methods side by side with a P10–P90 band, backtest ranking, accuracy of locked versions | How far can we trust the forecast? |
 
 ## 1. Install and open
 
@@ -86,6 +88,33 @@ Compare the report with `data/control_totals.csv`: for any month and entity, `So
 - Matrix: rows = `dim_business_unit[name]`, columns = `dim_portfolio[type]`, values = `Showback USD`.
 - Card: `IT Cost per Employee (annualized)`, with a slicer on `DimDate[Year]`.
 
-## 7. Save and share
+## 7. Forecast pages (milestone 1)
+
+**Load** the forecast queries at the end of `queries.pq` (dim_forecast_version, fact_forecast, fact_forecast_methods, fact_forecast_accuracy) and add the forecast measures.
+
+**Relationships** (many-to-one, single direction):
+
+| From (many) | To (one) |
+| --- | --- |
+| fact_forecast[date], fact_forecast_methods[date] | DimDate[Date] |
+| fact_forecast[version] | dim_forecast_version[version] |
+| fact_forecast[entity], fact_forecast_methods[entity] | dim_entity[entity] |
+| fact_forecast[account], fact_forecast_methods[account], fact_forecast_accuracy[account] | dim_account[account] |
+| fact_forecast[cost_center] | dim_cost_center[cost_center] |
+| fact_forecast[portfolio_id] | dim_portfolio[portfolio_id] |
+
+**Page 5: Full-year outlook** (the CFO's first page)
+- Cards for the selected year: `Outlook Gross USD`, `Full Year Budget USD`, `Outlook vs Budget USD`, `Outlook vs Budget %`.
+- Combo chart by month: columns = `Actuals USD` and `Forecast Gross USD` (stacked, so the line between actual and forecast is visible), line = `Budget USD`.
+- Matrix: rows = `dim_account[pl_group]`, `dim_account[name]`; values = `Outlook Gross USD`, `Full Year Budget USD`, `Outlook vs Budget %`. Use conditional formatting to show cloud hosting as the main overrun.
+- Slicer: `DimDate[Year]` (2026, 2027).
+
+**Page 6: Forecast workbench and accuracy**
+- Slicers: `dim_account[name]`, `dim_entity[name]`.
+- Line chart: X = `DimDate[Date]`, Y = `Method Forecast USD`, Legend = `fact_forecast_methods[method]`. Turn on **error bars** (Analytics pane) with `Method P10 USD` as lower bound and `Method P90 USD` as upper bound for the selected method.
+- Table from `fact_forecast_accuracy`: method, wape, bias, rank, is_selected. It shows FP&A's choice next to the backtest's recommendation.
+- Line chart "How good were our forecasts?": X = `DimDate[Date]` (Jul to Nov 2026), Y = `Actuals USD` and `Version Forecast Gross USD`, with a slicer on `dim_forecast_version[version]`. Card: `Version Error %`.
+
+## 8. Save and share
 
 Save the `.pbix` file and commit it to `powerbi/`. Take screenshots of every page for the portfolio site.

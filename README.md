@@ -10,7 +10,7 @@ All data is generated. No real company data is used.
 | --- | --- | --- |
 | 1 | Data foundation, GL reconciliation, Power BI starter | Done |
 | 2 | IGCS capitalization (IAS 38), asset roll-forward, showback to business units | Done |
-| 3 | Forecasting with backtests | Planned |
+| 3 | Forecasting with backtests and locked monthly versions | Done |
 | 4 | Scenarios and AI assistant | Planned |
 | 5 | Executive web app and demo polish | Planned |
 
@@ -55,6 +55,26 @@ All data is generated. No real company data is used.
 
 In 2026, amortization overtakes new capitalization: the EBITDA benefit of earlier years now comes back as a cost. This is exactly what management needs to see before approving the next build.
 
+## What the forecast (phase 3) adds
+
+Each account follows one route, chosen by FP&A in `config/forecast_methods.csv`:
+
+| Route | Accounts | How |
+| --- | --- | --- |
+| Schedule | Hardware depreciation, IGCS amortization | From the asset register, including the planned January refresh and planned IGCS additions |
+| Driver | IT payroll and on-costs, licences, cloud hosting | IT FTE plan × cost per FTE (April salary round, March bonus); seats × price (6% January uplift); cloud units × unit price |
+| Statistical | Contractors, SaaS, telecom, maintenance, external services | Run rate, linear trend, or seasonal naive + growth |
+
+- **Backtest:** an expanding window with a 13-month horizon. Methods are ranked by WAPE, which still works for months near zero.
+- **Confidence band:** P10–P90 from each method's own backtest errors.
+- **Locked versions:** each month-end close locks a version (FC-2026-06 to FC-2026-11). The June version forecast July–November gross IT cost within 5% of actuals (this is tested).
+- **Planning basis:** forecasts run per entity, account and cost center in local currency. They are split to portfolios by the latest shares, respecting portfolio end dates, and translated at the cutoff month's rate.
+- **IGCS in the forecast:** the forecast keeps capitalizing the HR system's development cost until it is available for use (March 2027). Impairments are never forecast.
+
+**Budget basis:** budgets cover gross IT spend. The IGCS effect (capitalization, amortization, impairment) is reported separately in the P&L view.
+
+**FY2027 outlook (version FC-2026-11):** gross IT spend of 328.2M USD against a budget of 316.7M USD (+3.6%). Cloud hosting drives most of the gap: it is forecast at 61.7M USD vs a 55.9M USD budget.
+
 ## Run it
 
 Requires Node.js 22.
@@ -83,6 +103,9 @@ GitHub Actions (`.github/workflows/build-data.yml`) runs the tests and rebuilds 
 | `fact_time_tracking` | Share of development-phase hours per IGCS project, entity and month |
 | `fact_showback`, `fact_allocation_keys` | IT cost by business unit, and the key volumes behind it |
 | `dim_asset`, `dim_business_unit` | IGCS and hardware assets with status, and the business units |
+| `fact_forecast`, `dim_forecast_version` | Forecast lines of every locked version (method, LC and USD), and the version list |
+| `fact_forecast_methods` | Every method side by side per entity and account, with the P10–P90 band (latest version) |
+| `fact_forecast_accuracy` | Backtest WAPE, bias and rank per account and method |
 | `dim_*`, `map_*` | Entities, accounts, IT cost centers, portfolios, periods, code mappings |
 
 ## Power BI
