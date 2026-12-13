@@ -304,7 +304,7 @@ export function runAssets(
 export function assetStatus(a: Asset, rollforward: readonly RollforwardRow[]): string {
   const last = rollforward.filter((r) => r.assetId === a.assetId && r.period <= LAST_ACTUAL).at(-1);
   if (a.assetType === "IGCS" && IMPAIRMENTS.some((i) => i.portfolioId === a.portfolioId && i.period <= LAST_ACTUAL)) return "In use, impaired";
-  if (LAST_ACTUAL < a.availableForUse) return "Under construction";
+  if (LAST_ACTUAL < a.availableForUse) return a.assetType === "Hardware" ? "Planned" : "Under construction";
   if (!last || last.closingLc === 0) return "Fully depreciated";
   return "In use";
 }

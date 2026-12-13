@@ -110,6 +110,19 @@ describe("the data build", () => {
     expect(b.pipeline.total.p90ByHorizon.every(Number.isFinite)).toBe(true);
   });
 
+  it("includes the planned hardware refresh in the roll-forward, tying to the 6800 forecast in local currency", () => {
+    const rf = new Map<string, number>();
+    for (const r of b.assets.rollforward) {
+      if (!r.assetId.startsWith("HW-") || r.period <= LAST_ACTUAL || r.period > "2027-12") continue;
+      const entity = r.assetId.split("-")[1]!;
+      rf.set(entity, (rf.get(entity) ?? 0) + r.amortizationLc);
+    }
+    const fc = new Map<string, number>();
+    for (const l of record.lines) if (l.account === "6800") fc.set(l.entity, (fc.get(l.entity) ?? 0) + l.amountLc);
+    expect(rf.size).toBe(6);
+    for (const [entity, v] of rf) expect(v).toBe(fc.get(entity));
+  });
+
   it("measures locked versions only on months after their cutoff", () => {
     expect(b.versionAccuracy.length).toBeGreaterThan(0);
     expect(b.versionAccuracy.every((r) => r.period > r.cutoff && r.period <= LAST_ACTUAL && r.horizon >= 1)).toBe(true);

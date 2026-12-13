@@ -31,15 +31,23 @@ export function build(options: { write?: boolean } = {}) {
   const writeCsv: typeof saveCsv = options.write === false ? () => {} : saveCsv;
   const d = generate();
   const fxAvg = new Map(d.fx.map((r) => [`${r.currency}|${r.period}`, r.averageRate]));
-  const approvals = new Set(readCsv(APPROVALS).map((r) => keyOf({ entity: r.entity!, account: r.account!, costCenter: r.cost_center!, period: r.period! })));
-  const reconOptions: ReconcileOptions = {
+  // FP&A approvals count from the close at which they were given, so a later approval never changes a locked version.
+  const approvalRows = readCsv(APPROVALS);
+  const approvalsAsOf = (cutoff: Period) => new Set(approvalRows.filter((r) => r.approved_close! <= cutoff)
+    .map((r) => keyOf({ entity: r.entity!, account: r.account!, costCenter: r.cost_center!, period: r.period! })));
+  // Forecast method per account as of a cutoff: the latest row whose effective_from is on or before it.
+  const methodConfig = readCsv(METHODS).sort((a, b) => a.effective_from!.localeCompare(b.effective_from!));
+  const methodsAsOf = (cutoff: Period): Record<string, Method> => ({
+    ...DEFAULT_METHODS, ...Object.fromEntries(methodConfig.filter((r) => r.effective_from! <= cutoff).map((r) => [r.account!, r.method as Method])),
+  });
+  const reconOptions = (cutoff: Period): ReconcileOptions => ({
     mapAccount: d.mapAccount,
     mapCostCenter: d.mapCostCenter,
     fxAverage: (c, p) => fxAvg.get(`${c}|${p}`)!,
-    approvals,
-  };
+    approvals: approvalsAsOf(cutoff),
+  });
   // Published actuals: the reconciliation as it stood at the latest month-end close.
-  const result = reconcileAsOf(d.sourceGl, d.portfolioGl, LAST_ACTUAL, reconOptions);
+  const result = reconcileAsOf(d.sourceGl, d.portfolioGl, LAST_ACTUAL, reconOptions(LAST_ACTUAL));
   const usd = (lc: number, ccy: string, p: string) => Math.round(lc / fxAvg.get(`${ccy}|${p}`)!);
 
   // Phase 2: IGCS capitalization, asset roll-forward and showback.
@@ -47,18 +55,20 @@ export function build(options: { write?: boolean } = {}) {
   const actualAssets = runAssets(result.allocated, d.hardware, tracking, d.fxAverage, d.fxClosing);
 
   // Milestone 1: forecast runs. Each run sees only what was known at its cutoff: GL lines posted up to the
-  // cutoff, reconciled as of that close, and drivers, time tracking and FX rates up to the cutoff.
-  const methods: Record<string, Method> = { ...DEFAULT_METHODS, ...Object.fromEntries(readCsv(METHODS).map((r) => [r.account!, r.method as Method])) };
-  const runs = new Map<Period, VersionResult>();
-  const run = (cutoff: Period): VersionResult => {
-    let v = runs.get(cutoff);
+  // cutoff, reconciled as of that close with the approvals given by then, the methods in effect, and drivers,
+  // time tracking and FX rates up to the cutoff.
+  const methods = methodsAsOf(LAST_ACTUAL);
+  const runs = new Map<string, VersionResult>();
+  const run = (cutoff: Period, withMethods: Record<string, Method> = methodsAsOf(cutoff)): VersionResult => {
+    const key = `${cutoff}|${JSON.stringify(withMethods)}`;
+    let v = runs.get(key);
     if (!v) {
-      const allocated = cutoff === LAST_ACTUAL ? result.allocated : reconcileAsOf(d.sourceGl, d.portfolioGl, cutoff, reconOptions).allocated;
+      const allocated = cutoff === LAST_ACTUAL ? result.allocated : reconcileAsOf(d.sourceGl, d.portfolioGl, cutoff, reconOptions(cutoff)).allocated;
       v = forecastVersion({
         cutoff, sourceGl: d.sourceGl, allocated, drivers: d.drivers, hardware: d.hardware, tracking,
-        fxAverage: d.fxAverage, fxClosing: d.fxClosing, methods,
+        fxAverage: d.fxAverage, fxClosing: d.fxClosing, methods: withMethods,
       });
-      runs.set(cutoff, v);
+      runs.set(key, v);
     }
     return v;
   };
@@ -73,9 +83,11 @@ export function build(options: { write?: boolean } = {}) {
   const assets = latest.assets;
   const assetMismatch = compareAssetRuns(actualAssets, assets);
 
-  // Accuracy. (a) Pipeline backtest: the whole forecast, every route, re-run at 12 past cutoffs.
+  // Accuracy. (a) Pipeline backtest: today's forecast methods, every route, re-run at 12 past cutoffs.
   const origins = periodRange("2025-11", addMonths(LAST_ACTUAL, -1));
-  const accuracyByOrigin = new Map(origins.map((c) => [c, compareToActuals(c, run(c).lines, d.sourceGl, d.fxAverage, LAST_ACTUAL)]));
+  const accuracyByOrigin = new Map(origins.map((c) => [c, compareToActuals(c, run(c, methods).lines, d.sourceGl, d.fxAverage, LAST_ACTUAL)]));
+  // (c) Locked versions, as locked, against the actuals booked since.
+  const versionAccuracy = versions.filter((v) => v.cutoff < LAST_ACTUAL).flatMap((v) => compareToActuals(v.cutoff, v.lines, d.sourceGl, d.fxAverage, LAST_ACTUAL));
   const pipeline = pipelineBacktest([...accuracyByOrigin.values()], methods);
   // (b) Method comparison: the statistical methods on entity-level series, same origins (24 months of history first).
   const bt = backtest(seriesForBacktest(d.sourceGl, LAST_ACTUAL, d.fxAverage));
@@ -141,7 +153,6 @@ export function build(options: { write?: boolean } = {}) {
     versions.flatMap((v) => v.lines.map((f) => [f.version, f.scenario, f.entity, f.currency, f.account, f.costCenter, f.portfolioId, f.period, `${f.period}-01`, f.method, money(f.amountLc), money(f.amountUsd)])));
 
   // Locked versions against the actuals booked since: gross accounts, constant currency (cutoff rate).
-  const versionAccuracy = versions.filter((v) => v.cutoff < LAST_ACTUAL).flatMap((v) => accuracyByOrigin.get(v.cutoff)!);
   writeCsv(out("fact_version_accuracy.csv"), ["version", "cutoff", "entity", "account", "period", "date", "horizon", "forecast_lc", "actual_lc", "forecast_usd", "actual_usd"],
     versionAccuracy.map((r) => [r.version, r.cutoff, r.entity, r.account, r.period, `${r.period}-01`, r.horizon, money(r.forecastLc), money(r.actualLc), money(r.forecastUsd), money(r.actualUsd)]));
 
@@ -250,7 +261,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log(`Showback ties to P&L IT cost: ${(plTotal / 100).toLocaleString("en-US", { maximumFractionDigits: 0 })} USD across ${BUSINESS_UNITS.length} business units.`);
 
   const changed = brokenLocks(locks, lockedBefore);
-  if (changed.length > 0) fail(`Locked versions changed: ${changed.join(", ")}. If intended, run npm run lock:versions and give the reason in the commit message.`);
+  if (changed.length > 0) fail(`Locked versions changed: ${changed.join(", ")}. A locked version must not change: find the input that changed (a dated config row must apply from a later close). Re-lock with npm run lock:versions only to correct an error, and give the reason in the commit message.`);
   const unlocked = locks.filter((l) => !lockedBefore.has(l.version)).map((l) => l.version);
   console.log(`Lock check passed${unlocked.length ? ` (not locked yet: ${unlocked.join(", ")})` : ""}.`);
 

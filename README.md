@@ -51,7 +51,7 @@ All data is generated. No real company data is used.
 | --- | --- | --- |
 | 2024 | 29.3M USD | 0 |
 | 2025 | 25.6M USD | 6.9M USD |
-| 2026 (Jan–Nov) | 12.7M USD | 20.5M USD |
+| 2026 (Jan–Nov) | 12.7M USD | 18.9M USD |
 
 In 2026, amortization overtakes new capitalization: the EBITDA benefit of earlier years now comes back as a cost. This is exactly what management needs to see before approving the next build.
 
@@ -67,7 +67,9 @@ Each account follows one route, chosen by FP&A in `config/forecast_methods.csv`:
 
 - **Each version sees only its own past.** A version locked at a month-end close uses GL lines posted up to that close, reconciled as of that close, and drivers, time tracking and FX rates up to it. Lines booked later (for example a late timing difference) cannot change it.
 - **Locked versions:** FC-2026-06 to FC-2026-11, one per close. `config/locked_versions.csv` holds a SHA-256 hash of each version's lines, and the data build fails if a locked version changes.
-- **Planning basis:** forecasts run per entity, account and cost center in local currency. They are split to portfolios by the latest shares, respecting portfolio end dates, and translated at the cutoff month's rate.
+- **Planning basis:** forecasts run per entity, account and cost center in local currency. They are split to portfolios by the latest shares, respecting portfolio end dates, and translated at the cutoff month's rate. Tables tie to the cent in local currency; USD totals of different tables can differ by a few cents, because each line is translated on its own.
+- **Dated configuration:** FP&A approvals (`config/approved_reviews.csv`) count from the close at which they were given, and forecast methods (`config/forecast_methods.csv`) from their `effective_from` month, so neither can change a version locked earlier.
+- **Hardware:** the planned January 2027 refresh is in both the 6800 forecast and the asset roll-forward (status "Planned").
 - **IGCS in the forecast:** the forecast keeps capitalizing the HR system's development cost until it is available for use (March 2027): 0.8M USD planned for December 2026 and 1.4M USD for 2027. Actual and planned rows are flagged (`is_actual`), so plan never mixes into actuals. Impairments are never forecast.
 
 ### How accurate is it?

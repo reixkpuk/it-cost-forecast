@@ -373,7 +373,8 @@ export function forecastVersion(input: VersionInput): VersionResult {
   const fxCloseAsOf = (ccy: string, p: Period) => input.fxClosing(ccy, p <= cutoff ? p : cutoff);
   // Impairments are not forecast: a version only knows the ones booked by its cutoff.
   const knownImpairments = IMPAIRMENTS.filter((i) => i.period <= cutoff);
-  const assets = runAssets(asAllocated, input.hardware.filter((v) => v.availableForUse <= cutoff), plannedTracking, fxAvgAsOf, fxCloseAsOf, knownImpairments);
+  // The asset run includes the planned January refresh, so the roll-forward matches the 6800 forecast.
+  const assets = runAssets(asAllocated, register, plannedTracking, fxAvgAsOf, fxCloseAsOf, knownImpairments);
   for (const pl of assets.plPostings) {
     if (pl.period <= cutoff || pl.period > LAST_FORECAST) continue;
     out.push({
