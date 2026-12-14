@@ -833,6 +833,184 @@ table _Measures
 	measure 'Gap Step Color' = IF ( [Gap Step Value USD] > 0, "#B93A4C", "#1F7A55" )
 		displayFolder: Report text and colours
 
+	/// The divisions' share of the portfolio and month in context: 100% with every division.
+	measure 'Division Share %' = SUM ( fact_division_share[share] )
+		formatString: 0.0%
+		displayFolder: Division detail
+
+	measure 'Actuals Div USD' =
+			IF (
+			    ISFILTERED ( dim_business_unit ),
+			    SUMX ( CROSSJOIN ( VALUES ( dim_portfolio[portfolio_id] ), VALUES ( DimDate[Month Start] ) ), [Actuals USD] * [Division Share %] ),
+			    [Actuals USD]
+			)
+		formatString: \$#,0
+		displayFolder: Division detail
+
+	measure 'Budget Div USD' =
+			IF (
+			    ISFILTERED ( dim_business_unit ),
+			    SUMX ( CROSSJOIN ( VALUES ( dim_portfolio[portfolio_id] ), VALUES ( DimDate[Month Start] ) ), [Budget USD] * [Division Share %] ),
+			    [Budget USD]
+			)
+		formatString: \$#,0
+		displayFolder: Division detail
+
+	/// Forecast of record, gross, for the months after the last actual month.
+	measure 'Forecast Div USD' =
+			IF (
+			    ISFILTERED ( dim_business_unit ),
+			    SUMX ( CROSSJOIN ( VALUES ( dim_portfolio[portfolio_id] ), VALUES ( DimDate[Month Start] ) ), [Forecast Gross USD] * [Division Share %] ),
+			    [Forecast Gross USD]
+			)
+		formatString: \$#,0
+		displayFolder: Division detail
+
+	/// Actual months (reconciled actuals) plus forecast months (forecast of record): each month appears once.
+	measure 'Outlook Div USD' = [Actuals Div USD] + [Forecast Div USD]
+		formatString: \$#,0
+		displayFolder: Division detail
+
+	/// Positive = overspend.
+	measure 'Outlook vs Budget Div USD' = [Outlook Div USD] - [Budget Div USD]
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Division detail
+
+	/// The month picked on the Month slicer (closed months only); the last closed month when none is picked.
+	measure 'Selected Month' =
+			IF (
+			    HASONEVALUE ( month_pick[month] ),
+			    VALUES ( month_pick[month_start] ),
+			    CALCULATE ( MAX ( month_pick[month_start] ), REMOVEFILTERS ( month_pick ) )
+			)
+		formatString: mmm yyyy
+		displayFolder: Division detail
+
+	measure 'Selected Month Text' = FORMAT ( [Selected Month], "mmm yyyy" )
+		displayFolder: Division detail
+
+	measure 'Month Actual USD' =
+			VAR _m = [Selected Month]
+			RETURN
+			    CALCULATE ( [Actuals Div USD], REMOVEFILTERS ( DimDate ), DimDate[Month Start] = _m )
+		formatString: \$#,0
+		displayFolder: Division detail
+
+	measure 'Month Budget USD' =
+			VAR _m = [Selected Month]
+			RETURN
+			    CALCULATE ( [Budget Div USD], REMOVEFILTERS ( DimDate ), DimDate[Month Start] = _m )
+		formatString: \$#,0
+		displayFolder: Division detail
+
+	/// Positive = overspend.
+	measure 'Month vs Budget USD' = [Month Actual USD] - [Month Budget USD]
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Division detail
+
+	measure 'Month vs Budget %' = DIVIDE ( [Month vs Budget USD], [Month Budget USD] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Division detail
+
+	/// January to the selected month of the same year, actuals.
+	measure 'YTD Actual USD' =
+			VAR _m = [Selected Month]
+			RETURN
+			    CALCULATE ( [Actuals Div USD], REMOVEFILTERS ( DimDate ), DimDate[Year] = YEAR ( _m ), DimDate[Month Start] <= _m )
+		formatString: \$#,0
+		displayFolder: Division detail
+
+	measure 'YTD Budget USD' =
+			VAR _m = [Selected Month]
+			RETURN
+			    CALCULATE ( [Budget Div USD], REMOVEFILTERS ( DimDate ), DimDate[Year] = YEAR ( _m ), DimDate[Month Start] <= _m )
+		formatString: \$#,0
+		displayFolder: Division detail
+
+	/// Positive = overspend.
+	measure 'YTD vs Budget USD' = [YTD Actual USD] - [YTD Budget USD]
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Division detail
+
+	measure 'YTD vs Budget %' = DIVIDE ( [YTD vs Budget USD], [YTD Budget USD] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Division detail
+
+	/// The full year of the selected month: actual months plus the forecast of record for the rest.
+	measure 'FY Outlook USD' =
+			VAR _m = [Selected Month]
+			RETURN
+			    CALCULATE ( [Outlook Div USD], REMOVEFILTERS ( DimDate ), DimDate[Year] = YEAR ( _m ) )
+		formatString: \$#,0
+		displayFolder: Division detail
+
+	measure 'FY Budget USD' =
+			VAR _m = [Selected Month]
+			RETURN
+			    CALCULATE ( [Budget Div USD], REMOVEFILTERS ( DimDate ), DimDate[Year] = YEAR ( _m ) )
+		formatString: \$#,0
+		displayFolder: Division detail
+
+	/// Positive = overspend.
+	measure 'FY Outlook vs Budget USD' = [FY Outlook USD] - [FY Budget USD]
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Division detail
+
+	measure 'FY Outlook vs Budget %' = DIVIDE ( [FY Outlook vs Budget USD], [FY Budget USD] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Division detail
+
+	/// Still to spend in the year after the selected month (actuals booked since, then forecast).
+	measure 'Rest of Year USD' = [FY Outlook USD] - [YTD Actual USD]
+		formatString: \$#,0
+		displayFolder: Division detail
+
+	/// Monthly trend of the selected month's year: actual months, forecast months and the budget.
+	measure 'Trend Actual USD' = IF ( MAX ( DimDate[Year] ) = YEAR ( [Selected Month] ), [Actuals Div USD] )
+		formatString: \$#,0
+		displayFolder: Division detail
+
+	measure 'Trend Forecast USD' = IF ( MAX ( DimDate[Year] ) = YEAR ( [Selected Month] ), [Forecast Div USD] )
+		formatString: \$#,0
+		displayFolder: Division detail
+
+	measure 'Trend Budget USD' = IF ( MAX ( DimDate[Year] ) = YEAR ( [Selected Month] ), [Budget Div USD] )
+		formatString: \$#,0
+		displayFolder: Division detail
+
+	measure 'Title Month Trend' = "Actuals, forecast and budget by month, " & YEAR ( [Selected Month] )
+		displayFolder: Division detail
+
+	measure 'Title Month Matrix' = "By investment type, portfolio and account: " & [Selected Month Text] & ", year to date and full year ($K)"
+		displayFolder: Division detail
+
+	measure 'Title Division Table' = "By division: year to " & [Selected Month Text] & " and full year " & YEAR ( [Selected Month] ) & " ($M)"
+		displayFolder: Division detail
+
+	measure 'Title Division Mix' = "Full-year " & YEAR ( [Selected Month] ) & " outlook by division and investment type"
+		displayFolder: Division detail
+
+	measure 'Title Division Gap' = "Year to " & [Selected Month Text] & " against budget, by division (+ = overspend)"
+		displayFolder: Division detail
+
+	measure 'Month Color' =
+			VAR _p = [Month vs Budget %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( _p ), "#6B7280", _p >= 0.01, "#B93A4C", _p <= -0.01, "#1F7A55", "#6B7280" )
+		displayFolder: Division detail
+
+	measure 'YTD Color' =
+			VAR _p = [YTD vs Budget %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( _p ), "#6B7280", _p >= 0.01, "#B93A4C", _p <= -0.01, "#1F7A55", "#6B7280" )
+		displayFolder: Division detail
+
+	measure 'FY Color' =
+			VAR _p = [FY Outlook vs Budget %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( _p ), "#6B7280", _p >= 0.01, "#B93A4C", _p <= -0.01, "#1F7A55", "#6B7280" )
+		displayFolder: Division detail
+
 	column Measures
 		dataType: string
 		isHidden

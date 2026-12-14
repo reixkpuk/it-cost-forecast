@@ -18,7 +18,7 @@ describe("the Power BI project", () => {
 
   it("builds: every column, measure, relationship and visual field exists", () => {
     expect(built.measures.length).toBeGreaterThan(50);
-    expect(built.pages).toHaveLength(11);
+    expect(built.pages).toHaveLength(14);
   });
 
   for (const [folder, files] of [["ITCostForecast.SemanticModel", built.model], ["ITCostForecast.Report", built.report]] as const) {

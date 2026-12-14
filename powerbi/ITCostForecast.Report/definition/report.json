@@ -95,6 +95,21 @@
           "name": "bg_p11_reconciliation.png",
           "path": "bg_p11_reconciliation.png",
           "type": "Image"
+        },
+        {
+          "name": "bg_p12_month.png",
+          "path": "bg_p12_month.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_p13_divisions.png",
+          "path": "bg_p13_divisions.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_p14_monthly.png",
+          "path": "bg_p14_monthly.png",
+          "type": "Image"
         }
       ]
     }

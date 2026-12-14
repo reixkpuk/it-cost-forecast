@@ -1,6 +1,6 @@
 # Power BI report
 
-A ready-made report in **Power BI Desktop** (free, Windows): 11 pages, 36 tables, 116 measures. It is a Power BI project (`.pbip`), so the model, the measures and every page are already in the files. You open it and refresh. No Power BI Pro licence or work account is needed.
+A ready-made report in **Power BI Desktop** (free, Windows): 14 pages, 38 tables, 148 measures. It is a Power BI project (`.pbip`), so the model, the measures and every page are already in the files. You open it and refresh. No Power BI Pro licence or work account is needed.
 
 The report reads the CSV files in this repository's `data/` folder straight from GitHub, so after a refresh it shows the latest data that CI built.
 
@@ -42,6 +42,9 @@ These are the same numbers as the web app and the CSVs, rounded. If a page shows
 | Showback (2026) | 277.6M shown back, 20,994 employees on average, 14,427 USD per employee a year |
 | Forecast accuracy (FC-2026-06) | Backtest error 2.8%, locked cycle error 2.7%, bias −0.6% |
 | Reconciliation | "Ties to source GL", unallocated 0.8M (0.1%), 80 keys pending review |
+| Month and YTD (Nov 2026, all divisions) | Month actual 26.0M, +1.1M over budget; YTD actual 271.4M, +8.8M (+3.4%); full year 2026 +10.3M (298.6M against 288.3M). Division Research and Development: month 2.5M, YTD 26.6M, +0.9M |
+| Division overview (Nov 2026) | YTD 271.4M. By division, YTD: Operations 87.2M, Sales and Marketing 68.0M, Customer Service 45.9M, Research and Development 26.6M, Finance 18.0M, HR and Legal 13.6M, Corporate Functions 12.3M |
+| Monthly detail (2026) | Jan A to Nov A, then Dec F; the total of the first matrix is 298.6M |
 
 ## The pages
 
@@ -58,12 +61,17 @@ These are the same numbers as the web app and the CSVs, rounded. If a page shows
 | Showback | Who consumes IT, and what does it cost per employee? |
 | Forecast accuracy | How far can we trust the forecast? |
 | Reconciliation | Can we trust these numbers? Do they tie to the source GL? |
+| Month and YTD (division detail) | For a division's finance manager: how did the month and the year to date go against budget, and where does the full year land, down to portfolio and account? |
+| Division overview | Which divisions carry the IT cost, and which are over budget? |
+| Monthly detail | Month by month, actual and forecast, by investment type, portfolio, IT function, cost center and account |
+
+**Division detail pages.** A division is a business unit of Example Inc. Its IT cost is each portfolio's cost times the division's share of that portfolio's allocation key (`fact_division_share`): the month's own shares for actual months, the last actual month's shares for forecast and budget months after it. With no division picked the pages show the company figures, and the divisions add up to the company total. The **Month** slicer lists closed months only (default: the latest); the **Division**, **Investment type** and **IT function** slicers keep their choice across the three pages. Amounts are gross IT cost (the budget basis), the forecast is the version of record, and the matrices show $K.
 
 Every page has a title that states the question, a navigation rail on the left, and a footnote that Example Inc is imagined and all data is generated. Red means cost above the reference (budget, previous cycle), green below it. On the Scenarios page the colours follow profit instead: green = profit up. Scenarios and Risks and opportunities are locked to FY2027, because their sources cover FY2027.
 
 ## Screenshots for the portfolio
 
-The screenshots in `powerbi/screenshots/` (`01-summary.png` to `11-reconciliation.png`) come from **File > Export > Export to PDF** after a refresh, with the default slicers. Each PDF page is rendered at 150 dpi and cropped to the report canvas (`pdftoppm -r 150 -png`), which gives sharp 1946 x 1126 images with no panes or window frame. To redo them, export the PDF again, convert it the same way and keep the file names.
+The screenshots in `powerbi/screenshots/` (`01-summary.png` to `14-monthly.png`) come from **File > Export > Export to PDF** after a refresh, with the default slicers. Each PDF page is rendered at 150 dpi and cropped to the report canvas (`pdftoppm -r 150 -png`), which gives sharp 1946 x 1126 images with no panes or window frame. To redo them, export the PDF again, convert it the same way and keep the file names.
 
 ## If it does not open
 
@@ -98,6 +106,6 @@ If you change the report in Power BI Desktop, save your own copy as a `.pbix`. C
 
 ### Model at a glance
 
-- **Star schema:** a date table (`DimDate`, built from `dim_period`, marked as the date table; month cuts use `DimDate[Month Start]`) and the dimensions entity, account, IT cost center, portfolio, asset, business unit, forecast version and scenario. Facts relate many-to-one with single-direction filters. Keys on the fact tables are hidden, so users slice by the dimensions.
-- **Measures** sit in the `_Measures` table, in folders by topic: actuals and budget, forecast cycles, scenarios, risks and opportunities, gap closure and mix, IGCS, showback, reconciliation, report text and colours. USD measures are whole dollars; percentages have one decimal.
+- **Star schema:** a date table (`DimDate`, built from `dim_period`, marked as the date table; month cuts use `DimDate[Month Start]`) and the dimensions entity, account, IT cost center, portfolio, asset, business unit, forecast version and scenario. `fact_division_share` relates to the date, portfolio and business unit, and filters no cost table: the Div measures apply it only when a division is picked. Facts relate many-to-one with single-direction filters. Keys on the fact tables are hidden, so users slice by the dimensions.
+- **Measures** sit in the `_Measures` table, in folders by topic: actuals and budget, forecast cycles, scenarios, risks and opportunities, gap closure and mix, IGCS, showback, reconciliation, division detail, report text and colours. USD measures are whole dollars; percentages have one decimal.
 - **Source:** the `BaseUrl` parameter points to the `data/` folder on GitHub. Point it at a local folder path only if you also change `fnLoadCsv` to `File.Contents`.

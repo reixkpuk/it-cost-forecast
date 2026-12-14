@@ -12,7 +12,7 @@ All data is generated. No real company data is used.
 | 2 | IGCS capitalization (IAS 38), asset roll-forward, showback to business units | Done |
 | 3 | Forecasting with backtests and locked monthly versions | Done |
 | 4 | Scenarios, risks and opportunities, AI assistant | Done: engine and web app pages |
-| 5 | Power BI report: 11 pages with forecast cycle selection, opens ready-made | Done: generated, checked and opened in Power BI Desktop; screenshots in `powerbi/screenshots/` |
+| 5 | Power BI report: 14 pages with forecast cycle selection and division detail, opens ready-made | Done: generated, checked and opened in Power BI Desktop; screenshots in `powerbi/screenshots/` |
 | 6 | Executive web app and demo polish | In progress: Summary, Drill-down, IT KPIs and guided tour done; methodology page and video next |
 
 ## What phase 1 does
@@ -196,6 +196,7 @@ GitHub Actions (`.github/workflows/build-data.yml`) runs the type check and the 
 | `fact_pl_postings` | Engine postings: capitalization credit (6900), amortization (6810), impairment (6820); actual months, then the outlook to 2029 |
 | `fact_time_tracking` | Share of development-phase hours per IGCS project, entity and month |
 | `fact_showback`, `fact_allocation_keys` | IT cost by business unit, and the key volumes behind it |
+| `fact_division_share` | Each portfolio's cost share by business unit (division) and month, to 2027: the month's key shares for actual months, the last actual month's shares for forecast months; each portfolio and month adds up to exactly 1 (Power BI division detail pages) |
 | `dim_asset`, `dim_business_unit` | IGCS and hardware assets with status, and the business units |
 | `fact_forecast`, `dim_forecast_version` | Forecast lines of every locked version (method, LC and USD), and the version list |
 | `fact_forecast_methods` | Workbench: the forecast of record next to the statistical alternatives, per entity and account, with P10–P90 bands (latest version) |
@@ -209,9 +210,9 @@ GitHub Actions (`.github/workflows/build-data.yml`) runs the type check and the 
 
 ## Power BI
 
-Open `powerbi/ITCostForecast.pbip` in the free Power BI Desktop and choose **Refresh**: the model, 116 measures and 11 pages are already in the files. A **Forecast cycle** slicer picks any locked monthly cycle (default: the version of record) and a **Compare to** slicer sets the comparison (previous cycle, budget or any cycle); the Forecast cycles page walks the change into actual months, business change at constant rates and FX. The data comes from the CSVs in `data/` on GitHub (`main`), so a change shows in the report after it is pushed and CI has rebuilt the data. See [`powerbi/GUIDE.md`](powerbi/GUIDE.md) for the steps and the numbers each page should show.
+Open `powerbi/ITCostForecast.pbip` in the free Power BI Desktop and choose **Refresh**: the model, 148 measures and 14 pages are already in the files. A **Forecast cycle** slicer picks any locked monthly cycle (default: the version of record) and a **Compare to** slicer sets the comparison (previous cycle, budget or any cycle); the Forecast cycles page walks the change into actual months, business change at constant rates and FX. Three **division detail** pages serve the finance managers of each division (business unit) below the executive pages: a **Month** slicer (closed months) gives the month, year to date and full year against budget; a division overview; and a monthly matrix of actual (A) and forecast (F) months by investment type (RTB, CTB, product), portfolio, IT function, cost center and account, in $K. The data comes from the CSVs in `data/` on GitHub (`main`), so a change shows in the report after it is pushed and CI has rebuilt the data. See [`powerbi/GUIDE.md`](powerbi/GUIDE.md) for the steps and the numbers each page should show.
 
-Screenshots of all 11 pages (forecast cycle FC-2026-11, compared with the previous cycle, FY2027) are in [`powerbi/screenshots/`](powerbi/screenshots/), for example the executive summary:
+Screenshots of all 14 pages (forecast cycle FC-2026-11, compared with the previous cycle, FY2027) are in [`powerbi/screenshots/`](powerbi/screenshots/), for example the executive summary:
 
 ![Power BI executive summary](powerbi/screenshots/01-summary.png)
 

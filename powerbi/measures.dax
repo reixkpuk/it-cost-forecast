@@ -686,3 +686,133 @@ RETURN
 
 // Step colours of the gap closure waterfall: the gap red, what closes it green.
 Gap Step Color = IF ( [Gap Step Value USD] > 0, "#B93A4C", "#1F7A55" )
+
+// ======== Division detail ========
+// The detail pages for division finance managers (Month and YTD, Division overview, Monthly detail). A division is
+// a business unit of Example Inc. A division's IT cost is each portfolio's cost times the division's share of that
+// portfolio's allocation key (fact_division_share): the month's own key shares for actual months, the last actual
+// month's shares for forecast months. With no division picked, the measures return the company figures unchanged,
+// and the divisions always add up to the company total. Gross IT cost (the budget basis); forecast = version of record.
+
+// The divisions' share of the portfolio and month in context: 100% with every division.
+Division Share % = SUM ( fact_division_share[share] )
+
+Actuals Div USD =
+IF (
+    ISFILTERED ( dim_business_unit ),
+    SUMX ( CROSSJOIN ( VALUES ( dim_portfolio[portfolio_id] ), VALUES ( DimDate[Month Start] ) ), [Actuals USD] * [Division Share %] ),
+    [Actuals USD]
+)
+
+Budget Div USD =
+IF (
+    ISFILTERED ( dim_business_unit ),
+    SUMX ( CROSSJOIN ( VALUES ( dim_portfolio[portfolio_id] ), VALUES ( DimDate[Month Start] ) ), [Budget USD] * [Division Share %] ),
+    [Budget USD]
+)
+
+// Forecast of record, gross, for the months after the last actual month.
+Forecast Div USD =
+IF (
+    ISFILTERED ( dim_business_unit ),
+    SUMX ( CROSSJOIN ( VALUES ( dim_portfolio[portfolio_id] ), VALUES ( DimDate[Month Start] ) ), [Forecast Gross USD] * [Division Share %] ),
+    [Forecast Gross USD]
+)
+
+// Actual months (reconciled actuals) plus forecast months (forecast of record): each month appears once.
+Outlook Div USD = [Actuals Div USD] + [Forecast Div USD]
+
+Outlook vs Budget Div USD = [Outlook Div USD] - [Budget Div USD]          // positive = overspend
+
+// The month picked on the Month slicer (closed months only); the last closed month when none is picked.
+// format: mmm yyyy
+Selected Month =
+IF (
+    HASONEVALUE ( month_pick[month] ),
+    VALUES ( month_pick[month_start] ),
+    CALCULATE ( MAX ( month_pick[month_start] ), REMOVEFILTERS ( month_pick ) )
+)
+
+Selected Month Text = FORMAT ( [Selected Month], "mmm yyyy" )
+
+Month Actual USD =
+VAR _m = [Selected Month]
+RETURN
+    CALCULATE ( [Actuals Div USD], REMOVEFILTERS ( DimDate ), DimDate[Month Start] = _m )
+
+Month Budget USD =
+VAR _m = [Selected Month]
+RETURN
+    CALCULATE ( [Budget Div USD], REMOVEFILTERS ( DimDate ), DimDate[Month Start] = _m )
+
+Month vs Budget USD = [Month Actual USD] - [Month Budget USD]          // positive = overspend
+
+Month vs Budget % = DIVIDE ( [Month vs Budget USD], [Month Budget USD] )
+
+// January to the selected month of the same year, actuals.
+YTD Actual USD =
+VAR _m = [Selected Month]
+RETURN
+    CALCULATE ( [Actuals Div USD], REMOVEFILTERS ( DimDate ), DimDate[Year] = YEAR ( _m ), DimDate[Month Start] <= _m )
+
+YTD Budget USD =
+VAR _m = [Selected Month]
+RETURN
+    CALCULATE ( [Budget Div USD], REMOVEFILTERS ( DimDate ), DimDate[Year] = YEAR ( _m ), DimDate[Month Start] <= _m )
+
+YTD vs Budget USD = [YTD Actual USD] - [YTD Budget USD]          // positive = overspend
+
+YTD vs Budget % = DIVIDE ( [YTD vs Budget USD], [YTD Budget USD] )
+
+// The full year of the selected month: actual months plus the forecast of record for the rest.
+FY Outlook USD =
+VAR _m = [Selected Month]
+RETURN
+    CALCULATE ( [Outlook Div USD], REMOVEFILTERS ( DimDate ), DimDate[Year] = YEAR ( _m ) )
+
+FY Budget USD =
+VAR _m = [Selected Month]
+RETURN
+    CALCULATE ( [Budget Div USD], REMOVEFILTERS ( DimDate ), DimDate[Year] = YEAR ( _m ) )
+
+FY Outlook vs Budget USD = [FY Outlook USD] - [FY Budget USD]          // positive = overspend
+
+FY Outlook vs Budget % = DIVIDE ( [FY Outlook vs Budget USD], [FY Budget USD] )
+
+// Still to spend in the year after the selected month (actuals booked since, then forecast).
+Rest of Year USD = [FY Outlook USD] - [YTD Actual USD]
+
+// Monthly trend of the selected month's year: actual months, forecast months and the budget.
+Trend Actual USD =
+IF ( MAX ( DimDate[Year] ) = YEAR ( [Selected Month] ), [Actuals Div USD] )
+
+Trend Forecast USD =
+IF ( MAX ( DimDate[Year] ) = YEAR ( [Selected Month] ), [Forecast Div USD] )
+
+Trend Budget USD =
+IF ( MAX ( DimDate[Year] ) = YEAR ( [Selected Month] ), [Budget Div USD] )
+
+Title Month Trend = "Actuals, forecast and budget by month, " & YEAR ( [Selected Month] )
+
+Title Month Matrix = "By investment type, portfolio and account: " & [Selected Month Text] & ", year to date and full year ($K)"
+
+Title Division Table = "By division: year to " & [Selected Month Text] & " and full year " & YEAR ( [Selected Month] ) & " ($M)"
+
+Title Division Mix = "Full-year " & YEAR ( [Selected Month] ) & " outlook by division and investment type"
+
+Title Division Gap = "Year to " & [Selected Month Text] & " against budget, by division (+ = overspend)"
+
+Month Color =
+VAR _p = [Month vs Budget %]
+RETURN
+    SWITCH ( TRUE (), ISBLANK ( _p ), "#6B7280", _p >= 0.01, "#B93A4C", _p <= -0.01, "#1F7A55", "#6B7280" )
+
+YTD Color =
+VAR _p = [YTD vs Budget %]
+RETURN
+    SWITCH ( TRUE (), ISBLANK ( _p ), "#6B7280", _p >= 0.01, "#B93A4C", _p <= -0.01, "#1F7A55", "#6B7280" )
+
+FY Color =
+VAR _p = [FY Outlook vs Budget %]
+RETURN
+    SWITCH ( TRUE (), ISBLANK ( _p ), "#6B7280", _p >= 0.01, "#B93A4C", _p <= -0.01, "#1F7A55", "#6B7280" )

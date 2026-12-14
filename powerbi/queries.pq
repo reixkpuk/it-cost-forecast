@@ -1,7 +1,7 @@
 // Power Query (M) for the IT cost forecast model: one query per table, with its column types.
 // scripts/build-powerbi.ts reads the "// ---- table ----" blocks below and writes them into the semantic model
 // (powerbi/ITCostForecast.SemanticModel). The generator also adds the selection tables (compare_version, message_line,
-// walk_step, gap_step, mix_basis), the forecast at budget rates (a calculated column) and the date table.
+// walk_step, gap_step, mix_basis, month_pick), the forecast at budget rates (a calculated column) and the date table.
 // Every query reads one CSV, so Power BI never asks for privacy levels. BaseUrl points to the data/ folder:
 //    https://raw.githubusercontent.com/reixkpuk/it-cost-forecast/main/data/
 
@@ -63,6 +63,9 @@ fnLoadCsv("fact_pl_postings.csv", {{"entity", type text}, {"currency", type text
 
 // ---- fact_showback ----
 fnLoadCsv("fact_showback.csv", {{"portfolio_id", type text}, {"business_unit", type text}, {"period", type text}, {"date", type date}, {"allocation_key", type text}, {"key_share", type number}, {"amount_usd", type number}})
+
+// ---- fact_division_share ----
+fnLoadCsv("fact_division_share.csv", {{"portfolio_id", type text}, {"business_unit", type text}, {"period", type text}, {"date", type date}, {"allocation_key", type text}, {"share", type number}, {"is_actual", type logical}})
 
 // ---- fact_allocation_keys ----
 fnLoadCsv("fact_allocation_keys.csv", {{"business_unit", type text}, {"allocation_key", type text}, {"period", type text}, {"date", type date}, {"value", type number}})

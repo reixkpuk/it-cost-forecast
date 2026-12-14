@@ -4,13 +4,14 @@
  *
  * Sources of truth, both reviewed: powerbi/queries.pq (tables, columns and types) and powerbi/measures.dax
  * (every measure). This script adds the date table, the selection tables (compare_version, message_line, walk_step,
- * gap_step, mix_basis), a few Power Query steps, the relationships, the theme and the eleven report pages.
+ * gap_step, mix_basis, month_pick), a few Power Query steps, the relationships, the theme and the fourteen report pages.
  *
  *   npm run build:powerbi
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { LAST_ACTUAL } from "../src/engine/masterdata";
 
 const ROOT = join(import.meta.dirname, "..");
 const OUT = join(ROOT, "powerbi");
@@ -235,6 +236,25 @@ in
     Source`,
   },
   {
+    // The month slicer of the division detail pages: closed months only, latest first (the first item is the default).
+    name: "month_pick",
+    file: "",
+    columns: [
+      { name: "month", type: "type text", sortBy: "sort" }, { name: "month_start", type: "type date", hidden: true },
+      { name: "sort", type: "Int64.Type", hidden: true },
+    ],
+    m: `let
+    Periods = fnLoadCsv("dim_period.csv", {{"date", type date}, {"is_actual", type logical}}),
+    Closed = Table.SelectRows(Periods, each [is_actual] = true and [date] >= #date(2024, 1, 1)),
+    Sorted = Table.Sort(Closed, {{"date", Order.Descending}}),
+    Labeled = Table.AddColumn(Sorted, "month", each Date.ToText([date], "MMM yyyy", "en-US"), type text),
+    Renamed = Table.RenameColumns(Labeled, {{"date", "month_start"}}),
+    Indexed = Table.AddIndexColumn(Renamed, "sort", 1, 1, Int64.Type),
+    Result = Table.SelectColumns(Indexed, {"month", "month_start", "sort"})
+in
+    Result`,
+  },
+  {
     name: "mix_basis",
     file: "",
     columns: [
@@ -340,9 +360,11 @@ ${indent(`let
     AddMonth = Table.AddColumn(AddMonthNo, "Month", each Date.ToText([Date], "MMM", "en-US"), type text),
     AddMonthStart = Table.AddColumn(AddMonth, "Month Start", each Date.StartOfMonth([Date]), type date),
     AddPeriod = Table.AddColumn(AddMonthStart, "Period", each Date.ToText([Date], "yyyy-MM", "en-US"), type text),
-    AddIsActual = Table.AddColumn(AddPeriod, "IsActual", each [Date] <= LastActual, type logical)
+    AddIsActual = Table.AddColumn(AddPeriod, "IsActual", each [Date] <= LastActual, type logical),
+    // Matrix columns of the detail pages: "Nov A" for an actual month, "Dec F" for a forecast month.
+    AddMonthAF = Table.AddColumn(AddIsActual, "Month AF", each [Month] & (if [IsActual] then " A" else " F"), type text)
 in
-    AddIsActual`, 3)}
+    AddMonthAF`, 3)}
 `;
 
 function measuresTmdl(measures: MeasureDef[]): string {
@@ -387,6 +409,9 @@ const RELATIONSHIPS: [string, string, string, string][] = [
   ["fact_asset_rollforward", "asset_id", "dim_asset", "asset_id"],
   ["fact_showback", "business_unit", "dim_business_unit", "business_unit"],
   ["fact_allocation_keys", "business_unit", "dim_business_unit", "business_unit"],
+  ["fact_division_share", "date", "DimDate", "Date"],
+  ["fact_division_share", "portfolio_id", "dim_portfolio", "portfolio_id"],
+  ["fact_division_share", "business_unit", "dim_business_unit", "business_unit"],
   ["fact_forecast", "version", "dim_forecast_version", "version"],
   ["fact_version_accuracy", "version", "dim_forecast_version", "version"],
   ["fact_scenario", "scenario", "dim_scenario", "scenario"],
@@ -514,6 +539,8 @@ interface VisualSpec {
   noFilterFrom?: string[];
   /** Tables: show money to the cent instead of in $M (control totals). */
   exact?: boolean;
+  /** Tables: money in $K instead of $M (the detail pages for division finance managers). */
+  thousands?: boolean;
   /** Tables: column widths in pixels, by query reference (table.field). */
   widths?: Record<string, number>;
   /** Draw a white card under the visual in the background image (default: charts, tables, matrices, KPI cards). */
@@ -590,6 +617,7 @@ const fontColorBy = (column: Field, measure: string) =>
 
 /** Show values in $M with one decimal (display units 1,000,000). */
 const MILLIONS = { labelDisplayUnits: lit(1000000), labelPrecision: lit(1) };
+const THOUSANDS = { labelDisplayUnits: lit(1000), labelPrecision: lit(0) };
 const LABEL_STYLE = { show: lit(true), color: color(LABEL), fontSize: lit(8), ...MILLIONS };
 const dataLabels = { labels: [{ properties: LABEL_STYLE }] };
 const isMoney = (f: Field) => f.kind === "measure" && f.name.endsWith("USD");
@@ -714,6 +742,24 @@ const cycleSlicers = (): VisualSpec[] => [
   dropdown(slicerBox(2, 3), col("DimDate", "Year", "Year"), { id: "slicer_year", initial: 2027, sync: "year", filters: [{ table: "DimDate", column: "Year", values: [2026, 2027] }] }),
 ];
 
+/** "Nov 2026": the last closed month, the default of the Month slicer. */
+const LAST_MONTH = new Date(`${LAST_ACTUAL}-01T00:00:00Z`).toLocaleString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+
+/** Synced slicers of the division detail pages, right-aligned in the order given. */
+function detailSlicers(which: ("month" | "year" | "division" | "type" | "function")[]): VisualSpec[] {
+  const make = (k: (typeof which)[number], i: number): VisualSpec => {
+    const box = slicerBox(i, which.length);
+    switch (k) {
+      case "month": return dropdown(box, col("month_pick", "month", "Month"), { id: "slicer_month", initial: LAST_MONTH, sync: "month" });
+      case "year": return dropdown(box, col("DimDate", "Year", "Year"), { id: "slicer_detail_year", initial: Number(LAST_ACTUAL.slice(0, 4)), sync: "detail_year", filters: [{ table: "DimDate", column: "Year", values: [2026, 2027] }] });
+      case "division": return dropdown(box, col("dim_business_unit", "name", "Division"), { id: "slicer_division", sync: "division", multi: true });
+      case "type": return dropdown(box, col("dim_portfolio", "type", "Investment type"), { id: "slicer_investment", sync: "investment", multi: true });
+      case "function": return dropdown(box, col("dim_cost_center", "it_function", "IT function"), { id: "slicer_function", sync: "function", multi: true });
+    }
+  };
+  return which.map(make);
+}
+
 const STRIP: Box = { x: 208, y: 64, w: 1050, h: 26 };
 
 /** One-line strip under the title: the cycle header (a text measure) on cycle pages. */
@@ -733,8 +779,8 @@ const cycleStrip = (): VisualSpec => ({
 });
 
 // Navigation: eleven buttons in four groups; the background image draws the icons and the selected pill.
-const NAV_GROUPS: [string, number][] = [["FORECAST", 84], ["DECISIONS", 212], ["COST BASE", 306], ["CONTROLS", 468]];
-const NAV_Y = [102, 136, 170, 230, 264, 324, 358, 392, 426, 486, 520];
+const NAV_GROUPS: [string, number][] = [["FORECAST", 84], ["DECISIONS", 212], ["COST BASE", 306], ["CONTROLS", 468], ["DIVISION DETAIL", 568]];
+const NAV_Y = [102, 136, 170, 230, 264, 324, 358, 392, 426, 486, 520, 586, 620, 654];
 const NAV_LABEL: Record<string, string> = { p05_risks: "Risks & opportunities" };
 
 /** The chrome every page shares: brand, navigation, title, context strip, footer. */
@@ -803,6 +849,9 @@ const ICONS: string[] = [
   '<circle cx="5.5" cy="5" r="2.2"/><circle cx="11.2" cy="5.6" r="1.9"/><path d="M1.5 14c0-2.5 1.8-4 4-4s4 1.5 4 4M10 10.2c.4-.1.8-.2 1.2-.2 2 0 3.3 1.4 3.3 3.8"/>',
   '<circle cx="8" cy="8" r="6.5"/><circle cx="8" cy="8" r="3.5"/><circle cx="8" cy="8" r="0.6"/>',
   '<circle cx="8" cy="8" r="6.5"/><path d="M5 8.2l2 2 4-4.2"/>',
+  '<rect x="2" y="9" width="3" height="5.5" rx="0.5"/><rect x="6.5" y="6" width="3" height="8.5" rx="0.5"/><rect x="11" y="3" width="3" height="11.5" rx="0.5"/>',
+  '<rect x="6" y="1.5" width="4" height="3.5" rx="1"/><rect x="1.5" y="11" width="4" height="3.5" rx="1"/><rect x="10.5" y="11" width="4" height="3.5" rx="1"/><path d="M8 5v3M3.5 11V8h9v3"/>',
+  '<rect x="1.5" y="2" width="13" height="12" rx="1.5"/><path d="M1.5 6h13M1.5 10h13M6 2v12"/>',
 ];
 
 /** The page's background image as SVG (rendered to PNG by scripts/render-powerbi-backgrounds.ts). */
@@ -1270,6 +1319,130 @@ const PAGES: PageSpec[] = [
       },
     ],
   },
+  // ---- Division detail: for the finance managers of each division (business unit), below the executive pages ----
+  {
+    id: "p12_month",
+    name: "Month and YTD",
+    title: "Month and year to date, by division",
+    subtitle: "A closed month against budget, year to date and the full-year outlook, for any division.",
+    scope: "Division = business unit: each portfolio's cost times the division's allocation key share. Forecast = version of record. Table in $K.",
+    visuals: [
+      ...detailSlicers(["month", "division", "type"]),
+      ...kpiRow([
+        { f: mea("Month Actual USD"), label: "Month actual", note: "selected month", role: "primary" },
+        { f: mea("Month vs Budget USD"), label: "Month vs budget", note: "+ = overspend", role: "budget", colorBy: "Month Color" },
+        { f: mea("YTD Actual USD"), label: "Year to date actual", note: "Jan to selected month", role: "primary" },
+        { f: mea("YTD vs Budget USD"), label: "YTD vs budget", note: "+ = overspend", role: "budget", colorBy: "YTD Color" },
+        { f: mea("YTD vs Budget %"), label: "YTD vs budget %", note: "of budget to date", role: "budget", colorBy: "YTD Color" },
+        { f: mea("FY Outlook vs Budget USD"), label: "Full year vs budget", note: "actual + forecast", role: "budget", colorBy: "FY Color" },
+      ]),
+      {
+        type: "lineChart", id: "trend", box: { x: X0, y: TOP, w: CW, h: 176 }, title: mea("Title Month Trend"),
+        roles: { Category: [col("DimDate", "Month Start", "Month")], Y: [mea("Trend Actual USD", "Actual"), mea("Trend Forecast USD", "Forecast"), mea("Trend Budget USD", "Budget")] },
+        objects: {
+          ...seriesStyle([[mea("Trend Actual USD"), BLUE], [mea("Trend Forecast USD"), LIGHT_BLUE, "dashed"], [mea("Trend Budget USD"), GRAY, "dotted"]]),
+          legend: [{ properties: { show: lit(true), position: lit("TopRight") } }],
+        },
+      },
+      {
+        type: "pivotTable", id: "by_investment", box: { x: X0, y: TOP + 188, w: CW, h: H - 188 }, title: mea("Title Month Matrix"), thousands: true,
+        roles: {
+          Rows: [col("dim_portfolio", "type", "Investment type"), col("dim_portfolio", "name", "Portfolio"), col("dim_account", "name", "Account")],
+          Values: [
+            mea("Month Actual USD", "Month actual"), mea("Month vs Budget USD", "Month vs budget"), mea("YTD Actual USD", "YTD actual"), mea("YTD Budget USD", "YTD budget"),
+            mea("YTD vs Budget USD", "YTD vs budget"), mea("YTD vs Budget %", "YTD vs budget %"), mea("FY Outlook USD", "FY outlook"), mea("FY Budget USD", "FY budget"),
+            mea("FY Outlook vs Budget USD", "FY vs budget"),
+          ],
+        },
+        filters: [{ table: "dim_account", column: "pl_group", values: ["Capitalization"], exclude: true }],
+        objects: {
+          values: [fontColorBy(mea("Month vs Budget USD"), "Month Color"), fontColorBy(mea("YTD vs Budget USD"), "YTD Color"), fontColorBy(mea("YTD vs Budget %"), "YTD Color"), fontColorBy(mea("FY Outlook vs Budget USD"), "FY Color")],
+          grid: [{ properties: { rowPadding: lit(2) } }],
+        },
+      },
+    ],
+  },
+  {
+    id: "p13_divisions",
+    name: "Division overview",
+    title: "Division overview: who carries the IT cost",
+    subtitle: "Each division's IT cost against budget: year to date and the full-year outlook.",
+    scope: "Division = business unit: each portfolio's cost times the division's allocation key share (forecast months: the last actual month's shares).",
+    visuals: [
+      ...detailSlicers(["month", "type"]),
+      ...kpiRow([
+        { f: mea("YTD Actual USD"), label: "Year to date actual", note: "all divisions", role: "primary" },
+        { f: mea("YTD vs Budget USD"), label: "YTD vs budget", note: "+ = overspend", role: "budget", colorBy: "YTD Color" },
+        { f: mea("FY Outlook USD"), label: "Full-year outlook", note: "actual + forecast", role: "primary" },
+        { f: mea("FY Outlook vs Budget USD"), label: "Full year vs budget", note: "+ = overspend", role: "budget", colorBy: "FY Color" },
+      ]),
+      {
+        type: "tableEx", id: "divisions", box: { x: X0, y: TOP, w: CW, h: 228 }, title: mea("Title Division Table"),
+        roles: {
+          Values: [
+            col("dim_business_unit", "name", "Division"), mea("YTD Actual USD", "YTD actual"), mea("YTD Budget USD", "YTD budget"), mea("YTD vs Budget USD", "YTD vs budget"),
+            mea("YTD vs Budget %", "YTD vs budget %"), mea("FY Outlook USD", "FY outlook"), mea("FY Budget USD", "FY budget"), mea("FY Outlook vs Budget USD", "FY vs budget"),
+            mea("FY Outlook vs Budget %", "FY vs budget %"),
+          ],
+        },
+        sort: [{ field: mea("FY Outlook USD"), direction: "Descending" }],
+        widths: {
+          "dim_business_unit.name": 200, "_Measures.YTD Actual USD": 100, "_Measures.YTD Budget USD": 100, "_Measures.YTD vs Budget USD": 100, "_Measures.YTD vs Budget %": 100,
+          "_Measures.FY Outlook USD": 100, "_Measures.FY Budget USD": 100, "_Measures.FY Outlook vs Budget USD": 100, "_Measures.FY Outlook vs Budget %": 100,
+        },
+        objects: {
+          values: [fontColorBy(mea("YTD vs Budget USD"), "YTD Color"), fontColorBy(mea("YTD vs Budget %"), "YTD Color"), fontColorBy(mea("FY Outlook vs Budget USD"), "FY Color"), fontColorBy(mea("FY Outlook vs Budget %"), "FY Color")],
+          grid: [{ properties: { rowPadding: lit(4) } }],
+        },
+      },
+      {
+        type: "barChart", id: "mix", box: { x: X0, y: TOP + 240, w: 520, h: H - 240 }, title: mea("Title Division Mix"),
+        roles: { Category: [col("dim_business_unit", "name", "Division")], Series: [col("dim_portfolio", "type", "Investment type")], Y: [mea("FY Outlook USD", "Full-year outlook")] },
+        sort: [{ field: mea("FY Outlook USD"), direction: "Descending" }],
+        objects: {
+          dataPoint: [["RTB", NAVY], ["CTB", BLUE], ["Product", TEAL], ["Unallocated", "#AEB8C7"]].map(([v, hex]) => seriesValueColor(col("dim_portfolio", "type"), v!, hex!)),
+          valueAxis: [{ properties: { show: lit(false), gridlineShow: lit(false) } }],
+          legend: [{ properties: { show: lit(true), position: lit("Top") } }],
+        },
+      },
+      {
+        type: "clusteredBarChart", id: "gap", box: { x: X0 + 532, y: TOP + 240, w: 532, h: H - 240 }, title: mea("Title Division Gap"),
+        roles: { Category: [col("dim_business_unit", "name", "Division")], Y: [mea("YTD vs Budget USD", "YTD vs budget")] },
+        sort: [{ field: mea("YTD vs Budget USD"), direction: "Descending" }],
+        objects: { ...barColorBy("YTD Color"), ...labelledBars(40) },
+      },
+    ],
+  },
+  {
+    id: "p14_monthly",
+    name: "Monthly detail",
+    title: "Monthly detail: actuals and forecast",
+    subtitle: "Every month of the year: A = actual, F = forecast of record.",
+    scope: "Gross IT cost in $K. Expand a row (+) for portfolio, cost center and account. The row total is the full year.",
+    visuals: [
+      ...detailSlicers(["year", "division", "type", "function"]),
+      {
+        type: "pivotTable", id: "by_investment", box: { x: X0, y: 96, w: CW, h: 286 }, title: "By investment type, portfolio and account ($K)", thousands: true,
+        roles: {
+          Rows: [col("dim_portfolio", "type", "Investment type"), col("dim_portfolio", "name", "Portfolio"), col("dim_account", "name", "Account")],
+          Columns: [col("DimDate", "Month AF", "Month")],
+          Values: [mea("Outlook Div USD", "Cost")],
+        },
+        filters: [{ table: "dim_account", column: "pl_group", values: ["Capitalization"], exclude: true }],
+        objects: { grid: [{ properties: { rowPadding: lit(2) } }], values: [{ properties: { fontSize: lit(8) } }] },
+      },
+      {
+        type: "pivotTable", id: "by_function", box: { x: X0, y: 394, w: CW, h: BOTTOM - 394 }, title: "By IT function, cost center and account ($K)", thousands: true,
+        roles: {
+          Rows: [col("dim_cost_center", "it_function", "IT function"), col("dim_cost_center", "cost_center", "Cost center"), col("dim_account", "name", "Account")],
+          Columns: [col("DimDate", "Month AF", "Month")],
+          Values: [mea("Outlook Div USD", "Cost")],
+        },
+        filters: [{ table: "dim_account", column: "pl_group", values: ["Capitalization"], exclude: true }],
+        objects: { grid: [{ properties: { rowPadding: lit(2) } }], values: [{ properties: { fontSize: lit(8) } }] },
+      },
+    ],
+  },
 ];
 
 function visualName(pageId: string, v: VisualSpec, i: number) {
@@ -1295,7 +1468,8 @@ function visualJson(name: string, z: number, v: VisualSpec) {
   let objects = v.objects;
   if ((v.type === "tableEx" || v.type === "pivotTable") && !v.exact) {
     const money = Object.values(v.roles ?? {}).flat().filter(isMoney);
-    if (money.length) objects = { ...objects, columnFormatting: money.map((f) => ({ properties: MILLIONS, selector: { metadata: queryRef(f) } })) };
+    const units = v.thousands ? THOUSANDS : MILLIONS;
+    if (money.length) objects = { ...objects, columnFormatting: money.map((f) => ({ properties: units, selector: { metadata: queryRef(f) } })) };
   }
   if (v.widths) {
     objects = {
@@ -1496,7 +1670,7 @@ function check(tables: TableDef[], measures: MeasureDef[]) {
     for (const c of t.columns) if (!header.includes(c.name)) errors.push(`${t.name}: column ${c.name} is not in data/${t.file}`);
   }
   const columns = new Map<string, Set<string>>(tables.map((t) => [t.name, new Set([...t.columns, ...(t.extraColumns ?? [])].map((c) => c.name))]));
-  columns.set("DimDate", new Set(["Date", "Year", "Quarter", "Month No", "Month", "Month Start", "Period", "IsActual"]));
+  columns.set("DimDate", new Set(["Date", "Year", "Quarter", "Month No", "Month", "Month Start", "Period", "IsActual", "Month AF"]));
   for (const t of tables) for (const c of [...t.columns, ...(t.extraColumns ?? [])]) if (c.sortBy && !columns.get(t.name)!.has(c.sortBy)) errors.push(`${t.name}[${c.name}] sorts by unknown column ${c.sortBy}`);
   const measureNames = new Set(measures.map((m) => m.name));
   const seen = new Set<string>();

@@ -11,7 +11,10 @@
     "p08_igcs",
     "p09_showback",
     "p10_accuracy",
-    "p11_reconciliation"
+    "p11_reconciliation",
+    "p12_month",
+    "p13_divisions",
+    "p14_monthly"
   ],
   "activePageName": "p01_summary"
 }

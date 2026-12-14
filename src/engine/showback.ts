@@ -81,3 +81,44 @@ export function showback(
   }
   return out;
 }
+
+export interface DivisionShare {
+  portfolioId: string;
+  businessUnit: string;
+  period: Period;
+  allocationKey: AllocationKey;
+  /** Share of the portfolio's cost charged to the business unit; the shares of a portfolio and month add up to 1. */
+  share: number;
+  isActual: boolean;
+}
+
+/**
+ * Division shares for the detail pages of the Power BI report: the share of each portfolio's cost that each
+ * business unit (division) carries, by month, for actuals, budget and forecast alike. Actual months use that
+ * month's allocation keys (the showback shares). Months after the last actual hold the last actual month's
+ * shares, because keys are only measured once a month is closed. Shares are rounded to 6 decimals and the
+ * rounding difference goes to the largest share, so every portfolio and month adds up to exactly 1 and the
+ * divisions always add up to the company total.
+ */
+export function divisionShares(keys: readonly AllocationKeyRow[], to: Period): DivisionShare[] {
+  const byKeyPeriod = new Map<string, AllocationKeyRow[]>();
+  for (const r of keys) {
+    const k = `${r.key}|${r.period}`;
+    byKeyPeriod.set(k, [...(byKeyPeriod.get(k) ?? []), r]);
+  }
+  const out: DivisionShare[] = [];
+  for (const period of periodRange(FIRST_ACTUAL, to)) {
+    const isActual = period <= LAST_ACTUAL;
+    const keyPeriod = isActual ? period : LAST_ACTUAL;
+    for (const pf of PORTFOLIOS) {
+      const rows = byKeyPeriod.get(`${pf.allocationKey}|${keyPeriod}`);
+      if (!rows?.length) continue;
+      const total = sum(rows.map((r) => r.value));
+      const micro = rows.map((r) => Math.round((r.value / total) * 1e6));
+      const largest = micro.indexOf(Math.max(...micro));
+      micro[largest]! += 1e6 - sum(micro);
+      rows.forEach((r, i) => out.push({ portfolioId: pf.id, businessUnit: r.businessUnit, period, allocationKey: pf.allocationKey, share: micro[i]! / 1e6, isActual }));
+    }
+  }
+  return out;
+}

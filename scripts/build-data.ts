@@ -13,7 +13,7 @@ import {
 } from "../src/engine/masterdata";
 import { OUTLOOK_END, assetStatus, runAssets, timeTracking } from "../src/engine/assets";
 import type { Period } from "../src/engine/period";
-import { allocationKeys, showback } from "../src/engine/showback";
+import { allocationKeys, divisionShares, showback } from "../src/engine/showback";
 import {
   DEFAULT_METHODS, GROSS_ACCOUNTS, STAT_METHODS, backtest, compareToActuals, forecastVersion, historySeries, pipelineBacktest,
   forecastGross, seriesForBacktest, statForecast, versionId, type Method, type VersionInput, type VersionResult,
@@ -142,6 +142,9 @@ export function build(options: { write?: boolean } = {}) {
     keys.map((k) => [k.businessUnit, k.key, k.period, `${k.period}-01`, k.value]));
   writeCsv(out("fact_showback.csv"), ["portfolio_id", "business_unit", "period", "date", "allocation_key", "key_share", "amount_usd"],
     shown.map((x) => [x.portfolioId, x.businessUnit, x.period, `${x.period}-01`, x.allocationKey, x.keyShare, money(x.amountUsd)]));
+  // Division detail (Power BI): each portfolio's monthly cost share by business unit, actual and forecast months.
+  writeCsv(out("fact_division_share.csv"), ["portfolio_id", "business_unit", "period", "date", "allocation_key", "share", "is_actual"],
+    divisionShares(keys, LAST_FORECAST).map((x) => [x.portfolioId, x.businessUnit, x.period, `${x.period}-01`, x.allocationKey, x.share, x.isActual]));
 
   writeCsv(out("dim_forecast_version.csv"), ["version", "cutoff", "date", "status", "locked_by", "is_version_of_record", "lines", "sha256"],
     versions.map((v, i) => [versionId(v.cutoff), v.cutoff, `${v.cutoff}-01`, "Locked", "Finance Manager", v === latest, locks[i]!.lines, locks[i]!.sha256]));

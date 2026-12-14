@@ -1,0 +1,49 @@
+table fact_division_share
+
+	column portfolio_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+	column business_unit
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: business_unit
+
+	column period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period
+
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column allocation_key
+		dataType: string
+		summarizeBy: none
+		sourceColumn: allocation_key
+
+	column share
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: share
+
+	column is_actual
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_actual
+
+	partition fact_division_share = m
+		mode: import
+		source =
+			let
+			    Source = fnLoadCsv("fact_division_share.csv", {{"portfolio_id", type text}, {"business_unit", type text}, {"period", type text}, {"date", type date}, {"allocation_key", type text}, {"share", type number}, {"is_actual", type logical}})
+			in
+			    Source
