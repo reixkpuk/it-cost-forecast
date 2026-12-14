@@ -23,11 +23,11 @@
                       "Entity": "DimDate"
                     }
                   },
-                  "Property": "Month Start"
+                  "Property": "Month AF"
                 }
               },
-              "queryRef": "DimDate.Month Start",
-              "nativeQueryRef": "Month Start",
+              "queryRef": "DimDate.Month AF",
+              "nativeQueryRef": "Month AF",
               "displayName": "Month"
             }
           ]
@@ -77,7 +77,7 @@
                     "Entity": "DimDate"
                   }
                 },
-                "Property": "Month Start"
+                "Property": "Month AF"
               }
             },
             "direction": "Ascending"

@@ -1225,14 +1225,15 @@ const PAGES: PageSpec[] = [
       ]),
       {
         type: "columnChart", id: "by_month", box: { x: X0, y: TOP, w: 652, h: 234 }, title: "Capitalized by month: actual and forecast",
-        roles: { Category: [col("DimDate", "Month Start", "Month")], Y: [mea("Capitalized USD", "Actual"), mea("Planned Capitalization USD", "Forecast")] },
-        sort: [{ field: col("DimDate", "Month Start"), direction: "Ascending" }],
+        // Month AF ("Nov A", "Dec F"): one bar per month on a category axis, actual or forecast in the label.
+        roles: { Category: [col("DimDate", "Month AF", "Month")], Y: [mea("Capitalized USD", "Actual"), mea("Planned Capitalization USD", "Forecast")] },
+        sort: [{ field: col("DimDate", "Month AF"), direction: "Ascending" }],
         objects: { ...seriesStyle([[mea("Capitalized USD"), BLUE], [mea("Planned Capitalization USD"), LIGHT_BLUE]]), categoryAxis: [{ properties: { innerPadding: lit(25) } }], legend: [{ properties: { show: lit(true), position: lit("TopRight") } }] },
       },
       {
         type: "columnChart", id: "amortization_by_month", box: { x: X0, y: TOP + 246, w: 652, h: H - 246 }, title: "Amortization and impairment by month: actual and forecast",
-        roles: { Category: [col("DimDate", "Month Start", "Month")], Y: [mea("IGCS Amortization Actual USD", "Actual"), mea("Amortization Outlook USD", "Forecast")] },
-        sort: [{ field: col("DimDate", "Month Start"), direction: "Ascending" }],
+        roles: { Category: [col("DimDate", "Month AF", "Month")], Y: [mea("IGCS Amortization Actual USD", "Actual"), mea("Amortization Outlook USD", "Forecast")] },
+        sort: [{ field: col("DimDate", "Month AF"), direction: "Ascending" }],
         objects: { ...seriesStyle([[mea("IGCS Amortization Actual USD"), TEAL], [mea("Amortization Outlook USD"), "#5FB3A9"]]), categoryAxis: [{ properties: { innerPadding: lit(25) } }], legend: [{ properties: { show: lit(true), position: lit("TopRight") } }] },
       },
       {
@@ -1243,7 +1244,7 @@ const PAGES: PageSpec[] = [
         noFilterFrom: ["slicer_igcs_year"],
         // No totals row: it would add flows (capitalized, amortization) to a balance (book value).
         objects: { total: [{ properties: { totals: lit(false) } }] },
-        widths: { "DimDate.Year": 46, "_Measures.EBITDA Effect of IGCS Outlook USD": 76, "_Measures.IGCS Amortization Outlook Total USD": 80, "_Measures.EBIT Effect of IGCS Outlook USD": 76, "_Measures.IGCS Net Book Value USD": 72 },
+        widths: { "DimDate.Year": 40, "_Measures.EBITDA Effect of IGCS Outlook USD": 72, "_Measures.IGCS Amortization Outlook Total USD": 92, "_Measures.EBIT Effect of IGCS Outlook USD": 72, "_Measures.IGCS Net Book Value USD": 72 },
       },
       {
         type: "tableEx", id: "assets", box: { x: X0 + 664, y: TOP + 246, w: 400, h: H - 246 }, title: "IGCS assets (book value at year end, $M)",
