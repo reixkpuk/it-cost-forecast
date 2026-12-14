@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
-  "name": "p08_igcs_v40",
+  "name": "p08_igcs_v45",
   "position": {
-    "x": 200,
+    "x": 1060.8,
     "y": 96,
-    "z": 39000,
+    "z": 44000,
     "width": 203.2,
     "height": 88,
-    "tabOrder": 39000
+    "tabOrder": 44000
   },
   "visual": {
     "visualType": "card",
@@ -23,12 +23,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Capitalized USD"
+                  "Property": "IGCS Net Book Value USD"
                 }
               },
-              "queryRef": "_Measures.Capitalized USD",
-              "nativeQueryRef": "Capitalized USD",
-              "displayName": "2026 actuals"
+              "queryRef": "_Measures.IGCS Net Book Value USD",
+              "nativeQueryRef": "IGCS Net Book Value USD",
+              "displayName": "IGCS assets (IAS 38)"
             }
           ]
         }
@@ -126,7 +126,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Capitalized (EBITDA up)'"
+                  "Value": "'Net book value, year end'"
                 }
               }
             },
@@ -205,7 +205,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Capitalized (EBITDA up)'"
+                  "Value": "'Net book value, year end'"
                 }
               }
             }
@@ -214,63 +214,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "p08_igcs_v40_f1",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "DimDate"
-              }
-            },
-            "Property": "Year"
-          }
-        },
-        "type": "Categorical",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "t",
-              "Entity": "DimDate",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "t"
-                          }
-                        },
-                        "Property": "Year"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "2026L"
-                        }
-                      }
-                    ]
-                  ]
-                }
-              }
-            }
-          ]
-        },
-        "howCreated": "User"
-      }
-    ]
   }
 }

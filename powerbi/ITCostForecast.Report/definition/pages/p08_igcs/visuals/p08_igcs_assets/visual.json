@@ -3,11 +3,11 @@
   "name": "p08_igcs_assets",
   "position": {
     "x": 864,
-    "y": 444,
-    "z": 46000,
+    "y": 442,
+    "z": 48000,
     "width": 400,
-    "height": 236,
-    "tabOrder": 46000
+    "height": 234,
+    "tabOrder": 48000
   },
   "visual": {
     "visualType": "tableEx",
@@ -58,7 +58,7 @@
               },
               "queryRef": "dim_asset.useful_life_months",
               "nativeQueryRef": "useful_life_months",
-              "displayName": "Life (months)"
+              "displayName": "Life"
             },
             {
               "field": {
@@ -73,20 +73,58 @@
               },
               "queryRef": "dim_asset.status",
               "nativeQueryRef": "status",
-              "displayName": "Status"
+              "displayName": "Status (Nov 2026)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "IGCS Net Book Value USD"
+                }
+              },
+              "queryRef": "_Measures.IGCS Net Book Value USD",
+              "nativeQueryRef": "IGCS Net Book Value USD",
+              "displayName": "Book value"
             }
           ]
         }
       }
     },
     "objects": {
+      "columnFormatting": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000000D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.IGCS Net Book Value USD"
+          }
+        }
+      ],
       "columnWidth": [
         {
           "properties": {
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "68D"
+                  "Value": "64D"
                 }
               }
             }
@@ -100,7 +138,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "60D"
+                  "Value": "56D"
                 }
               }
             }
@@ -114,7 +152,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "79D"
+                  "Value": "36D"
                 }
               }
             }
@@ -128,13 +166,27 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "143D"
+                  "Value": "128D"
                 }
               }
             }
           },
           "selector": {
             "metadata": "dim_asset.status"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "66D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.IGCS Net Book Value USD"
           }
         }
       ],
@@ -159,7 +211,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'IGCS assets'"
+                  "Value": "'IGCS assets (book value at year end, $M)'"
                 }
               }
             }
@@ -179,7 +231,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'IGCS assets'"
+                  "Value": "'IGCS assets (book value at year end, $M)'"
                 }
               }
             }

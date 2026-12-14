@@ -1144,8 +1144,8 @@ const PAGES: PageSpec[] = [
           labels: [{ properties: { show: lit(true), color: color("#FFFFFF"), fontSize: lit(8), labelPrecision: lit(1) } }],
           valueAxis: [{ properties: { show: lit(false), gridlineShow: lit(false) } }],
           categoryAxis: [{ properties: { innerPadding: lit(10) } }],
-          // Legend on the right: on top it takes the height the four bars need.
-          legend: [{ properties: { position: lit("Right") } }],
+          // Legend at the left, 8 pt (Kacper's layout in Desktop, 2026-12-14).
+          legend: [{ properties: { position: lit("LeftCenter"), fontSize: lit(8) } }],
         },
       },
       {
@@ -1187,6 +1187,7 @@ const PAGES: PageSpec[] = [
       {
         type: "lineChart", id: "by_month", box: { x: X0, y: TOP, w: 526, h: 236 }, title: "Actuals and budget by month",
         roles: { Category: [col("DimDate", "Month Start", "Month")], Y: [mea("Actuals USD", "Actuals"), mea("Budget to Date USD", "Budget")] },
+        sort: [{ field: col("DimDate", "Month Start"), direction: "Ascending" }],
         objects: seriesStyle([[mea("Actuals USD"), BLUE], [mea("Budget to Date USD"), GRAY, "dashed"]]),
       },
       {
@@ -1210,33 +1211,45 @@ const PAGES: PageSpec[] = [
   {
     id: "p08_igcs",
     name: "IGCS capitalization",
-    title: "Capitalized software (IGCS, IAS 38)",
+    title: "Capitalized software (IGCS, IAS 38): actual and forecast",
     subtitle: "Development cost capitalized from time tracking, its EBITDA effect and the amortization after.",
-    scope: "Cards: actuals 2026. Amortization outlook: the plan of the version of record from Dec 2026.",
+    scope: "Actual months plus the plan of the version of record (from Dec 2026). Book value is at closing FX rates, so it includes FX.",
     visuals: [
-      ...kpiRow(([
-        { f: mea("Capitalized USD"), label: "Capitalized (EBITDA up)", note: "2026 actuals", role: "primary" },
-        { f: mea("IGCS Amortization USD"), label: "Amortization", note: "2026 actuals" },
-        { f: mea("IGCS Impairment USD"), label: "Impairment (IAS 36)", note: "2026 actuals" },
-        { f: mea("EBIT Effect of IGCS USD"), label: "Net effect on EBIT", note: "2026 actuals" },
-        { f: mea("Capitalization Rate"), label: "Share of IT cost capitalized", note: "2026 actuals" },
-      ] as KpiItem[]).map((k) => ({ ...k, filters: [{ table: "DimDate", column: "Year", values: [2026] }] }))),
+      dropdown(slicerBox(0, 1), col("DimDate", "Year", "Year"), { id: "slicer_igcs_year", initial: 2027, filters: [{ table: "DimDate", column: "Year", values: [2025, 2026, 2027, 2028, 2029] }] }),
+      ...kpiRow([
+        { f: mea("EBITDA Effect of IGCS Outlook USD"), label: "Capitalized (EBITDA up)", note: "full year, actual + forecast", role: "primary" },
+        { f: mea("Planned Capitalization USD"), label: "of which forecast", note: "plan of the version of record", role: "neutral" },
+        { f: mea("IGCS Amortization Outlook Total USD"), label: "Amortization + impairment", note: "IAS 38 / IAS 36, actual + fcst" },
+        { f: mea("EBIT Effect of IGCS Outlook USD"), label: "Net effect on EBIT", note: "+ = profit up, - = cost" },
+        { f: mea("IGCS Net Book Value USD"), label: "Net book value, year end", note: "IGCS assets (IAS 38)" },
+      ]),
       {
-        type: "clusteredColumnChart", id: "by_month", box: { x: X0, y: TOP, w: 652, h: H }, title: "Capitalized and amortized by month, 2025-2026 (actuals)",
-        roles: { Category: [col("DimDate", "Month Start", "Month")], Y: [mea("Capitalized USD", "Capitalized"), mea("IGCS Amortization USD", "Amortization")] },
-        filters: [{ table: "DimDate", column: "Year", values: [2025, 2026] }],
-        objects: { ...seriesStyle([[mea("Capitalized USD"), BLUE], [mea("IGCS Amortization USD"), TEAL]]), categoryAxis: [{ properties: { innerPadding: lit(25) } }] },
+        type: "columnChart", id: "by_month", box: { x: X0, y: TOP, w: 652, h: 234 }, title: "Capitalized by month: actual and forecast",
+        roles: { Category: [col("DimDate", "Month Start", "Month")], Y: [mea("Capitalized USD", "Actual"), mea("Planned Capitalization USD", "Forecast")] },
+        sort: [{ field: col("DimDate", "Month Start"), direction: "Ascending" }],
+        objects: { ...seriesStyle([[mea("Capitalized USD"), BLUE], [mea("Planned Capitalization USD"), LIGHT_BLUE]]), categoryAxis: [{ properties: { innerPadding: lit(25) } }], legend: [{ properties: { show: lit(true), position: lit("TopRight") } }] },
       },
       {
-        type: "clusteredColumnChart", id: "outlook", box: { x: X0 + 664, y: TOP, w: 400, h: 236 }, title: "Amortization and impairment outlook by year",
-        roles: { Category: [col("DimDate", "Year", "Year")], Y: [mea("Amortization Outlook USD", "Amortization outlook")] },
-        objects: { ...seriesStyle([[mea("Amortization Outlook USD"), TEAL]]), ...dataLabels, ...noLegend, valueAxis: [{ properties: { show: lit(false), gridlineShow: lit(false) } }], categoryAxis: [{ properties: { innerPadding: lit(35) } }] },
+        type: "columnChart", id: "amortization_by_month", box: { x: X0, y: TOP + 246, w: 652, h: H - 246 }, title: "Amortization and impairment by month: actual and forecast",
+        roles: { Category: [col("DimDate", "Month Start", "Month")], Y: [mea("IGCS Amortization Actual USD", "Actual"), mea("Amortization Outlook USD", "Forecast")] },
+        sort: [{ field: col("DimDate", "Month Start"), direction: "Ascending" }],
+        objects: { ...seriesStyle([[mea("IGCS Amortization Actual USD"), TEAL], [mea("Amortization Outlook USD"), "#5FB3A9"]]), categoryAxis: [{ properties: { innerPadding: lit(25) } }], legend: [{ properties: { show: lit(true), position: lit("TopRight") } }] },
       },
       {
-        type: "tableEx", id: "assets", box: { x: X0 + 664, y: TOP + 248, w: 400, h: 236 }, title: "IGCS assets",
-        roles: { Values: [col("dim_asset", "portfolio_id", "Project"), col("dim_asset", "available_for_use", "Go-live"), col("dim_asset", "useful_life_months", "Life (months)"), col("dim_asset", "status", "Status")] },
+        type: "tableEx", id: "by_year", box: { x: X0 + 664, y: TOP, w: 400, h: 234 }, title: "By year, actual + forecast ($M)",
+        roles: { Values: [col("DimDate", "Year", "Year"), mea("EBITDA Effect of IGCS Outlook USD", "Capitalized"), mea("IGCS Amortization Outlook Total USD", "Amortization"), mea("EBIT Effect of IGCS Outlook USD", "EBIT effect"), mea("IGCS Net Book Value USD", "Book value")] },
+        filters: [{ table: "DimDate", column: "Year", values: [2025, 2026, 2027, 2028, 2029] }],
+        sort: [{ field: col("DimDate", "Year"), direction: "Ascending" }],
+        noFilterFrom: ["slicer_igcs_year"],
+        // No totals row: it would add flows (capitalized, amortization) to a balance (book value).
+        objects: { total: [{ properties: { totals: lit(false) } }] },
+        widths: { "DimDate.Year": 46, "_Measures.EBITDA Effect of IGCS Outlook USD": 76, "_Measures.IGCS Amortization Outlook Total USD": 80, "_Measures.EBIT Effect of IGCS Outlook USD": 76, "_Measures.IGCS Net Book Value USD": 72 },
+      },
+      {
+        type: "tableEx", id: "assets", box: { x: X0 + 664, y: TOP + 246, w: 400, h: H - 246 }, title: "IGCS assets (book value at year end, $M)",
+        roles: { Values: [col("dim_asset", "portfolio_id", "Project"), col("dim_asset", "available_for_use", "Go-live"), col("dim_asset", "useful_life_months", "Life"), col("dim_asset", "status", "Status (Nov 2026)"), mea("IGCS Net Book Value USD", "Book value")] },
         filters: [{ table: "dim_asset", column: "asset_type", values: ["IGCS"] }],
-        widths: { "dim_asset.portfolio_id": 72, "dim_asset.available_for_use": 64, "dim_asset.useful_life_months": 84, "dim_asset.status": 152 },
+        widths: { "dim_asset.portfolio_id": 64, "dim_asset.available_for_use": 56, "dim_asset.useful_life_months": 36, "dim_asset.status": 128, "_Measures.IGCS Net Book Value USD": 66 },
       },
     ],
   },
@@ -1280,9 +1293,11 @@ const PAGES: PageSpec[] = [
         { f: mea("Version Error %"), label: "Selected cycle: bias", note: "+ = forecast too high", role: "compare" },
       ]),
       {
-        type: "lineChart", id: "version_vs_actual", box: { x: X0, y: TOP, w: 526, h: H }, title: "Selected cycle against actuals (constant currency)",
+        // Columns side by side, month order (Kacper's change in Desktop, 2026-12-14).
+        type: "lineClusteredColumnComboChart", id: "version_vs_actual", box: { x: X0, y: TOP, w: 526, h: H }, title: "Selected cycle against actuals (constant currency)",
         roles: { Category: [col("DimDate", "Month Start", "Month")], Y: [mea("Version Actual USD", "Actual"), mea("Version Forecast Gross USD", "Forecast at lock")] },
-        objects: seriesStyle([[mea("Version Actual USD"), BLUE], [mea("Version Forecast Gross USD"), ORANGE, "dashed"]]),
+        sort: [{ field: col("DimDate", "Month Start"), direction: "Ascending" }],
+        objects: seriesStyle([[mea("Version Actual USD"), BLUE], [mea("Version Forecast Gross USD"), ORANGE]]),
       },
       {
         type: "pivotTable", id: "methods", box: { x: X0 + 538, y: TOP, w: 526, h: H }, title: "Statistical methods compared: WAPE (shaded = method in use)",
@@ -1314,9 +1329,9 @@ const PAGES: PageSpec[] = [
         roles: { Rows: [col("dim_entity", "name", "Entity")], Values: [mea("Source GL USD", "Source GL"), mea("Actuals USD", "Allocated actuals"), mea("Control Difference USD", "Difference")] },
       },
       {
-        type: "tableEx", id: "exceptions", box: { x: X0 + 452, y: TOP, w: 612, h: H }, title: "Reconciliation exceptions (highest variance first)",
-        roles: { Values: [col("fact_recon_exceptions", "entity", "Entity"), col("fact_recon_exceptions", "period", "Month"), col("fact_recon_exceptions", "issue", "Issue"), col("fact_recon_exceptions", "status", "Status"), col("fact_recon_exceptions", "variance_usd", "Variance USD"), col("fact_recon_exceptions", "note", "Note")] },
-        sort: [{ field: col("fact_recon_exceptions", "variance_usd"), direction: "Descending" }],
+        type: "tableEx", id: "exceptions", box: { x: X0 + 452, y: TOP, w: 612, h: H }, title: "Reconciliation exceptions by month",
+        roles: { Values: [col("fact_recon_exceptions", "entity", "Entity"), col("fact_recon_exceptions", "period", "Year-Month"), col("fact_recon_exceptions", "issue", "Issue"), col("fact_recon_exceptions", "status", "Status"), col("fact_recon_exceptions", "variance_usd", "Variance USD"), col("fact_recon_exceptions", "note", "Note")] },
+        sort: [{ field: col("fact_recon_exceptions", "period"), direction: "Ascending" }],
         widths: {
           "fact_recon_exceptions.entity": 48, "fact_recon_exceptions.period": 58, "fact_recon_exceptions.issue": 104, "fact_recon_exceptions.status": 92,
           "fact_recon_exceptions.variance_usd": 76, "fact_recon_exceptions.note": 206,

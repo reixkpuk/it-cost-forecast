@@ -51,7 +51,7 @@ table _Measures
 		formatString: 0.0%
 		displayFolder: Actuals and budget
 
-	measure 'Keys Pending Review' = CALCULATE ( COUNTROWS ( fact_recon_exceptions ), fact_recon_exceptions[status] = "pending_review" )
+	measure 'Keys Pending Review' = CALCULATE ( COUNTROWS ( fact_recon_exceptions ), fact_recon_exceptions[status] = "pending_review" ) + 0
 		formatString: #,0
 		displayFolder: Actuals and budget
 
@@ -143,6 +143,29 @@ table _Measures
 			    fact_pl_postings[account] IN { "6810", "6820" },
 			    fact_pl_postings[is_actual] = FALSE ()
 			)
+		formatString: \$#,0
+		displayFolder: Phase 2: IGCS and showback
+
+	/// IGCS outlook (IGCS page): actual months plus the plan of the forecast of record, which capitalizes the HR
+	/// system build until its go-live (Mar 2027) and amortizes every asset straight-line over its useful life. Each
+	/// month is in the data once, as actual or as plan, so the actual and forecast measures add up.
+	measure 'IGCS Amortization Actual USD' = [IGCS Amortization USD] + [IGCS Impairment USD]
+		formatString: \$#,0
+		displayFolder: Phase 2: IGCS and showback
+
+	measure 'IGCS Amortization Outlook Total USD' = CALCULATE ( SUM ( fact_pl_postings[amount_usd] ), fact_pl_postings[account] IN { "6810", "6820" } )
+		formatString: \$#,0
+		displayFolder: Phase 2: IGCS and showback
+
+	/// Closing net book value of IGCS assets at the last month in the selection (actual or plan).
+	measure 'IGCS Net Book Value USD' =
+			VAR _last = CALCULATE ( MAX ( fact_asset_rollforward[date] ), dim_asset[asset_type] = "IGCS" )
+			RETURN
+			    CALCULATE (
+			        SUM ( fact_asset_rollforward[closing_usd] ),
+			        dim_asset[asset_type] = "IGCS",
+			        fact_asset_rollforward[date] = _last
+			    )
 		formatString: \$#,0
 		displayFolder: Phase 2: IGCS and showback
 
@@ -564,7 +587,7 @@ table _Measures
 			IF (
 			    HASONEVALUE ( dim_scenario[scenario] ),
 			    CALCULATE ( SUM ( fact_scenario_bridge[ebitda_effect_usd] ), fact_scenario_bridge[step] = 0 )
-			)
+			) + 0
 		formatString: +\$#,0;-\$#,0;\$0
 		displayFolder: Milestone 2: scenarios and risks and opportunities
 
@@ -572,7 +595,7 @@ table _Measures
 			IF (
 			    HASONEVALUE ( dim_scenario[scenario] ),
 			    CALCULATE ( SUM ( fact_scenario_bridge[ebit_effect_usd] ), fact_scenario_bridge[step] = 0 )
-			)
+			) + 0
 		formatString: +\$#,0;-\$#,0;\$0
 		displayFolder: Milestone 2: scenarios and risks and opportunities
 

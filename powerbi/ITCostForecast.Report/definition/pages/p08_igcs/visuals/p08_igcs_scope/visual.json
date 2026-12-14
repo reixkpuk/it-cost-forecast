@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Cards: actuals 2026. Amortization outlook: the plan of the version of record from Dec 2026.",
+                    "value": "Actual months plus the plan of the version of record (from Dec 2026). Book value is at closing FX rates, so it includes FX.",
                     "textStyle": {
                       "fontSize": "9pt",
                       "color": "#566176"

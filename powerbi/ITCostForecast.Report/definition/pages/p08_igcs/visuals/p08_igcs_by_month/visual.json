@@ -4,13 +4,13 @@
   "position": {
     "x": 200,
     "y": 196,
-    "z": 44000,
+    "z": 45000,
     "width": 652,
-    "height": 480,
-    "tabOrder": 44000
+    "height": 234,
+    "tabOrder": 45000
   },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "columnChart",
     "query": {
       "queryState": {
         "Category": {
@@ -47,7 +47,7 @@
               },
               "queryRef": "_Measures.Capitalized USD",
               "nativeQueryRef": "Capitalized USD",
-              "displayName": "Capitalized"
+              "displayName": "Actual"
             },
             {
               "field": {
@@ -57,15 +57,33 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "IGCS Amortization USD"
+                  "Property": "Planned Capitalization USD"
                 }
               },
-              "queryRef": "_Measures.IGCS Amortization USD",
-              "nativeQueryRef": "IGCS Amortization USD",
-              "displayName": "Amortization"
+              "queryRef": "_Measures.Planned Capitalization USD",
+              "nativeQueryRef": "Planned Capitalization USD",
+              "displayName": "Forecast"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "DimDate"
+                  }
+                },
+                "Property": "Month Start"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "objects": {
@@ -95,7 +113,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0B7A70'"
+                      "Value": "'#5B8DEF'"
                     }
                   }
                 }
@@ -103,7 +121,7 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.IGCS Amortization USD"
+            "metadata": "_Measures.Planned Capitalization USD"
           }
         }
       ],
@@ -119,6 +137,26 @@
             }
           }
         }
+      ],
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'TopRight'"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -128,7 +166,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Capitalized and amortized by month, 2025-2026 (actuals)'"
+                  "Value": "'Capitalized by month: actual and forecast'"
                 }
               }
             }
@@ -148,7 +186,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Capitalized and amortized by month, 2025-2026 (actuals)'"
+                  "Value": "'Capitalized by month: actual and forecast'"
                 }
               }
             }
@@ -157,70 +195,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "p08_igcs_by_month_f1",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "DimDate"
-              }
-            },
-            "Property": "Year"
-          }
-        },
-        "type": "Categorical",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "t",
-              "Entity": "DimDate",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "t"
-                          }
-                        },
-                        "Property": "Year"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "2025L"
-                        }
-                      }
-                    ],
-                    [
-                      {
-                        "Literal": {
-                          "Value": "2026L"
-                        }
-                      }
-                    ]
-                  ]
-                }
-              }
-            }
-          ]
-        },
-        "howCreated": "User"
-      }
-    ]
   }
 }

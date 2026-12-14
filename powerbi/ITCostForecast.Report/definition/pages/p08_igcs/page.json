@@ -47,5 +47,12 @@
         }
       }
     ]
-  }
+  },
+  "visualInteractions": [
+    {
+      "source": "p08_igcs_slicer_igcs_year",
+      "target": "p08_igcs_by_year",
+      "type": "NoFilter"
+    }
+  ]
 }

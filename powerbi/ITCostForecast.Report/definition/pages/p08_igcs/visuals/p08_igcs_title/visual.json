@@ -5,7 +5,7 @@
     "x": 200,
     "y": 14,
     "z": 35000,
-    "width": 1052,
+    "width": 904,
     "height": 30,
     "tabOrder": 35000
   },
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Capitalized software (IGCS, IAS 38)",
+                    "value": "Capitalized software (IGCS, IAS 38): actual and forecast",
                     "textStyle": {
                       "fontSize": "16pt",
                       "color": "#172033",

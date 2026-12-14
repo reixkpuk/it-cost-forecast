@@ -1,6 +1,6 @@
 # Power BI report
 
-A ready-made report in **Power BI Desktop** (free, Windows): 14 pages, 38 tables, 148 measures. It is a Power BI project (`.pbip`), so the model, the measures and every page are already in the files. You open it and refresh. No Power BI Pro licence or work account is needed.
+A ready-made report in **Power BI Desktop** (free, Windows): 14 pages, 38 tables, 151 measures. It is a Power BI project (`.pbip`), so the model, the measures and every page are already in the files. You open it and refresh. No Power BI Pro licence or work account is needed.
 
 The report reads the CSV files in this repository's `data/` folder straight from GitHub, so after a refresh it shows the latest data that CI built.
 
@@ -38,7 +38,7 @@ These are the same numbers as the web app and the CSVs, rounded. If a page shows
 | Risks and opportunities | Version of record 318.9M, expected 317.8M, best case 313.4M, worst case 324.3M, net expected −1.1M |
 | Portfolio view | RTB 183.7M, CTB 99.4M, products 52.1M, CTB share 29.7%, all portfolios +18.5M over budget |
 | Actuals vs budget (2026) | Actuals YTD 271.4M, budget YTD 262.6M, variance +8.8M (+3.4%) |
-| IGCS capitalization (2026) | Capitalized 12.7M, amortization 15.3M, impairment 3.6M, net effect on EBIT −6.2M, 4.7% of IT cost capitalized |
+| IGCS capitalization (Year 2027, the default) | Capitalized 1.4M, all of it forecast (HR system build until its go-live in Mar 2027); amortization and impairment 21.8M; net effect on EBIT −20.4M; book value at the end of 2027 29.5M. By year: 2025 capitalized 25.6M, amortization 6.9M, EBIT +18.6M, book value 55.5M; 2026 13.5M (of which Dec forecast 0.8M), 20.5M, −7.0M, 49.9M; 2028 0.0M, 15.8M, −15.8M, 13.7M |
 | Showback (2026) | 277.6M shown back, 20,994 employees on average, 14,427 USD per employee a year |
 | Forecast accuracy (FC-2026-06) | Backtest error 2.8%, locked cycle error 2.7%, bias −0.6% |
 | Reconciliation | "Ties to source GL", unallocated 0.8M (0.1%), 80 keys pending review |
@@ -57,13 +57,15 @@ These are the same numbers as the web app and the CSVs, rounded. If a page shows
 | Risks and opportunities | What is not in the forecast yet, and how big could it be? |
 | Portfolio view | How does cost split between run, change and products, and which portfolios are over budget? |
 | Actuals vs budget | Where are we over or under budget this year, by region, portfolio type, IT function and account? |
-| IGCS capitalization (IAS 38) | What is capitalization doing to EBITDA and EBIT now, and what amortization is coming? |
+| IGCS capitalization (IAS 38) | What is capitalization doing to EBITDA and EBIT, actual and forecast, and what amortization and book value are coming year by year? |
 | Showback | Who consumes IT, and what does it cost per employee? |
 | Forecast accuracy | How far can we trust the forecast? |
 | Reconciliation | Can we trust these numbers? Do they tie to the source GL? |
 | Month and YTD (division detail) | For a division's finance manager: how did the month and the year to date go against budget, and where does the full year land, down to portfolio and account? |
 | Division overview | Which divisions carry the IT cost, and which are over budget? |
 | Monthly detail | Month by month, actual and forecast, by investment type, portfolio, IT function, cost center and account |
+
+**IGCS page.** Actual months plus the plan of the version of record: the plan capitalizes the HR system build (CTB-HRS) until its go-live in March 2027, then amortizes it over 60 months; assets in use keep amortizing straight-line. The **Year** slicer (default 2027) sets the cards, the monthly charts and the book value in the assets table; the by-year table always shows 2025 to 2029. Book value moves with FX as well, because assets are held in local currency, so a year's closing value is not exactly opening + capitalized − amortization in USD (FX: 2026 +1.3M, other years under 0.2M); the page says so. The assets table shows each asset's status at the last close (Nov 2026).
 
 **Division detail pages.** A division is a business unit of Example Inc. Its IT cost is each portfolio's cost times the division's share of that portfolio's allocation key (`fact_division_share`): the month's own shares for actual months, the last actual month's shares for forecast and budget months after it. Budget in actual months uses the same actual shares as the actuals, so a division's variance shows spend, not a shift in key volumes. Held shares do not follow trends after the last actual month (for example R&D's growing share of cloud use), so 2027 division splits are an approximation. These pages use gross IT cost (the budget basis, before IGCS capitalization); the Showback page uses the P&L basis, and the difference is exactly the IGCS postings (6900, 6810, 6820). With no division picked the pages show the company figures, and the divisions add up to the company total. The **Month** slicer lists closed months only (default: the latest); the **Month**, **Division** and **Investment type** slicers keep their choice across the pages that have them (Division on Month and YTD and Monthly detail; IT function and Year on Monthly detail only). Amounts are gross IT cost (the budget basis), the forecast is the version of record, and the matrices show $K.
 

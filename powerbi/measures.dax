@@ -36,7 +36,7 @@ CALCULATE ( [Actuals USD], fact_allocated[portfolio_id] = "UNALLOC" )
 Unallocated % = DIVIDE ( [Unallocated USD], [Actuals USD] )
 
 Keys Pending Review =
-CALCULATE ( COUNTROWS ( fact_recon_exceptions ), fact_recon_exceptions[status] = "pending_review" )
+CALCULATE ( COUNTROWS ( fact_recon_exceptions ), fact_recon_exceptions[status] = "pending_review" ) + 0
 
 Source GL USD = SUM ( fact_gl_source[amount_usd] )
 
@@ -108,6 +108,24 @@ CALCULATE (
     fact_pl_postings[account] IN { "6810", "6820" },
     fact_pl_postings[is_actual] = FALSE ()
 )
+
+// IGCS outlook (IGCS page): actual months plus the plan of the forecast of record, which capitalizes the
+// HR system build until its go-live (Mar 2027) and amortizes every asset straight-line over its useful life.
+// Each month is in the data once, as actual or as plan, so the actual and forecast measures add up.
+IGCS Amortization Actual USD = [IGCS Amortization USD] + [IGCS Impairment USD]
+
+IGCS Amortization Outlook Total USD =
+CALCULATE ( SUM ( fact_pl_postings[amount_usd] ), fact_pl_postings[account] IN { "6810", "6820" } )
+
+// Closing net book value of IGCS assets at the last month in the selection (actual or plan).
+IGCS Net Book Value USD =
+VAR _last = CALCULATE ( MAX ( fact_asset_rollforward[date] ), dim_asset[asset_type] = "IGCS" )
+RETURN
+    CALCULATE (
+        SUM ( fact_asset_rollforward[closing_usd] ),
+        dim_asset[asset_type] = "IGCS",
+        fact_asset_rollforward[date] = _last
+    )
 
 Showback USD = SUM ( fact_showback[amount_usd] )
 
@@ -456,13 +474,13 @@ Scenario EBITDA Effect Total USD =
 IF (
     HASONEVALUE ( dim_scenario[scenario] ),
     CALCULATE ( SUM ( fact_scenario_bridge[ebitda_effect_usd] ), fact_scenario_bridge[step] = 0 )
-)
+) + 0
 
 Scenario EBIT Effect Total USD =
 IF (
     HASONEVALUE ( dim_scenario[scenario] ),
     CALCULATE ( SUM ( fact_scenario_bridge[ebit_effect_usd] ), fact_scenario_bridge[step] = 0 )
-)
+) + 0
 
 // Risks and opportunities not in the forecast. Risks are positive cost, opportunities negative.
 Risks USD =

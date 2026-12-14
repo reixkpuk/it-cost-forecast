@@ -43,7 +43,7 @@
               },
               "queryRef": "fact_recon_exceptions.period",
               "nativeQueryRef": "period",
-              "displayName": "Month"
+              "displayName": "Year-Month"
             },
             {
               "field": {
@@ -118,10 +118,10 @@
                     "Entity": "fact_recon_exceptions"
                   }
                 },
-                "Property": "variance_usd"
+                "Property": "period"
               }
             },
-            "direction": "Descending"
+            "direction": "Ascending"
           }
         ],
         "isDefaultSort": false
@@ -248,7 +248,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Reconciliation exceptions (highest variance first)'"
+                  "Value": "'Reconciliation exceptions by month'"
                 }
               }
             }
@@ -268,7 +268,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Reconciliation exceptions (highest variance first)'"
+                  "Value": "'Reconciliation exceptions by month'"
                 }
               }
             }
