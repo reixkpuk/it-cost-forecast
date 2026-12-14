@@ -104,8 +104,8 @@ export function build(options: { write?: boolean } = {}) {
     ENTITIES.flatMap((e) => IT_FUNCTIONS.map((f) => [costCenterCode(e.id, f.code), e.id, f.code, f.name])));
   writeCsv(out("dim_portfolio.csv"), ["portfolio_id", "name", "type", "owner", "igcs_project", "active_from", "active_to", "available_for_use", "allocation_key", "note"],
     PORTFOLIOS.map((p) => [p.id, p.name, p.type, p.owner, p.igcs, p.activeFrom, p.activeTo ?? "", p.availableForUse ?? "", p.allocationKey, p.note]));
-  writeCsv(out("dim_asset.csv"), ["asset_id", "asset_type", "entity", "currency", "portfolio_id", "cost_center", "dev_start", "available_for_use", "useful_life_months", "status"],
-    assets.assets.map((a) => [a.assetId, a.assetType, a.entity, a.currency, a.portfolioId, a.costCenter, a.devStart, a.availableForUse, a.usefulLifeMonths, assetStatus(a, assets.rollforward)]));
+  writeCsv(out("dim_asset.csv"), ["asset_id", "asset_type", "entity", "currency", "portfolio_id", "project_id", "cost_center", "dev_start", "available_for_use", "useful_life_months", "status"],
+    assets.assets.map((a) => [a.assetId, a.assetType, a.entity, a.currency, a.portfolioId, a.projectId, a.costCenter, a.devStart, a.availableForUse, a.usefulLifeMonths, assetStatus(a, assets.rollforward)]));
   writeCsv(out("dim_business_unit.csv"), ["business_unit", "name"], BUSINESS_UNITS.map((b) => [b.id, b.name]));
   writeCsv(out("dim_period.csv"), ["period", "date", "year", "quarter", "month", "is_actual"],
     periodRange(FIRST_ACTUAL, OUTLOOK_END).map((p) => [p, `${p}-01`, yearOf(p), `Q${Math.ceil(monthOf(p) / 3)}`, monthOf(p), p <= LAST_ACTUAL]));

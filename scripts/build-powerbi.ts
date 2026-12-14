@@ -1248,9 +1248,9 @@ const PAGES: PageSpec[] = [
       },
       {
         type: "tableEx", id: "assets", box: { x: X0 + 664, y: TOP + 246, w: 400, h: H - 246 }, title: "IGCS assets (book value at year end, $M)",
-        roles: { Values: [col("dim_asset", "portfolio_id", "Project"), col("dim_asset", "available_for_use", "Go-live"), col("dim_asset", "useful_life_months", "Life"), col("dim_asset", "status", "Status (Nov 2026)"), mea("IGCS Net Book Value USD", "Book value")] },
+        roles: { Values: [col("dim_asset", "project_id", "Project"), col("dim_asset", "available_for_use", "Go-live"), col("dim_asset", "useful_life_months", "Life"), col("dim_asset", "status", "Status (Nov 2026)"), mea("IGCS Net Book Value USD", "Book value")] },
         filters: [{ table: "dim_asset", column: "asset_type", values: ["IGCS"] }],
-        widths: { "dim_asset.portfolio_id": 64, "dim_asset.available_for_use": 56, "dim_asset.useful_life_months": 36, "dim_asset.status": 128, "_Measures.IGCS Net Book Value USD": 66 },
+        widths: { "dim_asset.project_id": 72, "dim_asset.available_for_use": 56, "dim_asset.useful_life_months": 36, "dim_asset.status": 120, "_Measures.IGCS Net Book Value USD": 66 },
       },
     ],
   },

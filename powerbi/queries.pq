@@ -47,7 +47,7 @@ fnLoadCsv("control_totals.csv", {{"entity", type text}, {"period", type text}, {
 // ======== Phase 2 ========
 
 // ---- dim_asset ----
-fnLoadCsv("dim_asset.csv", {{"asset_id", type text}, {"asset_type", type text}, {"entity", type text}, {"currency", type text}, {"portfolio_id", type text}, {"cost_center", type text}, {"dev_start", type text}, {"available_for_use", type text}, {"useful_life_months", Int64.Type}, {"status", type text}})
+fnLoadCsv("dim_asset.csv", {{"asset_id", type text}, {"asset_type", type text}, {"entity", type text}, {"currency", type text}, {"portfolio_id", type text}, {"project_id", type text}, {"cost_center", type text}, {"dev_start", type text}, {"available_for_use", type text}, {"useful_life_months", Int64.Type}, {"status", type text}})
 
 // ---- dim_business_unit ----
 fnLoadCsv("dim_business_unit.csv", {{"business_unit", type text}, {"name", type text}})

@@ -27,9 +27,9 @@ export function Kpis() {
             Volumes after {monthLabel(LAST_ACTUAL)} follow the forecast's own planning assumptions.
           </p>
           <p className="muted small">
-            The FY{y1} IGCS figures reflect the asset register: capitalization falls to $1.4M because no new IGCS project is planned beyond
-            the forecast horizon yet, so the capitalization rate drops and amortization per dollar capitalized jumps. Read them as "no approved
-            pipeline", not as a trend.
+            The FY{y1} IGCS figures include the pipeline approved at the November close (Customer Portal release 2, Mobile App 2.0 and an
+            HR analytics module), capitalized until their go-live in January 2028. The forecast holds no projects after that, so later years
+            show amortization only.
           </p>
         </div>
         <div className="card-actions">

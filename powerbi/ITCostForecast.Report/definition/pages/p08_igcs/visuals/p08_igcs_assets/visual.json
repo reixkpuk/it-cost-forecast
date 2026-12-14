@@ -23,11 +23,11 @@
                       "Entity": "dim_asset"
                     }
                   },
-                  "Property": "portfolio_id"
+                  "Property": "project_id"
                 }
               },
-              "queryRef": "dim_asset.portfolio_id",
-              "nativeQueryRef": "portfolio_id",
+              "queryRef": "dim_asset.project_id",
+              "nativeQueryRef": "project_id",
               "displayName": "Project"
             },
             {
@@ -124,13 +124,13 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "64D"
+                  "Value": "72D"
                 }
               }
             }
           },
           "selector": {
-            "metadata": "dim_asset.portfolio_id"
+            "metadata": "dim_asset.project_id"
           }
         },
         {
@@ -166,7 +166,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "128D"
+                  "Value": "120D"
                 }
               }
             }
