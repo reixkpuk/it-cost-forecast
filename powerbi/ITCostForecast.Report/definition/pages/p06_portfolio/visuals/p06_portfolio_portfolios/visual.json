@@ -3,10 +3,10 @@
   "name": "p06_portfolio_portfolios",
   "position": {
     "x": 612,
-    "y": 380,
+    "y": 364,
     "z": 42000,
     "width": 652,
-    "height": 296,
+    "height": 312,
     "tabOrder": 42000
   },
   "visual": {
@@ -203,6 +203,17 @@
             ],
             "metadata": "_Measures.Movement vs Compare USD"
           }
+        },
+        {
+          "properties": {
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
         }
       ],
       "grid": [
@@ -211,7 +222,7 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "2D"
+                  "Value": "1D"
                 }
               }
             }

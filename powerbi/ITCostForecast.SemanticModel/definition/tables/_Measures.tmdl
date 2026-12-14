@@ -391,6 +391,12 @@ table _Measures
 		formatString: +\$#,0;-\$#,0;\$0
 		displayFolder: Forecast cycles
 
+	/// Top of the walk's value axis: the increases added up, plus 20%, so the labels above the tallest bar fit.
+	/// Presentation only.
+	measure 'Walk Axis End USD' = 1.2 * SUMX ( ALL ( walk_step ), MAX ( 0, [Walk Value USD] ) )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Forecast cycles
+
 	/// ---- Forecast range and accuracy ---- P10-P90 band of the gross forecast of record, from a backtest of the
 	/// whole forecast at 12 past cutoffs. Per month it is the empirical band. Summed over several months it assumes
 	/// errors move together (in the backtest they are mostly a shared bias), so a full-year range is on the wide

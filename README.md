@@ -173,6 +173,7 @@ npm test              # property tests: allocated totals always equal the source
 npm run build:data    # writes the star-schema CSVs to data/; fails if controls, showback or locked versions break
 npm run lock:versions # records the hash of each forecast version (only for a deliberate, explained change)
 npm run build:powerbi # writes the Power BI project (model and pages) from powerbi/queries.pq and measures.dax
+npm run render:powerbi-backgrounds # renders the page backgrounds (powerbi/backgrounds/) to PNG; needs Playwright
 npm run dev:web       # the web app on a local dev server
 npm run build:web     # static build of the web app in web/dist (relative paths, works from any folder)
 npm run preview:web   # serves the static build locally
@@ -208,13 +209,13 @@ GitHub Actions (`.github/workflows/build-data.yml`) runs the type check and the 
 
 ## Power BI
 
-Open `powerbi/ITCostForecast.pbip` in the free Power BI Desktop and choose **Refresh**: the model, 114 measures and 11 pages are already in the files. A **Forecast cycle** slicer picks any locked monthly cycle (default: the version of record) and a **Compare to** slicer sets the comparison (previous cycle, budget or any cycle); the Forecast cycles page walks the change into actual months, business change at constant rates and FX. The data comes from the CSVs in `data/` on GitHub (`main`), so a change shows in the report after it is pushed and CI has rebuilt the data. See [`powerbi/GUIDE.md`](powerbi/GUIDE.md) for the steps and the numbers each page should show.
+Open `powerbi/ITCostForecast.pbip` in the free Power BI Desktop and choose **Refresh**: the model, 116 measures and 11 pages are already in the files. A **Forecast cycle** slicer picks any locked monthly cycle (default: the version of record) and a **Compare to** slicer sets the comparison (previous cycle, budget or any cycle); the Forecast cycles page walks the change into actual months, business change at constant rates and FX. The data comes from the CSVs in `data/` on GitHub (`main`), so a change shows in the report after it is pushed and CI has rebuilt the data. See [`powerbi/GUIDE.md`](powerbi/GUIDE.md) for the steps and the numbers each page should show.
 
 Screenshots of all 11 pages (forecast cycle FC-2026-11, compared with the previous cycle, FY2027) are in [`powerbi/screenshots/`](powerbi/screenshots/), for example the executive summary:
 
 ![Power BI executive summary](powerbi/screenshots/01-summary.png)
 
-The project is generated from `powerbi/queries.pq` and `powerbi/measures.dax` by `npm run build:powerbi`, and `test/powerbi.test.ts` keeps the committed files in step with the generator.
+The project is generated from `powerbi/queries.pq` and `powerbi/measures.dax` by `npm run build:powerbi`, and `test/powerbi.test.ts` keeps the committed files in step with the generator. Its look (navigation rail, cards, icons) comes from one generated background per page in `powerbi/backgrounds/`, rendered to PNG by `npm run render:powerbi-backgrounds`.
 
 ## Project structure
 

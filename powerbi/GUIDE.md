@@ -1,6 +1,6 @@
 # Power BI report
 
-A ready-made report in **Power BI Desktop** (free, Windows): 11 pages, 36 tables, 114 measures. It is a Power BI project (`.pbip`), so the model, the measures and every page are already in the files. You open it and refresh. No Power BI Pro licence or work account is needed.
+A ready-made report in **Power BI Desktop** (free, Windows): 11 pages, 36 tables, 116 measures. It is a Power BI project (`.pbip`), so the model, the measures and every page are already in the files. You open it and refresh. No Power BI Pro licence or work account is needed.
 
 The report reads the CSV files in this repository's `data/` folder straight from GitHub, so after a refresh it shows the latest data that CI built.
 
@@ -78,7 +78,8 @@ The report is generated, so it always matches the data and the measures:
 - `queries.pq` (Power Query) defines the tables and their column types. Each query reads one CSV.
 - `measures.dax` holds every measure, grouped and commented. A `// format:` line above a measure sets its format string.
 - `scripts/build-powerbi.ts` turns both into the semantic model (TMDL) and the report pages (PBIR): `npm run build:powerbi`. It also adds the small selection tables (compare_version, message_line, walk_step, gap_step, mix_basis), the constant-currency column and the date table. It checks that every column exists in its CSV, that every measure, relationship and visual field exists, that no visual leaves the page and that card labels are short enough for one line.
-- `test/powerbi.test.ts` fails if the committed project differs from what the generator produces.
+- The look comes from the generator too: a theme (palette, type scale, one table style, no visual headers) and one background image per page that draws the navigation rail with icons and groups, the white cards with their shadows, the KPI stripes and the context strip. The generator writes each background as SVG to `powerbi/backgrounds/`; `npm run render:powerbi-backgrounds` renders them to 2560 x 1440 PNGs with Playwright (Chromium) and records their hashes in `powerbi/backgrounds/manifest.json`. The PNG sits on each page as an image visual under everything else, so the cards line up with the text on screen and in the PDF export. After a layout change run `npm run render:powerbi-backgrounds && npm run build:powerbi`.
+- `test/powerbi.test.ts` fails if the committed project differs from what the generator produces, or if a background PNG was rendered from an older layout.
 
 The files were checked against Microsoft's published JSON schemas for Power BI projects, loaded with Microsoft's own TMDL parser (Analysis Services client library), and opened and refreshed in Power BI Desktop page by page.
 
@@ -88,6 +89,10 @@ Lessons from Power BI Desktop that the generator follows:
 - DAX variables start with `_`: names such as `top` or `status` are refused.
 - A query that merges two web sources makes Power BI ask for privacy levels, so the constant-currency amount is a DAX calculated column instead of a merge.
 - Filter slicers that should start with everything allow several values; a single-select dropdown without a default selects its first item.
+- A page background image does not line up with the visuals (on screen or in the PDF), so the background is an image visual at the bottom of the page.
+- Table column widths are only kept with auto-size off, and only without a horizontal scrollbar when they leave about 48 px of the visual's width; the generator scales them to fit.
+- Button text sits low in the button, so the navigation labels are textboxes under transparent page-navigation buttons (Ctrl+click in Desktop, click in reading view).
+- The visual title is turned off on textboxes: the theme's title setting otherwise reserves a row above the text.
 
 If you change the report in Power BI Desktop, save your own copy as a `.pbix`. Changes saved into the `.pbip` folders are overwritten the next time the generator runs.
 

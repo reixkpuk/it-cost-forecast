@@ -606,7 +606,11 @@ const labelledBars = (margin: number) => ({
 });
 
 // Waterfalls of cost: an increase is bad (red), a decrease good (green). No legend: the colours explain themselves.
-const costWaterfall = { sentimentColors: [{ properties: { increaseFill: color(RED), decreaseFill: color(GREEN), totalFill: color(NAVY) } }], ...dataLabels, ...noLegend };
+const costWaterfall = {
+  sentimentColors: [{ properties: { increaseFill: color(RED), decreaseFill: color(GREEN), totalFill: color(NAVY) } }],
+  labels: [{ properties: { ...LABEL_STYLE, labelPosition: lit("OutsideEnd") } }],
+  ...noLegend,
+};
 
 const FOOTNOTE = "Example Inc is an imagined company: all data is generated.  Amounts in USD, $M = millions.  Gross IT cost = before capitalizing internal software (IGCS), the budget basis.";
 
@@ -860,7 +864,7 @@ const PAGES: PageSpec[] = [
         },
       },
       {
-        type: "waterfallChart", id: "gap_closure", box: { x: X0, y: 348, w: 346, h: BOTTOM - 348 }, title: mea("Title Gap Closure"),
+        type: "waterfallChart", id: "gap_closure", box: { x: X0, y: 348, w: 346, h: BOTTOM - 348 }, title: mea("Title Gap Closure"), container: { title: { titleWrap: lit(true) } },
         roles: { Category: [col("gap_step", "step", "Step")], Y: [mea("Gap Step Value USD", "Effect on the gap")] },
         sort: [{ field: col("gap_step", "step"), direction: "Ascending" }],
         objects: { ...costWaterfall, categoryAxis: [{ properties: { fontSize: lit(8) } }] },
@@ -873,7 +877,7 @@ const PAGES: PageSpec[] = [
         objects: { ...barColorBy("Gap Color"), ...labelledBars(50) },
       },
       {
-        type: "lineChart", id: "evolution", box: { x: X0 + 716, y: 348, w: 348, h: BOTTOM - 348 }, title: mea("Title Evolution"),
+        type: "lineChart", id: "evolution", box: { x: X0 + 716, y: 348, w: 348, h: BOTTOM - 348 }, title: mea("Title Evolution"), container: { title: { titleWrap: lit(true) } },
         roles: { Category: [col("dim_forecast_version", "cycle_label", "Cycle")], Y: [mea("Outlook Gross USD", "Outlook"), mea("Budget USD", "Budget")] },
         sort: [{ field: col("dim_forecast_version", "cycle_label"), direction: "Ascending" }],
         noFilterFrom: ["slicer_cycle"],
@@ -938,7 +942,11 @@ const PAGES: PageSpec[] = [
         type: "waterfallChart", id: "walk", box: { x: X0, y: TOP, w: 760, h: 236 }, title: mea("Title Walk"),
         roles: { Category: [col("walk_step", "step", "Step")], Y: [mea("Walk Value USD", "Change")] },
         sort: [{ field: col("walk_step", "step"), direction: "Ascending" }],
-        objects: { ...costWaterfall, categoryAxis: [{ properties: { fontSize: lit(8) } }] },
+        objects: {
+          ...costWaterfall,
+          categoryAxis: [{ properties: { fontSize: lit(8) } }],
+          valueAxis: [{ properties: { end: { expr: fieldExpr(mea("Walk Axis End USD")) } } }],
+        },
       },
       {
         type: "clusteredBarChart", id: "by_portfolio", box: { x: X0 + 772, y: TOP, w: 292, h: H }, title: "Change by portfolio",
@@ -947,7 +955,7 @@ const PAGES: PageSpec[] = [
         objects: { ...barColorBy("Movement Color"), ...labelledBars(55) },
       },
       {
-        type: "lineChart", id: "evolution", box: { x: X0, y: TOP + 248, w: 352, h: H - 248 }, title: mea("Title Evolution"),
+        type: "lineChart", id: "evolution", box: { x: X0, y: TOP + 248, w: 352, h: H - 248 }, title: mea("Title Evolution"), container: { title: { titleWrap: lit(true) } },
         roles: { Category: [col("dim_forecast_version", "cycle_label", "Cycle")], Y: [mea("Outlook Gross USD", "Outlook"), mea("Budget USD", "Budget")] },
         sort: [{ field: col("dim_forecast_version", "cycle_label"), direction: "Ascending" }],
         noFilterFrom: ["slicer_cycle"],
@@ -989,18 +997,18 @@ const PAGES: PageSpec[] = [
         { f: mea("Scenario Gross vs Budget USD"), label: "Gross IT cost vs budget", note: "+ = above budget", role: "budget" },
       ]),
       {
-        type: "waterfallChart", id: "bridge", box: { x: X0, y: TOP, w: 526, h: 252 }, title: "EBITDA bridge from the Base, by driver (+ = profit up)",
+        type: "waterfallChart", id: "bridge", box: { x: X0, y: TOP, w: 526, h: 224 }, title: "EBITDA bridge from the Base, by driver (+ = profit up)",
         roles: { Category: [col("fact_scenario_bridge", "step_label", "Driver")], Y: [mea("Scenario EBITDA Effect USD", "EBITDA effect")] },
         sort: [{ field: col("fact_scenario_bridge", "step_label"), direction: "Ascending" }],
         objects: { sentimentColors: [{ properties: { increaseFill: color(GREEN), decreaseFill: color(RED), totalFill: color(NAVY) } }], ...dataLabels, ...noLegend },
       },
       {
-        type: "lineChart", id: "by_month", box: { x: X0 + 538, y: TOP, w: 526, h: 252 }, title: "IT cost in EBITDA by month: scenario against the Base",
+        type: "lineChart", id: "by_month", box: { x: X0 + 538, y: TOP, w: 526, h: 224 }, title: "IT cost in EBITDA by month: scenario against the Base",
         roles: { Category: [col("DimDate", "Month Start", "Month")], Y: [mea("Base IT Cost in EBITDA USD", "Base"), mea("Scenario IT Cost in EBITDA USD", "Scenario")] },
         objects: seriesStyle([[mea("Base IT Cost in EBITDA USD"), GRAY, "dashed"], [mea("Scenario IT Cost in EBITDA USD"), BLUE]]),
       },
       {
-        type: "tableEx", id: "all_scenarios", box: { x: X0, y: TOP + 264, w: CW, h: H - 264 }, title: "All scenarios side by side",
+        type: "tableEx", id: "all_scenarios", box: { x: X0, y: TOP + 236, w: CW, h: H - 236 }, title: "All scenarios side by side",
         roles: {
           Values: [
             col("dim_scenario", "name", "Scenario"), mea("Scenario IT Cost in EBITDA USD", "IT cost in EBITDA"), mea("Scenario vs Base USD", "Gross vs Base"),
@@ -1071,20 +1079,22 @@ const PAGES: PageSpec[] = [
         objects: { ...barColorBy("Gap Color"), ...labelledBars(45) },
       },
       {
-        type: "hundredPercentStackedBarChart", id: "mix", box: { x: X0 + 412, y: TOP, w: 652, h: 172 }, title: "Run, change and product mix (excluding unallocated)",
+        type: "hundredPercentStackedBarChart", id: "mix", box: { x: X0 + 412, y: TOP, w: 652, h: 156 }, title: "Run, change and product mix (excluding unallocated)",
         roles: { Category: [col("mix_basis", "basis", "Basis")], Series: [col("dim_portfolio", "type", "Portfolio type")], Y: [mea("Mix Value USD", "Cost")] },
         sort: [{ field: col("mix_basis", "basis"), direction: "Ascending" }],
         filters: [{ table: "dim_portfolio", column: "type", values: ["Unallocated"], exclude: true }],
         noFilterFrom: ["slicer_year"],
         objects: {
           dataPoint: [["RTB", NAVY], ["CTB", BLUE], ["Product", TEAL]].map(([v, hex]) => seriesValueColor(col("dim_portfolio", "type"), v!, hex!)),
-          labels: [{ properties: { show: lit(true), color: color("#FFFFFF"), fontSize: lit(8), labelPrecision: lit(0) } }],
+          labels: [{ properties: { show: lit(true), color: color("#FFFFFF"), fontSize: lit(8), labelPrecision: lit(1) } }],
           valueAxis: [{ properties: { show: lit(false), gridlineShow: lit(false) } }],
-          categoryAxis: [{ properties: { innerPadding: lit(20) } }],
+          categoryAxis: [{ properties: { innerPadding: lit(10) } }],
+          // Legend on the right: on top it takes the height the four bars need.
+          legend: [{ properties: { position: lit("Right") } }],
         },
       },
       {
-        type: "tableEx", id: "portfolios", box: { x: X0 + 412, y: TOP + 184, w: 652, h: H - 184 }, title: "Portfolios: outlook, budget and change",
+        type: "tableEx", id: "portfolios", box: { x: X0 + 412, y: TOP + 168, w: 652, h: H - 168 }, title: "Portfolios: outlook, budget and change",
         roles: {
           Values: [
             col("dim_portfolio", "name", "Portfolio"), col("dim_portfolio", "type", "Type"), col("dim_portfolio", "owner", "Owner"),
@@ -1096,7 +1106,10 @@ const PAGES: PageSpec[] = [
           "dim_portfolio.name": 150, "dim_portfolio.type": 56, "dim_portfolio.owner": 150, "_Measures.Outlook Gross USD": 62, "_Measures.Budget USD": 62,
           "_Measures.Outlook vs Budget USD": 72, "_Measures.Movement vs Compare USD": 70,
         },
-        objects: { values: [fontColorBy(mea("Outlook vs Budget USD"), "Gap Color"), fontColorBy(mea("Movement vs Compare USD"), "Movement Color")], grid: [{ properties: { rowPadding: lit(2) } }] },
+        objects: {
+          values: [fontColorBy(mea("Outlook vs Budget USD"), "Gap Color"), fontColorBy(mea("Movement vs Compare USD"), "Movement Color"), { properties: { wordWrap: lit(false) } }],
+          grid: [{ properties: { rowPadding: lit(1) } }],
+        },
       },
     ],
   },
@@ -1127,12 +1140,12 @@ const PAGES: PageSpec[] = [
         objects: { ...barColorBy("Variance Color"), ...dataLabels, ...noLegend, valueAxis: [{ properties: { show: lit(false), gridlineShow: lit(false) } }], categoryAxis: [{ properties: { innerPadding: lit(30) } }] },
       },
       {
-        type: "pivotTable", id: "by_function", box: { x: X0 + 538, y: TOP, w: 526, h: 196 }, title: "By IT function (expand for P&L group)",
+        type: "pivotTable", id: "by_function", box: { x: X0 + 538, y: TOP, w: 526, h: 232 }, title: "By IT function (expand for P&L group)",
         roles: { Rows: [col("dim_cost_center", "it_function", "IT function"), col("dim_account", "pl_group", "P&L group")], Values: [mea("Actuals USD", "Actuals"), mea("Budget to Date USD", "Budget"), mea("Variance USD", "Variance"), mea("Variance %", "Variance %")] },
         objects: { values: [fontColorBy(mea("Variance USD"), "Variance Color"), fontColorBy(mea("Variance %"), "Variance Color")], grid: [{ properties: { rowPadding: lit(2) } }] },
       },
       {
-        type: "clusteredBarChart", id: "variance_by_account", box: { x: X0 + 538, y: TOP + 208, w: 526, h: H - 208 }, title: "Where the variance comes from: by account, year to date",
+        type: "clusteredBarChart", id: "variance_by_account", box: { x: X0 + 538, y: TOP + 244, w: 526, h: H - 244 }, title: "Where the variance comes from: by account, year to date",
         roles: { Category: [col("dim_account", "name", "Account")], Y: [mea("Variance USD", "Variance")] },
         sort: [{ field: mea("Variance USD"), direction: "Descending" }],
         objects: { ...barColorBy("Variance Color"), ...labelledBars(40) },
@@ -1246,7 +1259,7 @@ const PAGES: PageSpec[] = [
         roles: { Rows: [col("dim_entity", "name", "Entity")], Values: [mea("Source GL USD", "Source GL"), mea("Actuals USD", "Allocated actuals"), mea("Control Difference USD", "Difference")] },
       },
       {
-        type: "tableEx", id: "exceptions", box: { x: X0 + 452, y: TOP, w: 612, h: H }, title: "Reconciliation exceptions (largest first)",
+        type: "tableEx", id: "exceptions", box: { x: X0 + 452, y: TOP, w: 612, h: H }, title: "Reconciliation exceptions (highest variance first)",
         roles: { Values: [col("fact_recon_exceptions", "entity", "Entity"), col("fact_recon_exceptions", "period", "Month"), col("fact_recon_exceptions", "issue", "Issue"), col("fact_recon_exceptions", "status", "Status"), col("fact_recon_exceptions", "variance_usd", "Variance USD"), col("fact_recon_exceptions", "note", "Note")] },
         sort: [{ field: col("fact_recon_exceptions", "variance_usd"), direction: "Descending" }],
         widths: {

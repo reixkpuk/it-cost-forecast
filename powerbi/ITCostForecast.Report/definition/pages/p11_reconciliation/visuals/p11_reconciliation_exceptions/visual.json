@@ -248,7 +248,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Reconciliation exceptions (largest first)'"
+                  "Value": "'Reconciliation exceptions (highest variance first)'"
                 }
               }
             }
@@ -268,7 +268,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Reconciliation exceptions (largest first)'"
+                  "Value": "'Reconciliation exceptions (highest variance first)'"
                 }
               }
             }
