@@ -244,7 +244,7 @@ in
       { name: "sort", type: "Int64.Type", hidden: true },
     ],
     m: `let
-    Periods = fnLoadCsv("dim_period.csv", {{"date", type date}, {"is_actual", type logical}}),
+    Periods = Table.SelectColumns(fnLoadCsv("dim_period.csv", {{"date", type date}, {"is_actual", type logical}}), {"date", "is_actual"}),
     Closed = Table.SelectRows(Periods, each [is_actual] = true and [date] >= #date(2024, 1, 1)),
     Sorted = Table.Sort(Closed, {{"date", Order.Descending}}),
     Labeled = Table.AddColumn(Sorted, "month", each Date.ToText([date], "MMM yyyy", "en-US"), type text),
