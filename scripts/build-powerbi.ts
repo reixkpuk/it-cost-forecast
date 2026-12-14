@@ -1140,7 +1140,7 @@ const PAGES: PageSpec[] = [
         filters: [{ table: "dim_portfolio", column: "type", values: ["Unallocated"], exclude: true }],
         noFilterFrom: ["slicer_year"],
         objects: {
-          dataPoint: [["RTB", NAVY], ["CTB", BLUE], ["Product", TEAL]].map(([v, hex]) => seriesValueColor(col("dim_portfolio", "type"), v!, hex!)),
+          dataPoint: [["RTB", NAVY], ["CTB", BLUE], ["Product", TEAL], ["Unallocated", "#AEB8C7"]].map(([v, hex]) => seriesValueColor(col("dim_portfolio", "type"), v!, hex!)),
           labels: [{ properties: { show: lit(true), color: color("#FFFFFF"), fontSize: lit(8), labelPrecision: lit(1) } }],
           valueAxis: [{ properties: { show: lit(false), gridlineShow: lit(false) } }],
           categoryAxis: [{ properties: { innerPadding: lit(10) } }],
@@ -1346,7 +1346,7 @@ const PAGES: PageSpec[] = [
         type: "lineChart", id: "trend", box: { x: X0, y: TOP, w: CW, h: 176 }, title: mea("Title Month Trend"),
         roles: { Category: [col("DimDate", "Month Start", "Month")], Y: [mea("Trend Actual USD", "Actual"), mea("Trend Forecast USD", "Forecast"), mea("Trend Budget USD", "Budget")] },
         objects: {
-          ...seriesStyle([[mea("Trend Actual USD"), BLUE], [mea("Trend Forecast USD"), LIGHT_BLUE, "dashed"], [mea("Trend Budget USD"), GRAY, "dotted"]]),
+          ...seriesStyle([[mea("Trend Actual USD"), BLUE], [mea("Trend Forecast USD"), LIGHT_BLUE, "dashed"], [mea("Trend Budget USD"), GRAY, "dashed"]]),
           legend: [{ properties: { show: lit(true), position: lit("TopRight") } }],
         },
       },
@@ -1383,12 +1383,12 @@ const PAGES: PageSpec[] = [
         { f: mea("FY Outlook vs Budget USD"), label: "Full year vs budget", note: "+ = overspend", role: "budget", colorBy: "FY Color" },
       ]),
       {
-        type: "tableEx", id: "divisions", box: { x: X0, y: TOP, w: CW, h: 228 }, title: mea("Title Division Table"),
+        type: "tableEx", id: "divisions", box: { x: X0, y: TOP, w: CW, h: 262 }, title: mea("Title Division Table"),
         roles: {
           Values: [
             col("dim_business_unit", "name", "Division"), mea("YTD Actual USD", "YTD actual"), mea("YTD Budget USD", "YTD budget"), mea("YTD vs Budget USD", "YTD vs budget"),
-            mea("YTD vs Budget %", "YTD vs budget %"), mea("FY Outlook USD", "FY outlook"), mea("FY Budget USD", "FY budget"), mea("FY Outlook vs Budget USD", "FY vs budget"),
-            mea("FY Outlook vs Budget %", "FY vs budget %"),
+            mea("YTD vs Budget %", "YTD %"), mea("FY Outlook USD", "FY outlook"), mea("FY Budget USD", "FY budget"), mea("FY Outlook vs Budget USD", "FY vs budget"),
+            mea("FY Outlook vs Budget %", "FY %"),
           ],
         },
         sort: [{ field: mea("FY Outlook USD"), direction: "Descending" }],
@@ -1398,21 +1398,23 @@ const PAGES: PageSpec[] = [
         },
         objects: {
           values: [fontColorBy(mea("YTD vs Budget USD"), "YTD Color"), fontColorBy(mea("YTD vs Budget %"), "YTD Color"), fontColorBy(mea("FY Outlook vs Budget USD"), "FY Color"), fontColorBy(mea("FY Outlook vs Budget %"), "FY Color")],
-          grid: [{ properties: { rowPadding: lit(4) } }],
+          grid: [{ properties: { rowPadding: lit(2) } }],
         },
       },
       {
-        type: "barChart", id: "mix", box: { x: X0, y: TOP + 240, w: 520, h: H - 240 }, title: mea("Title Division Mix"),
+        type: "barChart", id: "mix", box: { x: X0, y: TOP + 274, w: 520, h: H - 274 }, title: mea("Title Division Mix"),
         roles: { Category: [col("dim_business_unit", "name", "Division")], Series: [col("dim_portfolio", "type", "Investment type")], Y: [mea("FY Outlook USD", "Full-year outlook")] },
         sort: [{ field: mea("FY Outlook USD"), direction: "Descending" }],
         objects: {
-          dataPoint: [["RTB", NAVY], ["CTB", BLUE], ["Product", TEAL], ["Unallocated", "#AEB8C7"]].map(([v, hex]) => seriesValueColor(col("dim_portfolio", "type"), v!, hex!)),
+          dataPoint: [["RTB", NAVY], ["CTB", BLUE], ["Product", TEAL]].map(([v, hex]) => seriesValueColor(col("dim_portfolio", "type"), v!, hex!)),
           valueAxis: [{ properties: { show: lit(false), gridlineShow: lit(false) } }],
-          legend: [{ properties: { show: lit(true), position: lit("Top") } }],
+          // Seven divisions without a scrollbar: thin gaps between the bars, legend on the right.
+          categoryAxis: [{ properties: { innerPadding: lit(12) } }],
+          legend: [{ properties: { show: lit(true), position: lit("Right") } }],
         },
       },
       {
-        type: "clusteredBarChart", id: "gap", box: { x: X0 + 532, y: TOP + 240, w: 532, h: H - 240 }, title: mea("Title Division Gap"),
+        type: "clusteredBarChart", id: "gap", box: { x: X0 + 532, y: TOP + 274, w: 532, h: H - 274 }, title: mea("Title Division Gap"),
         roles: { Category: [col("dim_business_unit", "name", "Division")], Y: [mea("YTD vs Budget USD", "YTD vs budget")] },
         sort: [{ field: mea("YTD vs Budget USD"), direction: "Descending" }],
         objects: { ...barColorBy("YTD Color"), ...labelledBars(40) },
@@ -1456,8 +1458,16 @@ function visualName(pageId: string, v: VisualSpec, i: number) {
 }
 
 function visualJson(name: string, z: number, v: VisualSpec) {
+  // Power BI refuses a query with two fields of the same native name (dim_portfolio.name and dim_account.name):
+  // number the second one.
+  const seen = new Map<string, number>();
+  const unique = (p: ReturnType<typeof projection>) => {
+    const n = (seen.get(p.nativeQueryRef) ?? 0) + 1;
+    seen.set(p.nativeQueryRef, n);
+    return n === 1 ? p : { ...p, nativeQueryRef: `${p.nativeQueryRef}${n}` };
+  };
   const queryState = v.roles
-    ? Object.fromEntries(Object.entries(v.roles).map(([role, fields]) => [role, { projections: fields.map(projection) }]))
+    ? Object.fromEntries(Object.entries(v.roles).map(([role, fields]) => [role, { projections: fields.map(projection).map(unique) }]))
     : undefined;
   const sortDefinition = v.sort
     ? { sort: v.sort.map((s) => ({ field: fieldExpr(s.field), direction: s.direction })), isDefaultSort: false }

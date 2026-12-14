@@ -970,7 +970,16 @@ table _Measures
 		formatString: \$#,0
 		displayFolder: Division detail
 
-	measure 'Trend Forecast USD' = IF ( MAX ( DimDate[Year] ) = YEAR ( [Selected Month] ), [Forecast Div USD] )
+	/// The forecast line starts at the last actual month (its actual value), so it joins the actual line.
+	measure 'Trend Forecast USD' =
+			IF (
+			    MAX ( DimDate[Year] ) = YEAR ( [Selected Month] ),
+			    IF (
+			        MAX ( DimDate[Month Start] ) = CALCULATE ( MAX ( DimDate[Month Start] ), REMOVEFILTERS ( DimDate ), DimDate[IsActual] = TRUE () ),
+			        [Actuals Div USD],
+			        [Forecast Div USD]
+			    )
+			)
 		formatString: \$#,0
 		displayFolder: Division detail
 

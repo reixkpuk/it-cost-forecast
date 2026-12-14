@@ -11,7 +11,7 @@
 <rect x="469" y="96" width="257" height="88" rx="10" fill="#FFFFFF" stroke="#DDE2EA" filter="url(#shadow)"/><rect x="479" y="96" width="237" height="3" rx="1.5" fill="#6B7280"/>
 <rect x="738" y="96" width="257" height="88" rx="10" fill="#FFFFFF" stroke="#DDE2EA" filter="url(#shadow)"/><rect x="748" y="96" width="237" height="3" rx="1.5" fill="#1D5FD1"/>
 <rect x="1007" y="96" width="257" height="88" rx="10" fill="#FFFFFF" stroke="#DDE2EA" filter="url(#shadow)"/><rect x="1017" y="96" width="237" height="3" rx="1.5" fill="#6B7280"/>
-<rect x="200" y="196" width="1064" height="228" rx="10" fill="#FFFFFF" stroke="#DDE2EA" filter="url(#shadow)"/>
-<rect x="200" y="436" width="520" height="240" rx="10" fill="#FFFFFF" stroke="#DDE2EA" filter="url(#shadow)"/>
-<rect x="732" y="436" width="532" height="240" rx="10" fill="#FFFFFF" stroke="#DDE2EA" filter="url(#shadow)"/>
+<rect x="200" y="196" width="1064" height="262" rx="10" fill="#FFFFFF" stroke="#DDE2EA" filter="url(#shadow)"/>
+<rect x="200" y="470" width="520" height="206" rx="10" fill="#FFFFFF" stroke="#DDE2EA" filter="url(#shadow)"/>
+<rect x="732" y="470" width="532" height="206" rx="10" fill="#FFFFFF" stroke="#DDE2EA" filter="url(#shadow)"/>
 </svg>

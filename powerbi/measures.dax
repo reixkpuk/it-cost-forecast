@@ -787,8 +787,16 @@ Rest of Year USD = [FY Outlook USD] - [YTD Actual USD]
 Trend Actual USD =
 IF ( MAX ( DimDate[Year] ) = YEAR ( [Selected Month] ), [Actuals Div USD] )
 
+// The forecast line starts at the last actual month (its actual value), so it joins the actual line.
 Trend Forecast USD =
-IF ( MAX ( DimDate[Year] ) = YEAR ( [Selected Month] ), [Forecast Div USD] )
+IF (
+    MAX ( DimDate[Year] ) = YEAR ( [Selected Month] ),
+    IF (
+        MAX ( DimDate[Month Start] ) = CALCULATE ( MAX ( DimDate[Month Start] ), REMOVEFILTERS ( DimDate ), DimDate[IsActual] = TRUE () ),
+        [Actuals Div USD],
+        [Forecast Div USD]
+    )
+)
 
 Trend Budget USD =
 IF ( MAX ( DimDate[Year] ) = YEAR ( [Selected Month] ), [Budget Div USD] )

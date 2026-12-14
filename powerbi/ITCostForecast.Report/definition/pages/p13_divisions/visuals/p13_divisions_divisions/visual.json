@@ -6,7 +6,7 @@
     "y": 196,
     "z": 45000,
     "width": 1064,
-    "height": 228,
+    "height": 262,
     "tabOrder": 45000
   },
   "visual": {
@@ -88,7 +88,7 @@
               },
               "queryRef": "_Measures.YTD vs Budget %",
               "nativeQueryRef": "YTD vs Budget %",
-              "displayName": "YTD vs budget %"
+              "displayName": "YTD %"
             },
             {
               "field": {
@@ -148,7 +148,7 @@
               },
               "queryRef": "_Measures.FY Outlook vs Budget %",
               "nativeQueryRef": "FY Outlook vs Budget %",
-              "displayName": "FY vs budget %"
+              "displayName": "FY %"
             }
           ]
         }
@@ -301,7 +301,7 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "4D"
+                  "Value": "2D"
                 }
               }
             }

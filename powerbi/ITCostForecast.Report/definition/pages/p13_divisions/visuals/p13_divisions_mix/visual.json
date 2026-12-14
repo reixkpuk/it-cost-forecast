@@ -3,10 +3,10 @@
   "name": "p13_divisions_mix",
   "position": {
     "x": 200,
-    "y": 436,
+    "y": 470,
     "z": 46000,
     "width": 520,
-    "height": 240,
+    "height": 206,
     "tabOrder": 46000
   },
   "visual": {
@@ -214,47 +214,6 @@
               }
             ]
           }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#AEB8C7'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_portfolio"
-                          }
-                        },
-                        "Property": "type"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Unallocated'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
         }
       ],
       "valueAxis": [
@@ -277,6 +236,19 @@
           }
         }
       ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "innerPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
       "legend": [
         {
           "properties": {
@@ -290,7 +262,7 @@
             "position": {
               "expr": {
                 "Literal": {
-                  "Value": "'Top'"
+                  "Value": "'Right'"
                 }
               }
             }

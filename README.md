@@ -12,7 +12,7 @@ All data is generated. No real company data is used.
 | 2 | IGCS capitalization (IAS 38), asset roll-forward, showback to business units | Done |
 | 3 | Forecasting with backtests and locked monthly versions | Done |
 | 4 | Scenarios, risks and opportunities, AI assistant | Done: engine and web app pages |
-| 5 | Power BI report: 14 pages with forecast cycle selection and division detail, opens ready-made | Done: generated, checked and opened in Power BI Desktop; screenshots in `powerbi/screenshots/` |
+| 5 | Power BI report: 14 pages with forecast cycle selection and division detail, opens ready-made | Done: generated, checked and opened in Power BI Desktop (division pages added 2026-12-14); screenshots in `powerbi/screenshots/` |
 | 6 | Executive web app and demo polish | In progress: Summary, Drill-down, IT KPIs and guided tour done; methodology page and video next |
 
 ## What phase 1 does

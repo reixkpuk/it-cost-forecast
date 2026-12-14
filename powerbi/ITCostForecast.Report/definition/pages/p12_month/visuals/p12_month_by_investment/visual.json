@@ -57,7 +57,7 @@
                 }
               },
               "queryRef": "dim_account.name",
-              "nativeQueryRef": "name",
+              "nativeQueryRef": "name2",
               "displayName": "Account"
             }
           ]

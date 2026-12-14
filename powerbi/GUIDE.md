@@ -42,7 +42,7 @@ These are the same numbers as the web app and the CSVs, rounded. If a page shows
 | Showback (2026) | 277.6M shown back, 20,994 employees on average, 14,427 USD per employee a year |
 | Forecast accuracy (FC-2026-06) | Backtest error 2.8%, locked cycle error 2.7%, bias −0.6% |
 | Reconciliation | "Ties to source GL", unallocated 0.8M (0.1%), 80 keys pending review |
-| Month and YTD (Nov 2026, all divisions) | Month actual 26.0M, +1.1M over budget; YTD actual 271.4M, +8.8M (+3.4%); full year 2026 +10.3M (298.6M against 288.3M). Division Research and Development: month 2.5M, YTD 26.6M, +0.9M |
+| Month and YTD (Nov 2026, all divisions) | Month actual 25.9M, +1.1M over budget; YTD actual 271.4M, +8.8M (+3.4%); full year 2026 +10.3M (298.6M against 288.3M). Division Research and Development: month 2.5M, YTD 26.6M, +0.9M |
 | Division overview (Nov 2026) | YTD 271.4M. By division, YTD: Operations 87.2M, Sales and Marketing 68.0M, Customer Service 45.9M, Research and Development 26.6M, Finance 18.0M, HR and Legal 13.6M, Corporate Functions 12.3M |
 | Monthly detail (2026) | Jan A to Nov A, then Dec F; the total of the first matrix is 298.6M |
 
@@ -71,7 +71,7 @@ Every page has a title that states the question, a navigation rail on the left, 
 
 ## Screenshots for the portfolio
 
-The screenshots in `powerbi/screenshots/` (`01-summary.png` to `14-monthly.png`) come from **File > Export > Export to PDF** after a refresh, with the default slicers. Each PDF page is rendered at 150 dpi and cropped to the report canvas (`pdftoppm -r 150 -png`), which gives sharp 1946 x 1126 images with no panes or window frame. To redo them, export the PDF again, convert it the same way and keep the file names.
+The screenshots in `powerbi/screenshots/` (`01-summary.png` to `14-monthly.png`) come from **File > Export > Export to PDF** after a refresh, with the default slicers, except that the division detail pages show the **Finance** division (Month and YTD: month 1.7M, YTD 18.0M, +0.6M). Each PDF page is rendered at 150 dpi and cropped to the report canvas (`pdftoppm -r 150 -png`), which gives sharp 1942 x 1096 images with no panes or window frame. To redo them, export the PDF again, convert it the same way and keep the file names.
 
 ## If it does not open
 

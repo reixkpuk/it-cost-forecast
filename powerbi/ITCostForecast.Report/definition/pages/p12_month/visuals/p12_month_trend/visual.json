@@ -167,7 +167,7 @@
             "lineStyle": {
               "expr": {
                 "Literal": {
-                  "Value": "'dotted'"
+                  "Value": "'dashed'"
                 }
               }
             },
