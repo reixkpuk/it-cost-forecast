@@ -63,7 +63,7 @@ Every page has a title that states the question, a navigation rail on the left, 
 
 ## Screenshots for the portfolio
 
-After the refresh, switch to reading view (hide the panes with **View**), take one screenshot per page (Windows: **Win + Shift + S**) and save them as `powerbi/screenshots/01-summary.png` to `11-reconciliation.png`.
+The screenshots in `powerbi/screenshots/` (`01-summary.png` to `11-reconciliation.png`) come from **File > Export > Export to PDF** after a refresh, with the default slicers. Each PDF page is rendered at 150 dpi and cropped to the report canvas (`pdftoppm -r 150 -png`), which gives sharp 1946 x 1126 images with no panes or window frame. To redo them, export the PDF again, convert it the same way and keep the file names.
 
 ## If it does not open
 
