@@ -99,7 +99,7 @@ export interface BridgeBar {
  * Horizontal bridge (waterfall) of the profit effect, from zero: each driver floats from the running total,
  * blue when profit goes up and red when it goes down; the total starts at zero in neutral gray.
  */
-export function bridgeOption(t: ChartTheme, bars: BridgeBar[], measure: string, narrow = false): ChartOption {
+export function bridgeOption(t: ChartTheme, bars: BridgeBar[], measure: string, narrow = false, positiveIsGood = true): ChartOption {
   let running = 0;
   const rows = bars.map((b) => {
     const start = b.total ? 0 : running;
@@ -131,7 +131,7 @@ export function bridgeOption(t: ChartTheme, bars: BridgeBar[], measure: string, 
       max: Math.ceil((hi + (hi > 0 ? pad : 0)) * 2) / 2,
       splitNumber: 4,
       splitLine: { lineStyle: { color: t.grid, width: 1, type: "solid" } },
-      axisLabel: { ...axisLabel(t), formatter: (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}$${Math.abs(v)}M` },
+      axisLabel: { ...axisLabel(t), showMaxLabel: false, formatter: (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}$${Math.abs(v)}M` },
     },
     yAxis: {
       type: "category",
@@ -156,7 +156,7 @@ export function bridgeOption(t: ChartTheme, bars: BridgeBar[], measure: string, 
           const width = Math.max(Math.abs(x1! - x0!), r.value === 0 ? 0 : 1);
           const goesRight = x1! >= x0!;
           const radius = width < 8 ? 0 : 4;
-          const color = r.total ? t.neutral : r.value >= 0 ? t.up : t.down;
+          const color = r.total ? t.neutral : (r.value >= 0) === positiveIsGood ? t.up : t.down;
           const label = r.value === 0 ? "no effect" : signedUsdM(r.value);
           const labelX = goesRight ? left + width + 6 : left - 6;
           return {
@@ -191,4 +191,102 @@ interface CustomApi {
 
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+}
+
+export interface VarianceBar {
+  label: string;
+  /** Outlook less budget in USD cents: positive = overspend (red), negative = underspend (blue). */
+  value: Cents;
+  material: boolean;
+}
+
+/** Horizontal bars of the variance to budget, diverging from zero; material variances carry a marker in the label. */
+export function varianceBarOption(t: ChartTheme, bars: VarianceBar[], narrow = false): ChartOption {
+  const vals = bars.map((b) => b.value / 100 / 1e6);
+  const lo = Math.min(0, ...vals);
+  const hi = Math.max(0, ...vals);
+  const pad = (hi - lo) * (narrow ? 0.5 : 0.25) || 1;
+  return {
+    ...base(t),
+    grid: { left: 8, right: 16, top: 8, bottom: 8, containLabel: true },
+    tooltip: {
+      ...base(t).tooltip,
+      trigger: "item",
+      formatter: (p: { dataIndex: number }) => {
+        const b = bars[p.dataIndex]!;
+        return `<b>${escapeHtml(b.label)}</b><br/>${signedUsdM(b.value, 2)} against budget${b.material ? "<br/>Material: needs commentary" : ""}<br/><span style="color:${t.textSecondary}">Click to drill down</span>`;
+      },
+    },
+    xAxis: {
+      type: "value",
+      min: Math.floor((lo - (lo < 0 ? pad : 0)) * 2) / 2,
+      max: Math.ceil((hi + (hi > 0 ? pad : 0)) * 2) / 2,
+      splitNumber: 4,
+      splitLine: { lineStyle: { color: t.grid, width: 1, type: "solid" } },
+      axisLabel: { ...axisLabel(t), showMaxLabel: false, formatter: (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}$${Math.abs(v)}M` },
+    },
+    yAxis: {
+      type: "category",
+      inverse: true,
+      data: bars.map((b) => (b.material ? `${b.label} ●` : b.label)),
+      axisLine: { lineStyle: { color: t.axis } },
+      axisTick: { show: false },
+      axisLabel: { ...axisLabel(t), color: t.text, width: narrow ? 110 : 200, overflow: "break", lineHeight: 14 },
+    },
+    series: [
+      {
+        type: "bar",
+        barMaxWidth: 24,
+        cursor: "pointer",
+        data: bars.map((b) => ({
+          value: Number(millions(b.value)),
+          itemStyle: { color: b.value > 0 ? t.down : t.up, borderRadius: b.value >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4] },
+          label: { position: b.value < 0 ? "left" : "right" },
+        })),
+        label: {
+          show: true,
+          color: t.text,
+          fontSize: 12,
+          formatter: (p: { dataIndex: number }) => signedUsdM(bars[p.dataIndex]!.value),
+        },
+      },
+    ],
+  };
+}
+
+export interface GroupedSeries {
+  name: string;
+  color: "series1" | "series2";
+  values: Cents[];
+}
+
+/** Grouped vertical bars by category (for example capitalized against amortization by year). */
+export function groupedBarOption(t: ChartTheme, categories: string[], series: GroupedSeries[]): ChartOption {
+  return {
+    ...base(t),
+    grid: { left: 8, right: 16, top: 40, bottom: 8, containLabel: true },
+    legend: { top: 0, left: 0, icon: "roundRect", itemWidth: 12, itemHeight: 12, textStyle: { color: t.textSecondary, fontSize: 12 } },
+    tooltip: { ...base(t).tooltip, trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: (v: number) => usdM(v * 1e8) },
+    xAxis: {
+      type: "category",
+      data: categories,
+      axisLine: { lineStyle: { color: t.axis } },
+      axisTick: { show: false },
+      axisLabel: axisLabel(t),
+    },
+    yAxis: {
+      type: "value",
+      splitNumber: 4,
+      splitLine: { lineStyle: { color: t.grid, width: 1, type: "solid" } },
+      axisLabel: { ...axisLabel(t), formatter: (v: number) => `$${v}M` },
+    },
+    series: series.map((s) => ({
+      name: s.name,
+      type: "bar",
+      barMaxWidth: 24,
+      barGap: "20%",
+      data: s.values.map((v) => Number(millions(v))),
+      itemStyle: { color: t[s.color], borderRadius: [4, 4, 0, 0] },
+    })),
+  };
 }

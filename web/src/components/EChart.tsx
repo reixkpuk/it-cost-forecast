@@ -10,14 +10,23 @@ echarts.use([LineChart, BarChart, CustomChart, GridComponent, TooltipComponent, 
 export type ChartOption = EChartsCoreOption;
 
 /** An ECharts chart that resizes with its box. The label is the chart's accessible name. */
-export function EChart({ option, height, label }: { option: ChartOption; height: number; label: string }) {
+export function EChart({ option, height, label, onClick }: {
+  option: ChartOption;
+  height: number;
+  label: string;
+  /** Called with the index of the clicked data item. */
+  onClick?: (dataIndex: number) => void;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const chart = useRef<echarts.ECharts | null>(null);
+  const click = useRef(onClick);
+  click.current = onClick;
 
   useEffect(() => {
     const el = box.current!;
     const c = echarts.init(el, undefined, { renderer: "svg" });
     chart.current = c;
+    c.on("click", (p) => click.current?.((p as { dataIndex: number }).dataIndex));
     const ro = new ResizeObserver(() => c.resize());
     ro.observe(el);
     return () => {

@@ -10,7 +10,7 @@ const db = createStore("it-cost-forecast", "app");
 export type Role = "CFO" | "Finance Manager" | "FP&A analyst" | "Business unit head";
 export const ROLES: readonly { role: Role; can: string }[] = [
   { role: "CFO", can: "Reads every page." },
-  { role: "Finance Manager", can: "Approves or rejects the AI assistant's adjustments." },
+  { role: "Finance Manager", can: "Approves or rejects the AI assistant's adjustments, and edits and signs off the variance commentary." },
   { role: "FP&A analyst", can: "Builds and saves scenarios, and asks the AI assistant." },
   { role: "Business unit head", can: "Reads every page." },
 ];
@@ -57,9 +57,22 @@ export const saveLog = (l: LogEntry[]) => write("log", l);
 export const loadRole = () => read<Role>("role", "CFO");
 export const saveRole = (r: Role) => write("role", r);
 
+/** Variance commentary the Finance Manager edited or signed off, keyed by version|year|line. */
+export interface CommentaryEntry {
+  text: string;
+  status: "edited" | "signed";
+  by: Role;
+  /** ISO timestamp of the last change. */
+  at: string;
+}
+export type CommentaryBook = Record<string, CommentaryEntry>;
+export const canSignOff = (r: Role) => r === "Finance Manager";
+export const loadCommentary = () => read<CommentaryBook>("commentary", {});
+export const saveCommentary = (c: CommentaryBook) => write("commentary", c);
+
 export async function resetDemo(): Promise<void> {
   try {
-    await Promise.all([del("scenarios", db), del("log", db)]);
+    await Promise.all([del("scenarios", db), del("log", db), del("commentary", db)]);
   } catch {
     // nothing stored
   }

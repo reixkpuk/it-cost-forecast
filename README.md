@@ -13,7 +13,7 @@ All data is generated. No real company data is used.
 | 3 | Forecasting with backtests and locked monthly versions | Done |
 | 4 | Scenarios, risks and opportunities, AI assistant | Done: engine and web app pages |
 | 5 | Power BI report: 11 pages with forecast cycle selection, opens ready-made | Done: generated, checked and opened in Power BI Desktop; screenshots next |
-| 6 | Executive web app and demo polish | Planned |
+| 6 | Executive web app and demo polish | In progress: Summary, Drill-down, IT KPIs and guided tour done; methodology page and video next |
 
 ## What phase 1 does
 
@@ -130,6 +130,20 @@ The savings levers close 12.0M USD of the 18.5M USD gap to budget. The HR system
 - **Storage:** saved scenarios and the adjustment log stay in the browser's IndexedDB; "Reset demo" clears them. The API key for live mode is kept in the tab's session storage only.
 - **Trust stamp:** actuals closed to Nov 2026, the locked version of record, and how many entity-months tie to the cent.
 
+### The executive pages (milestone 3)
+
+The executive layer (`src/engine/executive.ts`) answers the questions management asks, in order. Its basis is **gross IT cost**, the basis of the budget: the reconciled actuals to the close (`fact_allocated`) plus the forecast of record after it (`fact_forecast`, accounts 6100 to 6800). The definitions are the same as the Power BI measures *Outlook Gross USD*, *Outlook vs Budget USD* and *Remaining Gap USD*, so the app and the report show the same numbers.
+
+- **Summary** (the landing page, FY2026 or FY2027): three headline numbers (full-year outlook with its backtested P10–P90 range, monthly bands added up and so conservative, outlook against budget, gap left after the savings levers and the expected risks and opportunities), three key messages, the variance by IT function (click a bar to drill down), the gap-closure bridge, the monthly outlook against budget, the variance commentary, the IGCS capitalized-versus-amortization outlook to 2029, and the risks register.
+- **Variance commentary:** every account variance above **5% and $0.25M** gets a line; smaller ones roll into "Other". The engine drafts each line from its own figures (size, largest IT function and portfolio, closed months against budget, forecast method). Only the Finance Manager edits and signs off; the sign-off is kept in the browser and can be downloaded as CSV.
+- **Drill-down:** total → IT function → portfolio → account → GL lines, with a variance map (IT function by account) as the starting point. Every level adds up to its parent, and the GL lines add up to the level above (tested).
+- **IT KPIs**, grouped by the decision they support: IT cost per employee, people cost per IT FTE, contractor share, cloud cost per unit, licence cost per seat, change-the-business share, IGCS capitalization rate and amortization per dollar capitalized, FY2024 to FY2027. Volumes after the close follow the forecast's own planning assumptions (hiring plan, employee growth, cloud-unit trend).
+- **2-minute tour:** seven steps across the pages (outlook, gap, commentary, variance map, KPIs, scenarios, AI assistant).
+
+Headline FY2027 (FC-2026-11): outlook $335.2M against a budget of $316.7M (+$18.5M, +5.8%); savings levers −$12.0M and expected risks and opportunities −$1.1M leave $5.4M open. Material variances: cloud hosting +$10.4M, contractors +$5.4M, external IT services +$1.0M.
+
+`test/executive.test.ts` ties the executive figures to `data/` to the cent: outlook, budget, gap closure (savings scenario and register), the P10–P90 band file against the forecast of record, the drill-down sums, the commentary coverage, and the amortization outlook against `fact_pl_postings`.
+
 `test/web-model.test.ts` checks the pages against `data/`: the Base hashes to the locked FC-2026-11, and the actual months, the scenario effects and the risks range tie to the cent.
 
 CSV downloads from the web app (amounts in USD millions, two decimals, computed in the browser from the same engine):
@@ -141,6 +155,13 @@ CSV downloads from the web app (amounts in USD millions, two decimals, computed 
 | `fy2027-by-account.csv` | Account, Base, the selected scenario and the change in cost |
 | `risks-opportunities-fy2027.csv` | Open register items with probability, cost effect and expected effect (positive = cost up) |
 | `adjustment-log.csv` | Time, guidance, model or prepared answer, adjustment, reason, FY2027 EBITDA effect, decision and role |
+| `outlook-vs-budget-by-function-fy2027.csv`, `gap-closure-fy2027.csv`, `monthly-outlook-vs-budget.csv` | Summary charts: outlook, budget and variance by IT function; gap-closure steps; monthly outlook and budget |
+| `variance-commentary-fy2027.csv` | Version, year, line, outlook, budget, variance, materiality, status, who signed off, and the commentary text |
+| `igcs-amortization-outlook.csv` | Year, capitalized, amortization, impairment and net EBIT effect (positive = cost), 2024 to 2029 |
+| `variance-map-fy2027.csv`, `drill-<level>-fy2027.csv`, `gl-lines-fy2027.csv` | Drill-down: IT function by account; the current level; the GL lines (USD, not millions) |
+| `it-kpis.csv` | KPI, decision it supports, value by year (USD, share or ratio, not millions) and definition |
+
+FY2026 versions of the year-based files carry `fy2026` in the name.
 
 ## Run it
 
@@ -195,9 +216,9 @@ The project is generated from `powerbi/queries.pq` and `powerbi/measures.dax` by
 
 ```
 src/engine/       calculation engine (TypeScript): generator, reconciliation, assets (IGCS, hardware), showback,
-                  forecast, scenarios, risks and opportunities
+                  forecast, scenarios, risks and opportunities, executive layer (outlook, drill-down, KPIs)
 src/ai/           AI assistant: adjustment format and checks, system prompt, demo answers, Claude API client
-web/              web app (React, Vite, ECharts): scenarios and AI assistant pages
+web/              web app (React, Vite, ECharts): summary, drill-down, IT KPIs, scenarios and AI assistant pages
 scripts/          build-data (CSV build), build-powerbi (Power BI project), lock-versions, approve-closed-months
 test/             unit and property tests (Vitest, fast-check)
 config/           FP&A approvals, forecast method per account, locked version hashes, risks and opportunities

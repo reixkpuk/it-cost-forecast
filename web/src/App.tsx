@@ -4,15 +4,20 @@ import { versionId } from "../../src/engine/forecast";
 import type { Scenario } from "../../src/engine/scenarios";
 import { getModel, reconciliationTies } from "./model";
 import { monthLabel } from "./format";
-import { ROLES, loadLog, loadRole, loadScenarios, resetDemo, saveLog, saveRole, saveScenarios, type LogEntry, type Role } from "./store";
+import {
+  ROLES, loadCommentary, loadLog, loadRole, loadScenarios, resetDemo, saveCommentary, saveLog, saveRole, saveScenarios,
+  type CommentaryBook, type LogEntry, type Role,
+} from "./store";
 import { useTheme, type ThemeChoice } from "./theme";
 import { APPROVED_ID, Scenarios } from "./pages/Scenarios";
 import { Assistant } from "./pages/Assistant";
-
-type Page = "scenarios" | "assistant";
-/** The page named in the URL hash; other hashes (such as the skip link's) leave the page as it is. */
-const pageFromHash = (current: Page = "scenarios"): Page =>
-  location.hash.startsWith("#/assistant") ? "assistant" : location.hash.startsWith("#/scenarios") ? "scenarios" : current;
+import { Summary } from "./pages/Summary";
+import { Drill } from "./pages/Drill";
+import { Kpis } from "./pages/Kpis";
+import { Tour } from "./components/Tour";
+import { PAGES, pageFromHash, type Page } from "./nav";
+import type { ExecYear } from "./exec";
+import type { DrillFilter } from "../../src/engine/executive";
 
 export function App() {
   const [ready, setReady] = useState(false);
@@ -21,16 +26,21 @@ export function App() {
   const [saved, setSaved] = useState<Scenario[]>([]);
   const [log, setLog] = useState<LogEntry[]>([]);
   const [selected, setSelected] = useState("Base");
+  const [book, setBook] = useState<CommentaryBook>({});
+  const [year, setYear] = useState<ExecYear>(2027);
+  const [filter, setFilter] = useState<DrillFilter>({});
+  const [tour, setTour] = useState<number | null>(null);
   const [theme, choice, setChoice] = useTheme();
 
   useEffect(() => {
     // Let the loading screen paint, then build the model (about half a second) and read browser storage.
     const t = setTimeout(async () => {
       getModel();
-      const [r, s, l] = await Promise.all([loadRole(), loadScenarios(), loadLog()]);
+      const [r, s, l, c] = await Promise.all([loadRole(), loadScenarios(), loadLog(), loadCommentary()]);
       setRole(r);
       setSaved(s);
       setLog(l);
+      setBook(c);
       setReady(true);
     }, 30);
     const onHash = () => setPage((p) => pageFromHash(p));
@@ -49,9 +59,17 @@ export function App() {
   }, [log]);
 
   const go = (p: Page) => {
-    location.hash = p === "assistant" ? "#/assistant" : "#/scenarios";
+    if (location.hash !== `#/${p}`) location.hash = `#/${p}`;
     setPage(p);
     window.scrollTo(0, 0);
+  };
+  const openDrill = (f: DrillFilter) => {
+    setFilter(f);
+    go("drill");
+  };
+  const changeBook = (b: CommentaryBook) => {
+    setBook(b);
+    void saveCommentary(b);
   };
   const changeRole = (r: Role) => {
     setRole(r);
@@ -69,6 +87,7 @@ export function App() {
     await resetDemo();
     setSaved([]);
     setLog([]);
+    setBook({});
     setSelected("Base");
   };
 
@@ -85,8 +104,10 @@ export function App() {
           <span className="badge imagined" title="Every number on this site is generated. Example Inc is not a real company.">Imagined data</span>
         </div>
         <nav className="tabs" aria-label="Pages">
-          <a href="#/scenarios" className={page === "scenarios" ? "on" : ""} aria-current={page === "scenarios" ? "page" : undefined} onClick={(e) => { e.preventDefault(); go("scenarios"); }}>Scenarios</a>
-          <a href="#/assistant" className={page === "assistant" ? "on" : ""} aria-current={page === "assistant" ? "page" : undefined} onClick={(e) => { e.preventDefault(); go("assistant"); }}>AI assistant</a>
+          {PAGES.map((p) => (
+            <a key={p.page} href={`#/${p.page}`} className={page === p.page ? "on" : ""} aria-current={page === p.page ? "page" : undefined}
+              onClick={(e) => { e.preventDefault(); go(p.page); }}>{p.label}</a>
+          ))}
         </nav>
         <div className="controls">
           <label className="role">
@@ -112,12 +133,20 @@ export function App() {
             <p>Calculating the forecast in your browser…</p>
             <p className="muted small">The same engine that builds the published data: about 10,000 forecast lines.</p>
           </div>
+        ) : page === "summary" ? (
+          <Summary startTour={() => setTour(0)} theme={theme} role={role} year={year} setYear={setYear} book={book} setBook={changeBook} openDrill={openDrill} />
+        ) : page === "drill" ? (
+          <Drill year={year} setYear={setYear} filter={filter} setFilter={setFilter} />
+        ) : page === "kpis" ? (
+          <Kpis />
         ) : page === "scenarios" ? (
           <Scenarios theme={theme} role={role} saved={saved} setSaved={changeSaved} approved={approved} selected={selected} select={setSelected} />
         ) : (
           <Assistant role={role} log={log} setLog={changeLog} approved={approved} openApproved={() => { setSelected(APPROVED_ID); go("scenarios"); }} resetAll={resetAll} savedCount={saved.length} />
         )}
       </main>
+
+      {ready && tour !== null && <Tour step={tour} setStep={setTour} go={(p) => { if (p === "drill") setFilter({}); go(p); }} />}
 
       <footer className="foot">
         <p>
