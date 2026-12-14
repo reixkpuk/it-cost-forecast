@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p11_reconciliation_exceptions",
   "position": {
-    "x": 680,
-    "y": 172,
-    "z": 10000,
-    "width": 584,
-    "height": 508,
-    "tabOrder": 10000
+    "x": 652,
+    "y": 196,
+    "z": 37000,
+    "width": 612,
+    "height": 480,
+    "tabOrder": 37000
   },
   "visual": {
     "visualType": "tableEx",
@@ -107,6 +107,24 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_recon_exceptions"
+                  }
+                },
+                "Property": "variance_usd"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "objects": {
@@ -116,7 +134,7 @@
             "wordWrap": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             }
@@ -129,7 +147,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "44D"
+                  "Value": "46D"
                 }
               }
             }
@@ -143,7 +161,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "58D"
+                  "Value": "56D"
                 }
               }
             }
@@ -171,7 +189,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "60D"
+                  "Value": "88D"
                 }
               }
             }
@@ -185,7 +203,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "80D"
+                  "Value": "73D"
                 }
               }
             }
@@ -199,13 +217,26 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "222D"
+                  "Value": "198D"
                 }
               }
             }
           },
           "selector": {
             "metadata": "fact_recon_exceptions.note"
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
           }
         }
       ]
@@ -217,7 +248,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Reconciliation exceptions'"
+                  "Value": "'Reconciliation exceptions (largest first)'"
                 }
               }
             }
@@ -237,7 +268,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Reconciliation exceptions'"
+                  "Value": "'Reconciliation exceptions (largest first)'"
                 }
               }
             }

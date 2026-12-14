@@ -492,6 +492,14 @@ table _Measures
 		formatString: 0.0%
 		displayFolder: Forecast cycles
 
+	/// Light blue behind the statistical method the forecast uses for an account (methods matrix); presentation only.
+	measure 'Chosen Method Color' =
+			IF (
+			    CALCULATE ( COUNTROWS ( fact_forecast_accuracy ), fact_forecast_accuracy[basis] = "comparison", fact_forecast_accuracy[is_selected] = TRUE () ) > 0,
+			    "#D6E4FB"
+			)
+		displayFolder: Forecast cycles
+
 	/// Scenario measures need one scenario selected (fact_scenario holds all four), so they stay blank otherwise.
 	measure 'Scenario Gross USD' =
 			IF (
@@ -780,7 +788,7 @@ table _Measures
 	measure 'Gap Color' =
 			VAR _p = [Outlook vs Budget %]
 			RETURN
-			    SWITCH ( TRUE (), ISBLANK ( _p ), "#616161", _p >= 0.01, "#C4314B", _p <= -0.01, "#107C10", "#616161" )
+			    SWITCH ( TRUE (), ISBLANK ( _p ), "#6B7280", _p >= 0.01, "#B93A4C", _p <= -0.01, "#1F7A55", "#6B7280" )
 		displayFolder: Report text and colours
 
 	/// Red when the outlook rose by at least 0.5% of the comparison, green when it fell by as much. Against the
@@ -789,34 +797,34 @@ table _Measures
 			VAR _p = [Movement vs Compare %]
 			VAR _t = IF ( [Compare To] = "Budget", 0.01, 0.005 )
 			RETURN
-			    SWITCH ( TRUE (), ISBLANK ( _p ), "#616161", _p >= _t, "#C4314B", _p <= - _t, "#107C10", "#616161" )
+			    SWITCH ( TRUE (), ISBLANK ( _p ), "#6B7280", _p >= _t, "#B93A4C", _p <= - _t, "#1F7A55", "#6B7280" )
 		displayFolder: Report text and colours
 
 	measure 'Variance Color' =
 			VAR _p = [Variance %]
 			RETURN
-			    SWITCH ( TRUE (), ISBLANK ( _p ), "#616161", _p >= 0.01, "#C4314B", _p <= -0.01, "#107C10", "#616161" )
+			    SWITCH ( TRUE (), ISBLANK ( _p ), "#6B7280", _p >= 0.01, "#B93A4C", _p <= -0.01, "#1F7A55", "#6B7280" )
 		displayFolder: Report text and colours
 
 	measure 'Variance YTD Color' =
 			VAR _p = [Variance YTD %]
 			RETURN
-			    SWITCH ( TRUE (), ISBLANK ( _p ), "#616161", _p >= 0.01, "#C4314B", _p <= -0.01, "#107C10", "#616161" )
+			    SWITCH ( TRUE (), ISBLANK ( _p ), "#6B7280", _p >= 0.01, "#B93A4C", _p <= -0.01, "#1F7A55", "#6B7280" )
 		displayFolder: Report text and colours
 
 	/// Risk (cost up) red, opportunity (cost down) green.
-	measure 'R&O Color' = IF ( [Net Expected R&O USD] > 0, "#C4314B", "#107C10" )
+	measure 'R&O Color' = IF ( [Net Expected R&O USD] > 0, "#B93A4C", "#1F7A55" )
 		displayFolder: Report text and colours
 
 	/// Scenario cost against the Base: more cost red, less cost green.
 	measure 'Scenario Color' =
 			VAR _d = [Scenario vs Base USD]
 			RETURN
-			    SWITCH ( TRUE (), ISBLANK ( _d ), "#616161", _d > 0, "#C4314B", _d < 0, "#107C10", "#616161" )
+			    SWITCH ( TRUE (), ISBLANK ( _d ), "#6B7280", _d > 0, "#B93A4C", _d < 0, "#1F7A55", "#6B7280" )
 		displayFolder: Report text and colours
 
 	/// Step colours of the gap closure waterfall: the gap red, what closes it green.
-	measure 'Gap Step Color' = IF ( [Gap Step Value USD] > 0, "#C4314B", "#107C10" )
+	measure 'Gap Step Color' = IF ( [Gap Step Value USD] > 0, "#B93A4C", "#1F7A55" )
 		displayFolder: Report text and colours
 
 	column Measures

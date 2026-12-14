@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p09_showback_by_type",
   "position": {
-    "x": 700,
-    "y": 172,
-    "z": 9000,
-    "width": 564,
-    "height": 508,
-    "tabOrder": 9000
+    "x": 664,
+    "y": 196,
+    "z": 36000,
+    "width": 600,
+    "height": 340,
+    "tabOrder": 36000
   },
   "visual": {
     "visualType": "pivotTable",
@@ -73,6 +73,19 @@
       }
     },
     "objects": {
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "6D"
+                }
+              }
+            }
+          }
+        }
+      ],
       "columnFormatting": [
         {
           "properties": {

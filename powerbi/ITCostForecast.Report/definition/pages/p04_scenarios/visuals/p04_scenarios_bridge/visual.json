@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p04_scenarios_bridge",
   "position": {
-    "x": 168,
-    "y": 172,
-    "z": 11000,
-    "width": 540,
-    "height": 262,
-    "tabOrder": 11000
+    "x": 200,
+    "y": 196,
+    "z": 38000,
+    "width": 526,
+    "height": 252,
+    "tabOrder": 38000
   },
   "visual": {
     "visualType": "waterfallChart",
@@ -80,7 +80,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#107C10'"
+                      "Value": "'#1F7A55'"
                     }
                   }
                 }
@@ -91,7 +91,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#C4314B'"
+                      "Value": "'#B93A4C'"
                     }
                   }
                 }
@@ -102,7 +102,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1B2A41'"
+                      "Value": "'#1D3F7A'"
                     }
                   }
                 }
@@ -121,6 +121,24 @@
                 }
               }
             },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#374151'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
@@ -132,6 +150,19 @@
               "expr": {
                 "Literal": {
                   "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

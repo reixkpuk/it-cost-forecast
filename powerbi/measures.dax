@@ -395,6 +395,13 @@ CALCULATE (
     fact_forecast_accuracy[basis] = "comparison"
 )
 
+// Light blue behind the statistical method the forecast uses for an account (methods matrix); presentation only.
+Chosen Method Color =
+IF (
+    CALCULATE ( COUNTROWS ( fact_forecast_accuracy ), fact_forecast_accuracy[basis] = "comparison", fact_forecast_accuracy[is_selected] = TRUE () ) > 0,
+    "#D6E4FB"
+)
+
 // ======== Milestone 2: scenarios and risks and opportunities ========
 // fact_scenario holds the version of record under each scenario (Base, Upside, Downside, Savings levers).
 // Pick scenarios with a slicer on dim_scenario[name]; Base is always available for the comparison.
@@ -644,7 +651,7 @@ Title Gap By Portfolio = [Selected Year Text] & " outlook against budget, by por
 Gap Color =
 VAR _p = [Outlook vs Budget %]
 RETURN
-    SWITCH ( TRUE (), ISBLANK ( _p ), "#616161", _p >= 0.01, "#C4314B", _p <= -0.01, "#107C10", "#616161" )
+    SWITCH ( TRUE (), ISBLANK ( _p ), "#6B7280", _p >= 0.01, "#B93A4C", _p <= -0.01, "#1F7A55", "#6B7280" )
 
 // Red when the outlook rose by at least 0.5% of the comparison, green when it fell by as much. Against the
 // budget the threshold is 1%, like Gap Color, so the two never disagree.
@@ -652,26 +659,26 @@ Movement Color =
 VAR _p = [Movement vs Compare %]
 VAR _t = IF ( [Compare To] = "Budget", 0.01, 0.005 )
 RETURN
-    SWITCH ( TRUE (), ISBLANK ( _p ), "#616161", _p >= _t, "#C4314B", _p <= - _t, "#107C10", "#616161" )
+    SWITCH ( TRUE (), ISBLANK ( _p ), "#6B7280", _p >= _t, "#B93A4C", _p <= - _t, "#1F7A55", "#6B7280" )
 
 Variance Color =
 VAR _p = [Variance %]
 RETURN
-    SWITCH ( TRUE (), ISBLANK ( _p ), "#616161", _p >= 0.01, "#C4314B", _p <= -0.01, "#107C10", "#616161" )
+    SWITCH ( TRUE (), ISBLANK ( _p ), "#6B7280", _p >= 0.01, "#B93A4C", _p <= -0.01, "#1F7A55", "#6B7280" )
 
 Variance YTD Color =
 VAR _p = [Variance YTD %]
 RETURN
-    SWITCH ( TRUE (), ISBLANK ( _p ), "#616161", _p >= 0.01, "#C4314B", _p <= -0.01, "#107C10", "#616161" )
+    SWITCH ( TRUE (), ISBLANK ( _p ), "#6B7280", _p >= 0.01, "#B93A4C", _p <= -0.01, "#1F7A55", "#6B7280" )
 
 // Risk (cost up) red, opportunity (cost down) green.
-R&O Color = IF ( [Net Expected R&O USD] > 0, "#C4314B", "#107C10" )
+R&O Color = IF ( [Net Expected R&O USD] > 0, "#B93A4C", "#1F7A55" )
 
 // Scenario cost against the Base: more cost red, less cost green.
 Scenario Color =
 VAR _d = [Scenario vs Base USD]
 RETURN
-    SWITCH ( TRUE (), ISBLANK ( _d ), "#616161", _d > 0, "#C4314B", _d < 0, "#107C10", "#616161" )
+    SWITCH ( TRUE (), ISBLANK ( _d ), "#6B7280", _d > 0, "#B93A4C", _d < 0, "#1F7A55", "#6B7280" )
 
 // Step colours of the gap closure waterfall: the gap red, what closes it green.
-Gap Step Color = IF ( [Gap Step Value USD] > 0, "#C4314B", "#107C10" )
+Gap Step Color = IF ( [Gap Step Value USD] > 0, "#B93A4C", "#1F7A55" )

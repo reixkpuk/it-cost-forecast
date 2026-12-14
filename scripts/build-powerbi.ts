@@ -267,6 +267,9 @@ function addSteps(tables: TableDef[]) {
     hidden: true,
     expression: "ROUND ( DIVIDE ( fact_forecast[amount_lc], LOOKUPVALUE ( fact_fx_rates[budget_rate], fact_fx_rates[currency], fact_forecast[currency], fact_fx_rates[period], fact_forecast[period] ) ), 2 )",
   }];
+  // Short cycle names for chart axes ("Nov 26"), in date order: the full names would turn the axis labels sideways.
+  t("dim_forecast_version").steps = [["Labeled", 'Table.AddColumn(Source, "cycle_label", each Date.ToText([date], "MMM yy", "en-US"), type text)']];
+  t("dim_forecast_version").extraColumns = [{ name: "cycle_label", type: "type text", sortBy: "date" }];
   // Scenarios in their own order (Base, Upside, Downside, Savings levers), not alphabetical.
   t("dim_scenario").columns.find((c) => c.name === "name")!.sortBy = "sort_order";
   t("dim_portfolio").steps = [["Typed", 'Table.ReplaceValue(Source, each [type], each if [portfolio_id] = "UNALLOC" then "Unallocated" else [type], Replacer.ReplaceValue, {"type"})']];
@@ -513,6 +516,10 @@ interface VisualSpec {
   exact?: boolean;
   /** Tables: column widths in pixels, by query reference (table.field). */
   widths?: Record<string, number>;
+  /** Draw a white card under the visual in the background image (default: charts, tables, matrices, KPI cards). */
+  card?: boolean;
+  /** KPI cards: colour of the stripe along the card's top edge. */
+  stripe?: string;
 }
 
 interface PageSpec {
@@ -528,23 +535,32 @@ interface PageSpec {
   visuals: VisualSpec[];
 }
 
-// Layout: a navigation rail on the left (0-152), content from x 168 to 1264 on a 1280 x 720 page.
-const X0 = 168;
-const CW = 1096;
-const TOP = 172;
-const BOTTOM = 680;
+// Layout (UX spec 2026-12-14): a navy rail on the left (0-184), content from x 200 to 1264 on a 1280 x 720 page.
+// Rows: title y14, subtitle y42, context strip y64, KPI cards y96-184, content y196-676, footer y688.
+// A generated background image per page draws the rail, the cards and their shadows; visuals sit on top, transparent.
+const X0 = 200;
+const CW = 1064;
+const TOP = 196;
+const BOTTOM = 676;
+const H = BOTTOM - TOP;
 
-// Colours: blue = actuals and the selected cycle, orange = the comparison, grey = budget; red and green only
-// for cost above or below a reference. Slots 1-3 pass the dataviz palette check (3:1 on white, colour-blind safe).
-const NAVY = "#1B2A41";
-const BLUE = "#257de0";
-const ORANGE = "#d2561a";
-const TEAL = "#008f74";
-const GRAY = "#8a8a8a";
-const RED = "#C4314B";
-const GREEN = "#107C10";
-const INK = "#242424";
-const MUTED = "#5F6670";
+// Colours: blue = actuals and the selected cycle (lighter blue = forecast months), orange = the comparison,
+// grey dashed = budget; red and green only for cost above or below a reference, always with an arrow or a sign.
+const INK = "#172033";
+const MUTED = "#566176";
+const LABEL = "#374151";
+const BLUE = "#1D5FD1";
+const LIGHT_BLUE = "#5B8DEF";
+const ORANGE = "#D2561A";
+const GRAY = "#6B7280";
+const RED = "#B93A4C";
+const GREEN = "#1F7A55";
+const NAVY = "#1D3F7A";
+const TEAL = "#0B7A70";
+const CANVAS = "#ECEFF4";
+const RAIL = "#0F1B33";
+const STRIPE = { primary: BLUE, compare: ORANGE, budget: GRAY, neutral: "#CBD3DF" } as const;
+type Role = keyof typeof STRIPE;
 
 const color = (hex: string) => ({ solid: { color: lit(hex) } });
 const colorBy = (measure: string) => ({ solid: { color: { expr: fieldExpr(mea(measure)) } } });
@@ -555,9 +571,15 @@ function seriesStyle(series: [Field, string, ("dashed" | "dotted")?][]) {
   const dashed = series.filter((s) => s[2]);
   return {
     dataPoint: series.map(([f, hex]) => ({ properties: { fill: color(hex) }, selector: { metadata: queryRef(f) } })),
-    ...(dashed.length ? { lineStyles: dashed.map(([f, , style]) => ({ properties: { lineStyle: lit(style!) }, selector: { metadata: queryRef(f) } })) } : {}),
+    ...(dashed.length ? { lineStyles: dashed.map(([f, , style]) => ({ properties: { lineStyle: lit(style!), strokeWidth: lit(1.5) }, selector: { metadata: queryRef(f) } })) } : {}),
   };
 }
+
+/** Colour of one value of a legend (series) column. */
+const seriesValueColor = (f: Field, value: string, hex: string) => ({
+  properties: { fill: color(hex) },
+  selector: { data: [{ scopeId: { Comparison: { ComparisonKind: 0, Left: fieldExpr(f), Right: { Literal: { Value: `'${value}'` } } } } }] },
+});
 
 /** Bars coloured by a colour measure (one colour per bar). */
 const barColorBy = (measure: string) => ({ dataPoint: [{ properties: { fill: colorBy(measure) }, selector: everyPoint }] });
@@ -568,17 +590,28 @@ const fontColorBy = (column: Field, measure: string) =>
 
 /** Show values in $M with one decimal (display units 1,000,000). */
 const MILLIONS = { labelDisplayUnits: lit(1000000), labelPrecision: lit(1) };
-const dataLabels = { labels: [{ properties: { show: lit(true), ...MILLIONS } }] };
+const LABEL_STYLE = { show: lit(true), color: color(LABEL), fontSize: lit(8), ...MILLIONS };
+const dataLabels = { labels: [{ properties: LABEL_STYLE }] };
 const isMoney = (f: Field) => f.kind === "measure" && f.name.endsWith("USD");
 /** Data labels on every series but one (a flat budget line needs no label at every point). */
 const labelsExcept = (f: Field) => ({ labels: [...dataLabels.labels, { properties: { showSeries: lit(false) }, selector: { metadata: queryRef(f) } }] });
+const noLegend = { legend: [{ properties: { show: lit(false) } }] };
 
-// Waterfalls of cost: an increase is bad (red), a decrease good (green).
-const costWaterfall = { sentimentColors: [{ properties: { increaseFill: color(RED), decreaseFill: color(GREEN), totalFill: color(NAVY) } }], ...dataLabels };
+/** A labelled bar chart: the labels carry the numbers, so no value axis or gridlines; room for long category names. */
+const labelledBars = (margin: number) => ({
+  labels: [{ properties: { ...LABEL_STYLE, labelPosition: lit("OutsideEnd") } }],
+  valueAxis: [{ properties: { show: lit(false), gridlineShow: lit(false) } }],
+  categoryAxis: [{ properties: { maxMarginFactor: lit(margin), innerPadding: lit(35) } }],
+  ...noLegend,
+});
+
+// Waterfalls of cost: an increase is bad (red), a decrease good (green). No legend: the colours explain themselves.
+const costWaterfall = { sentimentColors: [{ properties: { increaseFill: color(RED), decreaseFill: color(GREEN), totalFill: color(NAVY) } }], ...dataLabels, ...noLegend };
 
 const FOOTNOTE = "Example Inc is an imagined company: all data is generated.  Amounts in USD, $M = millions.  Gross IT cost = before capitalizing internal software (IGCS), the budget basis.";
 
-/** Tight padding for one-line text (scope line, footer): the theme's 8 px top and bottom would clip it. */
+const NO_PADDING = { padding: { top: lit(0), bottom: lit(0), left: lit(0), right: lit(0) } };
+/** Tight padding for one-line text (context strip, footer). */
 const TIGHT = { padding: { top: lit(2), bottom: lit(0), left: lit(10), right: lit(10) } };
 
 function textbox(box: Box, paragraphs: { text: string; size: number; bold?: boolean; color: string }[], id?: string, container?: VisualSpec["container"]): VisualSpec {
@@ -590,40 +623,56 @@ function textbox(box: Box, paragraphs: { text: string; size: number; bold?: bool
     objects: {
       general: [{
         properties: {
-          paragraphs: paragraphs.map((p) => ({ textRuns: [{ value: p.text, textStyle: { fontSize: `${p.size}pt`, color: p.color, ...(p.bold ? { fontWeight: "bold" } : {}) } }] })),
+          paragraphs: paragraphs.map((p) => ({
+            textRuns: [{ value: p.text, textStyle: { fontSize: `${p.size}pt`, color: p.color, ...(p.bold ? { fontWeight: "bold" } : {}) } }],
+          })),
         },
       }],
     },
   };
 }
 
-/** KPI card: label as the title, the value large; optional colour measure for the value. */
-function kpi(box: Box, f: Field, label: string, opts: { colorBy?: string; size?: number; filters?: FilterSpec[] } = {}): VisualSpec {
+interface KpiItem {
+  f: Field;
+  label: string;
+  /** The context line under the value (shown as the field's display name). */
+  note: string;
+  role?: Role;
+  colorBy?: string;
+  size?: number;
+  filters?: FilterSpec[];
+}
+
+/** KPI card: label on top, the value large, a short context line under it; a coloured stripe in the background image. */
+function kpi(box: Box, it: KpiItem): VisualSpec {
   return {
     type: "card",
     box,
-    roles: { Values: [f] },
-    title: label,
+    roles: { Values: [{ ...it.f, label: it.note }] },
+    title: it.label,
+    stripe: STRIPE[it.role ?? "neutral"],
     // One line only: a wrapped label pushes the value out of the card.
-    container: { title: { fontSize: lit(9), fontColor: color(MUTED), titleWrap: lit(false) } },
+    container: { title: { fontSize: lit(9), fontColor: color(MUTED), titleWrap: lit(false), alignment: lit("center") }, padding: { top: lit(10), bottom: lit(2), left: lit(10), right: lit(10) } },
     objects: {
-      labels: [{ properties: { fontSize: lit(opts.size ?? 19), ...(isMoney(f) ? MILLIONS : { labelDisplayUnits: lit(1) }), color: opts.colorBy ? colorBy(opts.colorBy) : color(NAVY) } }],
-      categoryLabels: [{ properties: { show: lit(false) } }],
+      labels: [{ properties: { fontSize: lit(it.size ?? 18), fontFamily: lit("Segoe UI Semibold"), ...(isMoney(it.f) ? MILLIONS : { labelDisplayUnits: lit(1) }), color: it.colorBy ? colorBy(it.colorBy) : color(INK) } }],
+      categoryLabels: [{ properties: { show: lit(true), fontSize: lit(8), color: color(MUTED) } }],
     },
-    filters: opts.filters,
+    filters: it.filters,
   };
 }
 
-interface KpiItem { f: Field; label: string; colorBy?: string; size?: number; filters?: FilterSpec[] }
-
 /** A row of KPI cards across the content width. */
-function kpiRow(items: KpiItem[], y = 92, h = 72): VisualSpec[] {
+function kpiRow(items: KpiItem[], y = 96, h = 88): VisualSpec[] {
   const gap = 12;
   const w = (CW - gap * (items.length - 1)) / items.length;
-  // About 6.2 px a character at 9 pt, less 20 px padding: a longer label would not fit on one line.
+  // About 6.2 px a character at 9 pt and 5.4 px at 8 pt, less 20 px padding: longer text would not fit on one line.
   const max = Math.floor((w - 20) / 6.2);
-  for (const it of items) if (it.label.length > max) throw new Error(`KPI label "${it.label}" is longer than ${max} characters`);
-  return items.map((it, i) => kpi({ x: X0 + i * (w + gap), y, w, h }, it.f, it.label, it));
+  const maxNote = Math.floor((w - 20) / 5.4);
+  for (const it of items) {
+    if (it.label.length > max) throw new Error(`KPI label "${it.label}" is longer than ${max} characters`);
+    if (it.note.length > maxNote) throw new Error(`KPI note "${it.note}" is longer than ${maxNote} characters`);
+  }
+  return items.map((it, i) => kpi({ x: X0 + i * (w + gap), y, w, h }, it));
 }
 
 function dropdown(box: Box, f: Field, opts: { id: string; initial?: Value; sync?: string; filters?: FilterSpec[]; descending?: boolean; multi?: boolean }): VisualSpec {
@@ -635,82 +684,150 @@ function dropdown(box: Box, f: Field, opts: { id: string; initial?: Value; sync?
     sync: opts.sync,
     filters: opts.filters,
     sort: opts.descending ? [{ field: f, direction: "Descending" }] : undefined,
+    container: {
+      background: { show: lit(true), color: color("#FFFFFF"), transparency: lit(0) },
+      border: { show: lit(true), color: color("#D9DFE8"), radius: lit(8) },
+      padding: { top: lit(4), bottom: lit(2), left: lit(10), right: lit(8) },
+    },
     objects: {
       data: [{ properties: { mode: lit("Dropdown") } }],
       // Single choice where the page needs one value (cycle, year, scenario); filters start with everything.
       selection: [{ properties: opts.multi ? { selectAllCheckboxEnabled: lit(true) } : { strictSingleSelect: lit(true) } }],
-      header: [{ properties: { show: lit(true), fontColor: color(MUTED), textSize: lit(9) } }],
+      header: [{ properties: { show: lit(true), fontColor: color(MUTED), textSize: lit(8), fontFamily: lit("Segoe UI") } }],
+      items: [{ properties: { fontColor: color(INK), textSize: lit(9), outline: lit("None") } }],
       ...(opts.initial !== undefined ? { general: [{ properties: { filter: { filter: filterCondition({ table: f.table, column: f.name, values: [opts.initial] }) } } }] } : {}),
     },
   };
 }
 
+/** Slicer boxes in the header row, right-aligned: the first one is the leftmost. */
+const slicerBox = (i: number, of: number): Box => ({ x: 1264 - (of - i) * 148 - (of - 1 - i) * 8, y: 4, w: 148, h: 56 });
+
 /** The synced slicers of the cycle pages: which cycle, compared with what, which year. */
 const cycleSlicers = (): VisualSpec[] => [
-  dropdown({ x: 800, y: 2, w: 150, h: 58 }, col("dim_forecast_version", "version", "Forecast cycle"), { id: "slicer_cycle", initial: "FC-2026-11", sync: "cycle", descending: true }),
-  dropdown({ x: 958, y: 2, w: 150, h: 58 }, col("compare_version", "compare_to", "Compare to"), { id: "slicer_compare", initial: "Previous cycle", sync: "compare" }),
-  dropdown({ x: 1116, y: 2, w: 148, h: 58 }, col("DimDate", "Year", "Year"), { id: "slicer_year", initial: 2027, sync: "year", filters: [{ table: "DimDate", column: "Year", values: [2026, 2027] }] }),
+  dropdown(slicerBox(0, 3), col("dim_forecast_version", "version", "Forecast cycle"), { id: "slicer_cycle", initial: "FC-2026-11", sync: "cycle", descending: true }),
+  dropdown(slicerBox(1, 3), col("compare_version", "compare_to", "Compare to"), { id: "slicer_compare", initial: "Previous cycle", sync: "compare" }),
+  dropdown(slicerBox(2, 3), col("DimDate", "Year", "Year"), { id: "slicer_year", initial: 2027, sync: "year", filters: [{ table: "DimDate", column: "Year", values: [2026, 2027] }] }),
 ];
+
+const STRIP: Box = { x: 208, y: 64, w: 1050, h: 26 };
 
 /** One-line strip under the title: the cycle header (a text measure) on cycle pages. */
 const cycleStrip = (): VisualSpec => ({
   type: "multiRowCard",
   id: "cycle_header",
-  box: { x: X0, y: 60, w: CW, h: 26 },
+  box: STRIP,
   roles: { Values: [mea("Cycle Header", "Cycle")] },
-  container: { title: { show: lit(false) }, background: { show: lit(false) }, border: { show: lit(false) }, padding: { top: lit(0), bottom: lit(0), left: lit(10), right: lit(0) } },
+  container: { title: { show: lit(false) }, padding: { top: lit(0), bottom: lit(0), left: lit(6), right: lit(0) } },
   objects: {
     // A multi-row card shows a single text field as its card title.
-    cardTitle: [{ properties: { fontSize: lit(9), color: color(NAVY) } }],
-    dataLabels: [{ properties: { fontSize: lit(9), color: color(NAVY) } }],
+    cardTitle: [{ properties: { fontSize: lit(9), color: color("#1F3A68"), fontFamily: lit("Segoe UI") } }],
+    dataLabels: [{ properties: { fontSize: lit(9), color: color("#1F3A68") } }],
     categoryLabels: [{ properties: { show: lit(false) } }],
     card: [{ properties: { barShow: lit(false) } }],
   },
 });
 
-/** The chrome every page shares: brand, page navigator, title, footer. */
+// Navigation: eleven buttons in four groups; the background image draws the icons and the selected pill.
+const NAV_GROUPS: [string, number][] = [["FORECAST", 84], ["DECISIONS", 212], ["COST BASE", 306], ["CONTROLS", 468]];
+const NAV_Y = [102, 136, 170, 230, 264, 324, 358, 392, 426, 486, 520];
+const NAV_LABEL: Record<string, string> = { p05_risks: "Risks & opportunities" };
+
+/** The chrome every page shares: brand, navigation, title, context strip, footer. */
 function chrome(p: PageSpec): VisualSpec[] {
+  const pageSlicers = p.cycle ? cycleSlicers() : p.visuals.filter((v) => v.type === "slicer");
+  const left = Math.min(1264, ...pageSlicers.map((v) => v.box.x));
+  const titleW = left - X0 - 12;
+  // About 5.6 px a character at 9 pt and 10 px at 16 pt bold: a longer line wraps and shows a scrollbar.
+  if (p.subtitle.length * 5.6 > titleW) throw new Error(`${p.name}: subtitle is too long for ${titleW} px`);
+  if (p.title.length * 10 > titleW) throw new Error(`${p.name}: title is too long for ${titleW} px`);
   const out: VisualSpec[] = [
-    {
-      ...textbox({ x: 0, y: 0, w: 152, h: 72 }, [
-        { text: "Example Inc", size: 13, bold: true, color: "#FFFFFF" },
-        { text: "IT cost forecast", size: 9, color: "#C9D3E0" },
-      ], "brand"),
-      container: { background: { show: lit(true), color: color(NAVY), transparency: lit(0) }, padding: { top: lit(14), left: lit(16), right: lit(8), bottom: lit(4) } },
-    },
-    {
-      type: "pageNavigator",
-      id: "nav",
-      box: { x: 0, y: 72, w: 152, h: 648 },
-      container: { background: { show: lit(true), color: color(NAVY), transparency: lit(0) }, padding: { top: lit(4), left: lit(8), right: lit(8), bottom: lit(8) } },
-      objects: {
-        layout: [{ properties: { orientation: lit(1), cellPadding: lit(4) } }],
-        shape: [{ properties: { tileShape: lit("rectangle"), roundEdge: lit(4) } }],
-        text: [
-          { properties: { fontSize: lit(9), fontColor: color("#DCE3EE"), alignment: lit("left"), leftMargin: lit(10), rightMargin: lit(4) }, selector: { id: "default" } },
-          { properties: { fontSize: lit(9), fontColor: color("#FFFFFF"), bold: lit(true), alignment: lit("left"), leftMargin: lit(10), rightMargin: lit(4) }, selector: { id: "selected" } },
-          { properties: { fontColor: color("#FFFFFF") }, selector: { id: "hover" } },
-        ],
-        fill: [
-          { properties: { show: lit(true) } },
-          { properties: { fillColor: color(NAVY), transparency: lit(0) }, selector: { id: "default" } },
-          { properties: { fillColor: color("#2D4263"), transparency: lit(0) }, selector: { id: "hover" } },
-          // A darker blue than the chart blue: white 9 pt text on it needs 4.5:1 (WCAG AA); #0F6CBD gives 5.4:1.
-          { properties: { fillColor: color("#0F6CBD"), transparency: lit(0) }, selector: { id: "selected" } },
-        ],
-        outline: [{ properties: { show: lit(false) } }],
-        accentBar: [{ properties: { show: lit(false) } }, { properties: { show: lit(false) }, selector: { id: "selected" } }],
-      },
-    },
-    textbox({ x: X0, y: 0, w: 620, h: 60 }, [
-      { text: p.title, size: 15, bold: true, color: NAVY },
-      { text: p.subtitle, size: 9, color: MUTED },
-    ], "title"),
+    textbox({ x: 56, y: 18, w: 124, h: 40 }, [
+      { text: "Example Inc", size: 11, bold: true, color: "#FFFFFF" },
+      { text: "IT cost forecast", size: 8, color: "#C5CEDD" },
+    ], "brand", NO_PADDING),
+    ...NAV_GROUPS.map(([label, y], i) => textbox({ x: 20, y, w: 150, h: 16 }, [{ text: label, size: 7, bold: true, color: "#8C9AB3" }], `nav_group_${i + 1}`, NO_PADDING)),
+    // Labels first, buttons on top: a click lands on the button.
+    ...PAGES.map((target, i) => {
+      const selected = target.id === p.id;
+      return textbox({ x: 44, y: NAV_Y[i]! + 7, w: 130, h: 18 }, [
+        { text: NAV_LABEL[target.id] ?? target.name, size: 9, bold: selected, color: selected ? "#FFFFFF" : "#C5CEDD" },
+      ], `nav_label_${String(i + 1).padStart(2, "0")}`, NO_PADDING);
+    }),
+    ...PAGES.map((target, i): VisualSpec => {
+      return {
+        type: "actionButton",
+        id: `nav_${String(i + 1).padStart(2, "0")}`,
+        box: { x: 8, y: NAV_Y[i]!, w: 168, h: 32 },
+        card: false,
+        container: {
+          visualLink: { show: lit(true), type: lit("PageNavigation"), navigationSection: lit(target.id) },
+          general: { altText: lit(`Go to ${target.name}`) },
+          padding: { top: lit(0), bottom: lit(0), left: lit(0), right: lit(0) },
+        },
+        objects: {
+          icon: [{ properties: { show: lit(false) } }],
+          outline: [{ properties: { show: lit(false) } }],
+          fill: [{ properties: { show: lit(false) } }, { properties: { show: lit(true), fillColor: color("#FFFFFF"), transparency: lit(92) }, selector: { id: "hover" } }],
+          // The label is a textbox under the button: button text sits too low to line up with the icons.
+          text: [{ properties: { show: lit(false) } }],
+        },
+      };
+    }),
+    textbox({ x: X0, y: 14, w: titleW, h: 30 }, [{ text: p.title, size: 16, bold: true, color: INK }], "title", NO_PADDING),
+    textbox({ x: X0, y: 42, w: titleW, h: 20 }, [{ text: p.subtitle, size: 9, color: MUTED }], "subtitle", NO_PADDING),
   ];
-  if (p.cycle) out.push(cycleStrip(), ...cycleSlicers());
-  else if (p.scope) out.push(textbox({ x: X0, y: 62, w: CW, h: 26 }, [{ text: p.scope, size: 9, color: MUTED }], "scope", TIGHT));
-  out.push(textbox({ x: X0, y: 690, w: CW, h: 24 }, [{ text: FOOTNOTE, size: 8, color: MUTED }], "footer", TIGHT));
+  if (p.cycle) out.push(cycleStrip(), ...pageSlicers);
+  else if (p.scope) out.push(textbox(STRIP, [{ text: p.scope, size: 9, color: MUTED }], "scope", { padding: { top: lit(4), bottom: lit(0), left: lit(6), right: lit(6) } }));
+  out.push(textbox({ x: X0, y: 688, w: CW, h: 20 }, [{ text: FOOTNOTE, size: 8, color: MUTED }], "footer", TIGHT));
   return out;
+}
+
+/** Visuals that sit on a white card in the background image. */
+const onCard = (v: VisualSpec) => v.card ?? !["textbox", "slicer", "actionButton", "multiRowCard", "pageNavigator"].includes(v.type);
+
+// Nav icons, 16 x 16, stroked: one per page in page order.
+const ICONS: string[] = [
+  '<rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.5"/>',
+  '<rect x="1.5" y="3" width="13" height="11.5" rx="2"/><path d="M5 1.5v3M11 1.5v3M1.5 7h13"/>',
+  '<path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M12.4 1.2v3.3H9.1"/>',
+  '<path d="M8 15V9M8 9L3.5 3.5M8 9l4.5-5.5M3 6.5V3h3.5M13 6.5V3H9.5"/>',
+  '<path d="M8 1.8L15 14H1z"/><path d="M8 6v3.6"/><circle cx="8" cy="11.8" r="0.4"/>',
+  '<circle cx="8" cy="8" r="6.5"/><path d="M8 8V1.5M8 8h6.5"/>',
+  '<path d="M3 14.5V9M8 14.5V5M13 14.5V7.5"/><path d="M1 3.5h14" stroke-dasharray="1.5 2"/>',
+  '<path d="M5.5 4L1.5 8l4 4M10.5 4l4 4-4 4"/>',
+  '<circle cx="5.5" cy="5" r="2.2"/><circle cx="11.2" cy="5.6" r="1.9"/><path d="M1.5 14c0-2.5 1.8-4 4-4s4 1.5 4 4M10 10.2c.4-.1.8-.2 1.2-.2 2 0 3.3 1.4 3.3 3.8"/>',
+  '<circle cx="8" cy="8" r="6.5"/><circle cx="8" cy="8" r="3.5"/><circle cx="8" cy="8" r="0.6"/>',
+  '<circle cx="8" cy="8" r="6.5"/><path d="M5 8.2l2 2 4-4.2"/>',
+];
+
+/** The page's background image as SVG (rendered to PNG by scripts/render-powerbi-backgrounds.ts). */
+function backgroundSvg(p: PageSpec, visuals: VisualSpec[]): string {
+  const r = (n: number) => Math.round(n * 10) / 10;
+  const cards = visuals.filter(onCard).map((v) => {
+    const { x, y, w, h } = v.box;
+    const card = `<rect x="${r(x)}" y="${y}" width="${r(w)}" height="${h}" rx="10" fill="#FFFFFF" stroke="#DDE2EA" filter="url(#shadow)"/>`;
+    return v.stripe ? `${card}<rect x="${r(x + 10)}" y="${y}" width="${r(w - 20)}" height="3" rx="1.5" fill="${v.stripe}"/>` : card;
+  });
+  const sel = PAGES.findIndex((x) => x.id === p.id);
+  const icons = PAGES.map((_, i) => `<g transform="translate(20 ${NAV_Y[i]! + 8})" stroke="${i === sel ? "#FFFFFF" : "#8C9AB3"}">${ICONS[i]}</g>`);
+  const strip = p.cycle
+    ? `<rect x="200" y="64" width="1064" height="26" rx="6" fill="#EAF1FD"/><rect x="200" y="64" width="3" height="26" fill="${BLUE}"/>`
+    : `<rect x="200" y="64" width="1064" height="26" rx="6" fill="#EEF1F5"/>`;
+  return [
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">',
+    '<defs><filter id="shadow" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#0F1B33" flood-opacity="0.08"/><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F1B33" flood-opacity="0.08"/></filter></defs>',
+    `<rect width="1280" height="720" fill="${CANVAS}"/>`,
+    `<rect width="184" height="720" fill="${RAIL}"/>`,
+    '<rect x="16" y="68" width="152" height="1" fill="#22304D"/>',
+    `<rect x="20" y="20" width="28" height="28" rx="7" fill="${BLUE}"/><g fill="#FFFFFF"><rect x="25" y="32" width="4" height="8" rx="1"/><rect x="32" y="27" width="4" height="13" rx="1"/><rect x="39" y="22" width="4" height="18" rx="1"/></g>`,
+    `<rect x="8" y="${NAV_Y[sel]}" width="168" height="32" rx="8" fill="#1E2D4A"/><rect x="8" y="${NAV_Y[sel]! + 6}" width="3" height="20" rx="1.5" fill="${LIGHT_BLUE}"/>`,
+    `<g fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${icons.join("")}</g>`,
+    strip,
+    ...cards,
+    "</svg>",
+    "",
+  ].join("\n");
 }
 
 const PAGES: PageSpec[] = [
@@ -718,48 +835,47 @@ const PAGES: PageSpec[] = [
     id: "p01_summary",
     name: "Executive summary",
     title: "IT cost outlook: executive summary",
-    subtitle: "Where the full year lands against budget, what changed since the last cycle, and how the gap closes.",
+    subtitle: "Where the full year lands against budget, what changed and how the gap closes.",
     cycle: true,
     visuals: [
       ...kpiRow([
-        { f: mea("Outlook Gross USD"), label: "Full-year outlook" },
-        { f: mea("Outlook vs Budget USD"), label: "Outlook vs budget", colorBy: "Gap Color" },
-        { f: mea("Outlook vs Budget %"), label: "Outlook vs budget %", colorBy: "Gap Color" },
-        { f: mea("Movement vs Compare USD"), label: "Change vs comparison", colorBy: "Movement Color" },
-        { f: mea("Outlook Growth %"), label: "Growth on prior year" },
-        { f: mea("Remaining Gap USD"), label: "Gap after levers, R&O" },
+        { f: mea("Outlook Gross USD"), label: "Full-year outlook", note: "gross IT cost", role: "primary" },
+        { f: mea("Outlook vs Budget USD"), label: "Outlook vs budget", note: "+ = above budget", role: "budget", colorBy: "Gap Color" },
+        { f: mea("Outlook vs Budget %"), label: "Outlook vs budget %", note: "of budget", role: "budget", colorBy: "Gap Color" },
+        { f: mea("Movement vs Compare USD"), label: "Change vs comparison", note: "vs Compare to", role: "compare", colorBy: "Movement Color" },
+        { f: mea("Outlook Growth %"), label: "Growth on prior year", note: "outlook on prior year" },
+        { f: mea("Remaining Gap USD"), label: "Gap after levers, R&O", note: "still open" },
       ]),
       {
-        // Three wrapped rows of text; no header icons, they take a row of their own above the table.
-        type: "tableEx", id: "messages", box: { x: X0, y: TOP, w: CW, h: 192 },
-        container: { visualHeader: { show: lit(false) }, padding: { top: lit(4), bottom: lit(4), left: lit(10), right: lit(10) } },
+        // The column header ("Key messages") is the title: a tableEx header cannot be hidden.
+        type: "tableEx", id: "messages", box: { x: X0, y: TOP, w: CW, h: 140 },
         roles: { Values: [col("message_line", "topic", "Key messages"), mea("Key Message", " ")] },
         sort: [{ field: col("message_line", "topic"), direction: "Ascending" }],
-        widths: { "message_line.topic": 110, "_Measures.Key Message": 960 },
+        widths: { "message_line.topic": 110, "_Measures.Key Message": 920 },
         objects: {
           columnHeaders: [{ properties: { show: lit(false) } }],
-          values: [{ properties: { wordWrap: lit(true), fontSize: lit(10) } }, { properties: { fontColor: color(NAVY), bold: lit(true) }, selector: { metadata: "message_line.topic" } }],
+          values: [{ properties: { wordWrap: lit(true), fontSize: lit(9) } }, { properties: { fontColor: color(INK), fontFamily: lit("Segoe UI Semibold") }, selector: { metadata: "message_line.topic" } }],
           total: [{ properties: { totals: lit(false) } }],
-          grid: [{ properties: { gridHorizontal: lit(false), rowPadding: lit(3) } }],
+          grid: [{ properties: { gridHorizontal: lit(false), rowPadding: lit(2) } }],
         },
       },
       {
-        type: "waterfallChart", id: "gap_closure", box: { x: X0, y: 376, w: 360, h: BOTTOM - 376 }, title: mea("Title Gap Closure"),
+        type: "waterfallChart", id: "gap_closure", box: { x: X0, y: 348, w: 346, h: BOTTOM - 348 }, title: mea("Title Gap Closure"),
         roles: { Category: [col("gap_step", "step", "Step")], Y: [mea("Gap Step Value USD", "Effect on the gap")] },
         sort: [{ field: col("gap_step", "step"), direction: "Ascending" }],
-        objects: costWaterfall,
+        objects: { ...costWaterfall, categoryAxis: [{ properties: { fontSize: lit(8) } }] },
       },
       {
-        type: "clusteredBarChart", id: "gap_by_group", box: { x: X0 + 372, y: 376, w: 352, h: BOTTOM - 376 }, title: "Outlook vs budget by P&L group",
+        type: "clusteredBarChart", id: "gap_by_group", box: { x: X0 + 358, y: 348, w: 346, h: BOTTOM - 348 }, title: "Outlook vs budget by P&L group",
         roles: { Category: [col("dim_account", "pl_group", "P&L group")], Y: [mea("Outlook vs Budget USD", "Outlook vs budget")] },
         sort: [{ field: mea("Outlook vs Budget USD"), direction: "Descending" }],
         filters: [{ table: "dim_account", column: "pl_group", values: ["Capitalization"], exclude: true }],
-        objects: { ...barColorBy("Gap Color"), ...dataLabels, legend: [{ properties: { show: lit(false) } }] },
+        objects: { ...barColorBy("Gap Color"), ...labelledBars(50) },
       },
       {
-        type: "lineChart", id: "evolution", box: { x: X0 + 736, y: 376, w: 360, h: BOTTOM - 376 }, title: mea("Title Evolution"),
-        roles: { Category: [col("dim_forecast_version", "version", "Cycle")], Y: [mea("Outlook Gross USD", "Outlook"), mea("Budget USD", "Budget")] },
-        sort: [{ field: col("dim_forecast_version", "version"), direction: "Ascending" }],
+        type: "lineChart", id: "evolution", box: { x: X0 + 716, y: 348, w: 348, h: BOTTOM - 348 }, title: mea("Title Evolution"),
+        roles: { Category: [col("dim_forecast_version", "cycle_label", "Cycle")], Y: [mea("Outlook Gross USD", "Outlook"), mea("Budget USD", "Budget")] },
+        sort: [{ field: col("dim_forecast_version", "cycle_label"), direction: "Ascending" }],
         noFilterFrom: ["slicer_cycle"],
         objects: { ...seriesStyle([[mea("Outlook Gross USD"), BLUE], [mea("Budget USD"), GRAY, "dashed"]]), ...labelsExcept(mea("Budget USD")) },
       },
@@ -769,83 +885,85 @@ const PAGES: PageSpec[] = [
     id: "p02_outlook",
     name: "Full-year outlook",
     title: "Full-year outlook against budget",
-    subtitle: "Actuals to the cutoff plus the cycle's forecast, by month and by account. Positive = above budget.",
+    subtitle: "Actuals to the cutoff plus the cycle's forecast, by month and by account.",
     cycle: true,
     visuals: [
       ...kpiRow([
-        { f: mea("Outlook Gross USD"), label: "Outlook, gross IT cost" },
-        { f: mea("Budget USD"), label: "Budget" },
-        { f: mea("Outlook vs Budget USD"), label: "Outlook vs budget", colorBy: "Gap Color" },
-        { f: mea("Compare Outlook USD"), label: "Comparison outlook" },
-        { f: mea("Outlook Range Text"), label: "Likely range, P10 to P90", size: 14 },
+        { f: mea("Outlook Gross USD"), label: "Outlook, gross IT cost", note: "actuals + forecast", role: "primary" },
+        { f: mea("Budget USD"), label: "Budget", note: "full-year budget", role: "budget" },
+        { f: mea("Outlook vs Budget USD"), label: "Outlook vs budget", note: "+ = above budget", role: "budget", colorBy: "Gap Color" },
+        { f: mea("Compare Outlook USD"), label: "Comparison outlook", note: "the Compare to cycle", role: "compare" },
+        { f: mea("Outlook Range Text"), label: "Likely range", note: "P10 to P90", size: 14 },
       ]),
       {
-        type: "lineStackedColumnComboChart", id: "by_month", box: { x: X0, y: TOP, w: 590, h: BOTTOM - TOP }, title: mea("Title Outlook Chart"),
+        type: "lineStackedColumnComboChart", id: "by_month", box: { x: X0, y: TOP, w: 582, h: H }, title: mea("Title Outlook Chart"),
         roles: {
           Category: [col("DimDate", "Month Start", "Month")],
           Y: [mea("Cycle Actuals USD", "Actuals"), mea("Forecast Gross USD", "Forecast")],
           Y2: [mea("Budget USD", "Budget"), mea("Compare Outlook USD", "Comparison")],
         },
         objects: {
-          ...seriesStyle([[mea("Cycle Actuals USD"), BLUE], [mea("Forecast Gross USD"), TEAL], [mea("Budget USD"), GRAY, "dashed"], [mea("Compare Outlook USD"), ORANGE]]),
+          ...seriesStyle([[mea("Cycle Actuals USD"), BLUE], [mea("Forecast Gross USD"), LIGHT_BLUE], [mea("Budget USD"), GRAY, "dashed"], [mea("Compare Outlook USD"), ORANGE]]),
           valueAxis: [{ properties: { secShow: lit(false) } }],
+          categoryAxis: [{ properties: { innerPadding: lit(30) } }],
         },
       },
       {
-        type: "tableEx", id: "by_account", box: { x: X0 + 602, y: TOP, w: 494, h: BOTTOM - TOP }, title: "Where the gap comes from, by account (largest first)",
+        type: "tableEx", id: "by_account", box: { x: X0 + 594, y: TOP, w: 470, h: H }, title: "Where the gap comes from, by account",
         roles: {
           Values: [col("dim_account", "name", "Account"), mea("Outlook Gross USD", "Outlook"), mea("Budget USD", "Budget"), mea("Outlook vs Budget USD", "vs budget"), mea("Movement vs Compare USD", "vs comparison")],
         },
         sort: [{ field: mea("Outlook vs Budget USD"), direction: "Descending" }],
         filters: [{ table: "dim_account", column: "pl_group", values: ["Capitalization"], exclude: true }],
-        widths: { "dim_account.name": 150, "_Measures.Outlook Gross USD": 72, "_Measures.Budget USD": 72, "_Measures.Outlook vs Budget USD": 72, "_Measures.Movement vs Compare USD": 84 },
-        objects: { values: [fontColorBy(mea("Outlook vs Budget USD"), "Gap Color"), fontColorBy(mea("Movement vs Compare USD"), "Movement Color")], grid: [{ properties: { rowPadding: lit(5) } }] },
+        widths: { "dim_account.name": 150, "_Measures.Outlook Gross USD": 64, "_Measures.Budget USD": 64, "_Measures.Outlook vs Budget USD": 72, "_Measures.Movement vs Compare USD": 86 },
+        objects: { values: [fontColorBy(mea("Outlook vs Budget USD"), "Gap Color"), fontColorBy(mea("Movement vs Compare USD"), "Movement Color")], grid: [{ properties: { rowPadding: lit(8) } }] },
       },
     ],
   },
   {
     id: "p03_cycles",
     name: "Forecast cycles",
-    title: "Forecast cycles: how the outlook moves month to month",
-    subtitle: "FP&A locks a forecast cycle every month. Pick a cycle and a comparison; the walk explains the change.",
+    title: "Forecast cycles: how the outlook moves",
+    subtitle: "FP&A locks a cycle every month. The walk explains the change.",
     cycle: true,
     visuals: [
       ...kpiRow([
-        { f: mea("Outlook Gross USD"), label: "Outlook in the selected cycle" },
-        { f: mea("Compare Outlook USD"), label: "Outlook in the comparison" },
-        { f: mea("Movement vs Compare USD"), label: "Change", colorBy: "Movement Color" },
-        { f: mea("Movement vs Compare %"), label: "Change %", colorBy: "Movement Color" },
-        { f: mea("Walk FX USD"), label: "of which FX translation" },
+        { f: mea("Outlook Gross USD"), label: "Outlook, selected cycle", note: "selected cycle", role: "primary" },
+        { f: mea("Compare Outlook USD"), label: "Outlook, comparison", note: "Compare to", role: "compare" },
+        { f: mea("Movement vs Compare USD"), label: "Change", note: "selected vs comparison", colorBy: "Movement Color" },
+        { f: mea("Movement vs Compare %"), label: "Change %", note: "of the comparison", colorBy: "Movement Color" },
+        { f: mea("Walk FX USD"), label: "of which FX translation", note: "part of the change" },
       ]),
       {
-        type: "lineChart", id: "evolution", box: { x: X0, y: TOP, w: 440, h: 248 }, title: mea("Title Evolution"),
-        roles: { Category: [col("dim_forecast_version", "version", "Cycle")], Y: [mea("Outlook Gross USD", "Outlook"), mea("Budget USD", "Budget")] },
-        sort: [{ field: col("dim_forecast_version", "version"), direction: "Ascending" }],
-        noFilterFrom: ["slicer_cycle"],
-        objects: { ...seriesStyle([[mea("Outlook Gross USD"), BLUE], [mea("Budget USD"), GRAY, "dashed"]]), ...labelsExcept(mea("Budget USD")) },
-      },
-      {
-        type: "waterfallChart", id: "walk", box: { x: X0 + 452, y: TOP, w: 644, h: 248 }, title: mea("Title Walk"),
+        type: "waterfallChart", id: "walk", box: { x: X0, y: TOP, w: 760, h: 236 }, title: mea("Title Walk"),
         roles: { Category: [col("walk_step", "step", "Step")], Y: [mea("Walk Value USD", "Change")] },
         sort: [{ field: col("walk_step", "step"), direction: "Ascending" }],
         objects: { ...costWaterfall, categoryAxis: [{ properties: { fontSize: lit(8) } }] },
       },
       {
-        type: "clusteredBarChart", id: "by_portfolio", box: { x: X0, y: TOP + 260, w: 540, h: BOTTOM - TOP - 260 }, title: mea("Title Movement By Portfolio"),
+        type: "clusteredBarChart", id: "by_portfolio", box: { x: X0 + 772, y: TOP, w: 292, h: H }, title: "Change by portfolio",
         roles: { Category: [col("dim_portfolio", "name", "Portfolio")], Y: [mea("Movement vs Compare USD", "Change")] },
         sort: [{ field: mea("Movement vs Compare USD"), direction: "Descending" }],
-        objects: { ...barColorBy("Movement Color"), ...dataLabels },
+        objects: { ...barColorBy("Movement Color"), ...labelledBars(55) },
       },
       {
-        type: "tableEx", id: "cycles", box: { x: X0 + 552, y: TOP + 260, w: 544, h: BOTTOM - TOP - 260 }, title: "Locked cycles: outlook and change on the previous cycle",
+        type: "lineChart", id: "evolution", box: { x: X0, y: TOP + 248, w: 352, h: H - 248 }, title: mea("Title Evolution"),
+        roles: { Category: [col("dim_forecast_version", "cycle_label", "Cycle")], Y: [mea("Outlook Gross USD", "Outlook"), mea("Budget USD", "Budget")] },
+        sort: [{ field: col("dim_forecast_version", "cycle_label"), direction: "Ascending" }],
+        noFilterFrom: ["slicer_cycle"],
+        objects: { ...seriesStyle([[mea("Outlook Gross USD"), BLUE], [mea("Budget USD"), GRAY, "dashed"]]), ...labelsExcept(mea("Budget USD")) },
+      },
+      {
+        type: "tableEx", id: "cycles", box: { x: X0 + 364, y: TOP + 248, w: 396, h: H - 248 }, title: "Locked cycles",
         roles: {
           Values: [
             col("dim_forecast_version", "version", "Cycle"), col("dim_forecast_version", "status", "Status"),
-            mea("Outlook Gross USD", "Outlook"), mea("Outlook vs Budget USD", "vs budget"), mea("Change vs Previous Cycle USD", "vs previous cycle"),
+            mea("Outlook Gross USD", "Outlook"), mea("Outlook vs Budget USD", "vs budget"), mea("Change vs Previous Cycle USD", "vs previous"),
           ],
         },
         sort: [{ field: col("dim_forecast_version", "version"), direction: "Descending" }],
         noFilterFrom: ["slicer_cycle", "slicer_compare"],
+        widths: { "dim_forecast_version.version": 82, "dim_forecast_version.status": 56, "_Measures.Outlook Gross USD": 72, "_Measures.Outlook vs Budget USD": 76, "_Measures.Change vs Previous Cycle USD": 80 },
         objects: {
           values: [fontColorBy(mea("Outlook vs Budget USD"), "Gap Color")],
           total: [{ properties: { totals: lit(false) } }],
@@ -857,32 +975,32 @@ const PAGES: PageSpec[] = [
     id: "p04_scenarios",
     name: "Scenarios",
     title: "Which levers close the gap? Scenarios, FY2027",
-    subtitle: "Each scenario is the version of record plus named drivers, each measured on its own. + = profit up.",
+    subtitle: "Each scenario = version of record plus named drivers. + = profit up.",
     scope: "FY2027 on the version of record FC-2026-11. Pick a scenario at the top right; the table compares all four.",
     // Both filters are locked: the cards read DimDate, the bridge reads its own year, and they must not part.
     filters: [{ table: "DimDate", column: "Year", values: [2027], locked: true }, { table: "fact_scenario_bridge", column: "year", values: [2027], locked: true }],
     visuals: [
-      dropdown({ x: 1064, y: 2, w: 200, h: 58 }, col("dim_scenario", "name", "Scenario"), { id: "slicer_scenario", initial: "Downside" }),
+      dropdown({ x: 1064, y: 4, w: 200, h: 56 }, col("dim_scenario", "name", "Scenario"), { id: "slicer_scenario", initial: "Downside" }),
       ...kpiRow([
-        { f: mea("Scenario IT Cost in EBITDA USD"), label: "IT cost in EBITDA" },
-        { f: mea("Scenario vs Base USD"), label: "Gross IT cost vs Base", colorBy: "Scenario Color" },
-        { f: mea("Scenario EBITDA Effect Total USD"), label: "EBITDA effect vs Base" },
-        { f: mea("Scenario EBIT Effect Total USD"), label: "EBIT effect vs Base" },
-        { f: mea("Scenario Gross vs Budget USD"), label: "Gross IT cost vs budget" },
+        { f: mea("Scenario IT Cost in EBITDA USD"), label: "IT cost in EBITDA", note: "selected scenario", role: "primary" },
+        { f: mea("Scenario vs Base USD"), label: "Gross IT cost vs Base", note: "+ = cost up", role: "budget", colorBy: "Scenario Color" },
+        { f: mea("Scenario EBITDA Effect Total USD"), label: "EBITDA effect vs Base", note: "+ = profit up" },
+        { f: mea("Scenario EBIT Effect Total USD"), label: "EBIT effect vs Base", note: "+ = profit up" },
+        { f: mea("Scenario Gross vs Budget USD"), label: "Gross IT cost vs budget", note: "+ = above budget", role: "budget" },
       ]),
       {
-        type: "waterfallChart", id: "bridge", box: { x: X0, y: TOP, w: 540, h: 262 }, title: "EBITDA bridge from the Base, by driver (+ = profit up)",
+        type: "waterfallChart", id: "bridge", box: { x: X0, y: TOP, w: 526, h: 252 }, title: "EBITDA bridge from the Base, by driver (+ = profit up)",
         roles: { Category: [col("fact_scenario_bridge", "step_label", "Driver")], Y: [mea("Scenario EBITDA Effect USD", "EBITDA effect")] },
         sort: [{ field: col("fact_scenario_bridge", "step_label"), direction: "Ascending" }],
-        objects: { sentimentColors: [{ properties: { increaseFill: color(GREEN), decreaseFill: color(RED), totalFill: color(NAVY) } }], ...dataLabels },
+        objects: { sentimentColors: [{ properties: { increaseFill: color(GREEN), decreaseFill: color(RED), totalFill: color(NAVY) } }], ...dataLabels, ...noLegend },
       },
       {
-        type: "lineChart", id: "by_month", box: { x: X0 + 552, y: TOP, w: 544, h: 262 }, title: "IT cost in EBITDA by month: scenario against the Base",
+        type: "lineChart", id: "by_month", box: { x: X0 + 538, y: TOP, w: 526, h: 252 }, title: "IT cost in EBITDA by month: scenario against the Base",
         roles: { Category: [col("DimDate", "Month Start", "Month")], Y: [mea("Base IT Cost in EBITDA USD", "Base"), mea("Scenario IT Cost in EBITDA USD", "Scenario")] },
         objects: seriesStyle([[mea("Base IT Cost in EBITDA USD"), GRAY, "dashed"], [mea("Scenario IT Cost in EBITDA USD"), BLUE]]),
       },
       {
-        type: "tableEx", id: "all_scenarios", box: { x: X0, y: TOP + 274, w: CW, h: BOTTOM - TOP - 274 }, title: "All scenarios side by side",
+        type: "tableEx", id: "all_scenarios", box: { x: X0, y: TOP + 264, w: CW, h: H - 264 }, title: "All scenarios side by side",
         roles: {
           Values: [
             col("dim_scenario", "name", "Scenario"), mea("Scenario IT Cost in EBITDA USD", "IT cost in EBITDA"), mea("Scenario vs Base USD", "Gross vs Base"),
@@ -893,8 +1011,8 @@ const PAGES: PageSpec[] = [
         sort: [{ field: col("dim_scenario", "name"), direction: "Ascending" }],
         noFilterFrom: ["slicer_scenario"],
         widths: {
-          "dim_scenario.name": 96, "_Measures.Scenario IT Cost in EBITDA USD": 96, "_Measures.Scenario vs Base USD": 80, "_Measures.Scenario EBITDA Effect Total USD": 80,
-          "_Measures.Scenario EBIT Effect Total USD": 72, "_Measures.Scenario Gross vs Budget USD": 92, "dim_scenario.drivers": 520,
+          "dim_scenario.name": 90, "_Measures.Scenario IT Cost in EBITDA USD": 92, "_Measures.Scenario vs Base USD": 84, "_Measures.Scenario EBITDA Effect Total USD": 80,
+          "_Measures.Scenario EBIT Effect Total USD": 76, "_Measures.Scenario Gross vs Budget USD": 92, "dim_scenario.drivers": 518,
         },
         objects: { values: [fontColorBy(mea("Scenario vs Base USD"), "Scenario Color"), { properties: { wordWrap: lit(true) } }], total: [{ properties: { totals: lit(false) } }] },
       },
@@ -909,24 +1027,24 @@ const PAGES: PageSpec[] = [
     filters: [{ table: "DimDate", column: "Year", values: [2027], locked: true }],
     visuals: [
       ...kpiRow([
-        { f: mea("Base IT Cost in EBITDA USD"), label: "Version of record" },
-        { f: mea("Outlook Expected USD"), label: "Expected (weighted)" },
-        { f: mea("Outlook Best Case USD"), label: "Best case" },
-        { f: mea("Outlook Worst Case USD"), label: "Worst case" },
-        { f: mea("Net Expected R&O USD"), label: "Net expected effect" },
+        { f: mea("Base IT Cost in EBITDA USD"), label: "Version of record", note: "IT cost in EBITDA", role: "primary" },
+        { f: mea("Outlook Expected USD"), label: "Expected (weighted)", note: "with expected R&O" },
+        { f: mea("Outlook Best Case USD"), label: "Best case", note: "opportunities, no risks" },
+        { f: mea("Outlook Worst Case USD"), label: "Worst case", note: "risks, no opportunities" },
+        { f: mea("Net Expected R&O USD"), label: "Net expected effect", note: "risks less opportunities" },
       ]),
       {
-        type: "clusteredBarChart", id: "by_item", box: { x: X0, y: TOP, w: 400, h: BOTTOM - TOP }, title: "Expected cost effect by item (risk +, opportunity -)",
+        type: "clusteredBarChart", id: "by_item", box: { x: X0, y: TOP, w: 420, h: H }, title: "Expected cost effect by item (risk +, opportunity -)",
         roles: { Category: [col("log_risks_opportunities", "title", "Item")], Y: [mea("Net Expected R&O USD", "Expected effect")] },
         sort: [{ field: mea("Net Expected R&O USD"), direction: "Descending" }],
-        objects: { ...barColorBy("R&O Color"), ...dataLabels },
+        objects: { ...barColorBy("R&O Color"), ...labelledBars(60), categoryAxis: [{ properties: { maxMarginFactor: lit(60), innerPadding: lit(35), fontSize: lit(8) } }] },
       },
       {
-        type: "tableEx", id: "register", box: { x: X0 + 412, y: TOP, w: 684, h: BOTTOM - TOP }, title: "The register",
-        roles: { Values: [col("log_risks_opportunities", "item_id", "ID"), col("log_risks_opportunities", "type", "Type"), col("log_risks_opportunities", "title", "Item"), col("log_risks_opportunities", "owner", "Owner"), mea("R&O Amount USD", "If it happens"), col("log_risks_opportunities", "probability", "Probability"), mea("Net Expected R&O USD", "Expected")] },
+        type: "tableEx", id: "register", box: { x: X0 + 432, y: TOP, w: 632, h: H }, title: "The register",
+        roles: { Values: [col("log_risks_opportunities", "item_id", "ID"), col("log_risks_opportunities", "type", "Type"), col("log_risks_opportunities", "title", "Item"), col("log_risks_opportunities", "owner", "Owner"), mea("R&O Amount USD", "If it happens"), col("log_risks_opportunities", "probability", "Prob."), mea("Net Expected R&O USD", "Expected")] },
         widths: {
-          "log_risks_opportunities.item_id": 44, "log_risks_opportunities.type": 86, "log_risks_opportunities.title": 190, "log_risks_opportunities.owner": 120,
-          "_Measures.R&O Amount USD": 74, "log_risks_opportunities.probability": 76, "_Measures.Net Expected R&O USD": 72,
+          "log_risks_opportunities.item_id": 50, "log_risks_opportunities.type": 84, "log_risks_opportunities.title": 160, "log_risks_opportunities.owner": 120,
+          "_Measures.R&O Amount USD": 70, "log_risks_opportunities.probability": 50, "_Measures.Net Expected R&O USD": 70,
         },
         objects: { values: [fontColorBy(mea("Net Expected R&O USD"), "R&O Color"), { properties: { wordWrap: lit(true) } }] },
       },
@@ -936,32 +1054,37 @@ const PAGES: PageSpec[] = [
     id: "p06_portfolio",
     name: "Portfolio view",
     title: "Portfolio view: run, change and products",
-    subtitle: "The outlook by shared investment: run (RTB), change (CTB) and products, against budget.",
+    subtitle: "The outlook by shared investment (RTB, CTB, products), against budget.",
     cycle: true,
     visuals: [
       ...kpiRow([
-        { f: mea("Outlook Gross USD"), label: "Run the business (RTB)", filters: [{ table: "dim_portfolio", column: "type", values: ["RTB"] }] },
-        { f: mea("Outlook Gross USD"), label: "Change the business (CTB)", filters: [{ table: "dim_portfolio", column: "type", values: ["CTB"] }] },
-        { f: mea("Outlook Gross USD"), label: "Products", filters: [{ table: "dim_portfolio", column: "type", values: ["Product"] }] },
-        { f: mea("Change Share %"), label: "CTB share of the outlook" },
-        { f: mea("Outlook vs Budget USD"), label: "All portfolios vs budget", colorBy: "Gap Color" },
+        { f: mea("Outlook Gross USD"), label: "Run the business (RTB)", note: "outlook, gross", role: "primary", filters: [{ table: "dim_portfolio", column: "type", values: ["RTB"] }] },
+        { f: mea("Outlook Gross USD"), label: "Change the business (CTB)", note: "outlook, gross", role: "primary", filters: [{ table: "dim_portfolio", column: "type", values: ["CTB"] }] },
+        { f: mea("Outlook Gross USD"), label: "Products", note: "outlook, gross", role: "primary", filters: [{ table: "dim_portfolio", column: "type", values: ["Product"] }] },
+        { f: mea("Change Share %"), label: "CTB share of the outlook", note: "of the outlook" },
+        { f: mea("Outlook vs Budget USD"), label: "All portfolios vs budget", note: "+ = above budget", role: "budget", colorBy: "Gap Color" },
       ]),
       {
-        type: "clusteredBarChart", id: "gap_by_portfolio", box: { x: X0, y: TOP, w: 420, h: BOTTOM - TOP }, title: mea("Title Gap By Portfolio"),
+        type: "clusteredBarChart", id: "gap_by_portfolio", box: { x: X0, y: TOP, w: 400, h: H }, title: mea("Title Gap By Portfolio"),
         roles: { Category: [col("dim_portfolio", "name", "Portfolio")], Y: [mea("Outlook vs Budget USD", "Outlook vs budget")] },
         sort: [{ field: mea("Outlook vs Budget USD"), direction: "Descending" }],
-        objects: { ...barColorBy("Gap Color"), ...dataLabels },
+        objects: { ...barColorBy("Gap Color"), ...labelledBars(45) },
       },
       {
-        type: "hundredPercentStackedColumnChart", id: "mix", box: { x: X0 + 432, y: TOP, w: 664, h: 236 }, title: "Run, change and product mix (excluding unallocated)",
+        type: "hundredPercentStackedBarChart", id: "mix", box: { x: X0 + 412, y: TOP, w: 652, h: 172 }, title: "Run, change and product mix (excluding unallocated)",
         roles: { Category: [col("mix_basis", "basis", "Basis")], Series: [col("dim_portfolio", "type", "Portfolio type")], Y: [mea("Mix Value USD", "Cost")] },
         sort: [{ field: col("mix_basis", "basis"), direction: "Ascending" }],
         filters: [{ table: "dim_portfolio", column: "type", values: ["Unallocated"], exclude: true }],
         noFilterFrom: ["slicer_year"],
-        objects: { labels: [{ properties: { show: lit(true) } }] },
+        objects: {
+          dataPoint: [["RTB", NAVY], ["CTB", BLUE], ["Product", TEAL]].map(([v, hex]) => seriesValueColor(col("dim_portfolio", "type"), v!, hex!)),
+          labels: [{ properties: { show: lit(true), color: color("#FFFFFF"), fontSize: lit(8), labelPrecision: lit(0) } }],
+          valueAxis: [{ properties: { show: lit(false), gridlineShow: lit(false) } }],
+          categoryAxis: [{ properties: { innerPadding: lit(20) } }],
+        },
       },
       {
-        type: "tableEx", id: "portfolios", box: { x: X0 + 432, y: TOP + 248, w: 664, h: BOTTOM - TOP - 248 }, title: "Portfolios: outlook, budget and change",
+        type: "tableEx", id: "portfolios", box: { x: X0 + 412, y: TOP + 184, w: 652, h: H - 184 }, title: "Portfolios: outlook, budget and change",
         roles: {
           Values: [
             col("dim_portfolio", "name", "Portfolio"), col("dim_portfolio", "type", "Type"), col("dim_portfolio", "owner", "Owner"),
@@ -969,7 +1092,11 @@ const PAGES: PageSpec[] = [
           ],
         },
         sort: [{ field: mea("Outlook Gross USD"), direction: "Descending" }],
-        objects: { values: [fontColorBy(mea("Outlook vs Budget USD"), "Gap Color"), fontColorBy(mea("Movement vs Compare USD"), "Movement Color")] },
+        widths: {
+          "dim_portfolio.name": 150, "dim_portfolio.type": 56, "dim_portfolio.owner": 150, "_Measures.Outlook Gross USD": 62, "_Measures.Budget USD": 62,
+          "_Measures.Outlook vs Budget USD": 72, "_Measures.Movement vs Compare USD": 70,
+        },
+        objects: { values: [fontColorBy(mea("Outlook vs Budget USD"), "Gap Color"), fontColorBy(mea("Movement vs Compare USD"), "Movement Color")], grid: [{ properties: { rowPadding: lit(2) } }] },
       },
     ],
   },
@@ -977,38 +1104,38 @@ const PAGES: PageSpec[] = [
     id: "p07_actuals",
     name: "Actuals vs budget",
     title: "Actuals vs budget, 2026 year to date",
-    subtitle: "Reconciled actuals against the budget for the same months. Positive variance = overspend.",
+    subtitle: "Reconciled actuals against the budget for the same months. + = overspend.",
     scope: "2026, actuals to Nov 2026 (reconciled to the source GL). Filter by region or portfolio type at the top right.",
     filters: [{ table: "DimDate", column: "Year", values: [2026] }],
     visuals: [
-      dropdown({ x: 958, y: 2, w: 150, h: 58 }, col("dim_entity", "region", "Region"), { id: "slicer_region", multi: true }),
-      dropdown({ x: 1116, y: 2, w: 148, h: 58 }, col("dim_portfolio", "type", "Portfolio type"), { id: "slicer_type", multi: true }),
+      dropdown(slicerBox(0, 2), col("dim_entity", "region", "Region"), { id: "slicer_region", multi: true }),
+      dropdown(slicerBox(1, 2), col("dim_portfolio", "type", "Portfolio type"), { id: "slicer_type", multi: true }),
       ...kpiRow([
-        { f: mea("Actuals YTD USD"), label: "Actuals YTD" },
-        { f: mea("Budget YTD USD"), label: "Budget YTD" },
-        { f: mea("Variance YTD USD"), label: "Variance YTD (+ = overspend)", colorBy: "Variance YTD Color" },
-        { f: mea("Variance YTD %"), label: "Variance YTD %", colorBy: "Variance YTD Color" },
+        { f: mea("Actuals YTD USD"), label: "Actuals YTD", note: "reconciled to the GL", role: "primary" },
+        { f: mea("Budget YTD USD"), label: "Budget YTD", note: "same months", role: "budget" },
+        { f: mea("Variance YTD USD"), label: "Variance YTD", note: "+ = overspend", role: "budget", colorBy: "Variance YTD Color" },
+        { f: mea("Variance YTD %"), label: "Variance YTD %", note: "of budget YTD", role: "budget", colorBy: "Variance YTD Color" },
       ]),
       {
-        type: "lineChart", id: "by_month", box: { x: X0, y: TOP, w: 540, h: 248 }, title: "Actuals and budget by month",
+        type: "lineChart", id: "by_month", box: { x: X0, y: TOP, w: 526, h: 236 }, title: "Actuals and budget by month",
         roles: { Category: [col("DimDate", "Month Start", "Month")], Y: [mea("Actuals USD", "Actuals"), mea("Budget to Date USD", "Budget")] },
         objects: seriesStyle([[mea("Actuals USD"), BLUE], [mea("Budget to Date USD"), GRAY, "dashed"]]),
       },
       {
-        type: "clusteredColumnChart", id: "variance_by_month", box: { x: X0, y: TOP + 260, w: 540, h: BOTTOM - TOP - 260 }, title: "Variance by month (+ = overspend)",
+        type: "clusteredColumnChart", id: "variance_by_month", box: { x: X0, y: TOP + 248, w: 526, h: 236 }, title: "Variance by month (+ = overspend)",
         roles: { Category: [col("DimDate", "Month Start", "Month")], Y: [mea("Variance USD", "Variance")] },
-        objects: { ...barColorBy("Variance Color"), ...dataLabels },
+        objects: { ...barColorBy("Variance Color"), ...dataLabels, ...noLegend, valueAxis: [{ properties: { show: lit(false), gridlineShow: lit(false) } }], categoryAxis: [{ properties: { innerPadding: lit(30) } }] },
       },
       {
-        type: "clusteredBarChart", id: "variance_by_account", box: { x: X0 + 552, y: TOP + 290, w: 544, h: BOTTOM - TOP - 290 }, title: "Where the variance comes from: by account, year to date",
+        type: "pivotTable", id: "by_function", box: { x: X0 + 538, y: TOP, w: 526, h: 196 }, title: "By IT function (expand for P&L group)",
+        roles: { Rows: [col("dim_cost_center", "it_function", "IT function"), col("dim_account", "pl_group", "P&L group")], Values: [mea("Actuals USD", "Actuals"), mea("Budget to Date USD", "Budget"), mea("Variance USD", "Variance"), mea("Variance %", "Variance %")] },
+        objects: { values: [fontColorBy(mea("Variance USD"), "Variance Color"), fontColorBy(mea("Variance %"), "Variance Color")], grid: [{ properties: { rowPadding: lit(2) } }] },
+      },
+      {
+        type: "clusteredBarChart", id: "variance_by_account", box: { x: X0 + 538, y: TOP + 208, w: 526, h: H - 208 }, title: "Where the variance comes from: by account, year to date",
         roles: { Category: [col("dim_account", "name", "Account")], Y: [mea("Variance USD", "Variance")] },
         sort: [{ field: mea("Variance USD"), direction: "Descending" }],
-        objects: { ...barColorBy("Variance Color"), ...dataLabels, legend: [{ properties: { show: lit(false) } }] },
-      },
-      {
-        type: "pivotTable", id: "by_function", box: { x: X0 + 552, y: TOP, w: 544, h: 278 }, title: "By IT function (expand for P&L group)",
-        roles: { Rows: [col("dim_cost_center", "it_function", "IT function"), col("dim_account", "pl_group", "P&L group")], Values: [mea("Actuals USD", "Actuals"), mea("Budget to Date USD", "Budget"), mea("Variance USD", "Variance"), mea("Variance %", "Variance %")] },
-        objects: { values: [fontColorBy(mea("Variance USD"), "Variance Color"), fontColorBy(mea("Variance %"), "Variance Color")] },
+        objects: { ...barColorBy("Variance Color"), ...labelledBars(40) },
       },
     ],
   },
@@ -1019,28 +1146,29 @@ const PAGES: PageSpec[] = [
     subtitle: "Development cost capitalized from time tracking, its EBITDA effect and the amortization after.",
     scope: "Cards: actuals 2026. Amortization outlook: the plan of the version of record from Dec 2026.",
     visuals: [
-      ...kpiRow([
-        { f: mea("Capitalized USD"), label: "Capitalized (EBITDA up)" },
-        { f: mea("IGCS Amortization USD"), label: "Amortization" },
-        { f: mea("IGCS Impairment USD"), label: "Impairment (IAS 36)" },
-        { f: mea("EBIT Effect of IGCS USD"), label: "Net effect on EBIT" },
-        { f: mea("Capitalization Rate"), label: "Share of IT cost capitalized" },
-      ].map((k) => ({ ...k, filters: [{ table: "DimDate", column: "Year", values: [2026] }] }))),
+      ...kpiRow(([
+        { f: mea("Capitalized USD"), label: "Capitalized (EBITDA up)", note: "2026 actuals", role: "primary" },
+        { f: mea("IGCS Amortization USD"), label: "Amortization", note: "2026 actuals" },
+        { f: mea("IGCS Impairment USD"), label: "Impairment (IAS 36)", note: "2026 actuals" },
+        { f: mea("EBIT Effect of IGCS USD"), label: "Net effect on EBIT", note: "2026 actuals" },
+        { f: mea("Capitalization Rate"), label: "Share of IT cost capitalized", note: "2026 actuals" },
+      ] as KpiItem[]).map((k) => ({ ...k, filters: [{ table: "DimDate", column: "Year", values: [2026] }] }))),
       {
-        type: "clusteredColumnChart", id: "by_month", box: { x: X0, y: TOP, w: 640, h: BOTTOM - TOP }, title: "Capitalized and amortized by month, 2025-2026 (actuals)",
+        type: "clusteredColumnChart", id: "by_month", box: { x: X0, y: TOP, w: 652, h: H }, title: "Capitalized and amortized by month, 2025-2026 (actuals)",
         roles: { Category: [col("DimDate", "Month Start", "Month")], Y: [mea("Capitalized USD", "Capitalized"), mea("IGCS Amortization USD", "Amortization")] },
         filters: [{ table: "DimDate", column: "Year", values: [2025, 2026] }],
-        objects: seriesStyle([[mea("Capitalized USD"), BLUE], [mea("IGCS Amortization USD"), ORANGE]]),
+        objects: { ...seriesStyle([[mea("Capitalized USD"), BLUE], [mea("IGCS Amortization USD"), TEAL]]), categoryAxis: [{ properties: { innerPadding: lit(25) } }] },
       },
       {
-        type: "clusteredColumnChart", id: "outlook", box: { x: X0 + 652, y: TOP, w: 444, h: 236 }, title: "Amortization and impairment outlook by year",
+        type: "clusteredColumnChart", id: "outlook", box: { x: X0 + 664, y: TOP, w: 400, h: 236 }, title: "Amortization and impairment outlook by year",
         roles: { Category: [col("DimDate", "Year", "Year")], Y: [mea("Amortization Outlook USD", "Amortization outlook")] },
-        objects: { ...seriesStyle([[mea("Amortization Outlook USD"), ORANGE]]), ...dataLabels },
+        objects: { ...seriesStyle([[mea("Amortization Outlook USD"), TEAL]]), ...dataLabels, ...noLegend, valueAxis: [{ properties: { show: lit(false), gridlineShow: lit(false) } }], categoryAxis: [{ properties: { innerPadding: lit(35) } }] },
       },
       {
-        type: "tableEx", id: "assets", box: { x: X0 + 652, y: TOP + 248, w: 444, h: BOTTOM - TOP - 248 }, title: "IGCS assets",
+        type: "tableEx", id: "assets", box: { x: X0 + 664, y: TOP + 248, w: 400, h: 236 }, title: "IGCS assets",
         roles: { Values: [col("dim_asset", "portfolio_id", "Project"), col("dim_asset", "available_for_use", "Go-live"), col("dim_asset", "useful_life_months", "Life (months)"), col("dim_asset", "status", "Status")] },
         filters: [{ table: "dim_asset", column: "asset_type", values: ["IGCS"] }],
+        widths: { "dim_asset.portfolio_id": 72, "dim_asset.available_for_use": 64, "dim_asset.useful_life_months": 84, "dim_asset.status": 152 },
       },
     ],
   },
@@ -1053,19 +1181,20 @@ const PAGES: PageSpec[] = [
     filters: [{ table: "DimDate", column: "Year", values: [2026] }],
     visuals: [
       ...kpiRow([
-        { f: mea("Showback USD"), label: "IT cost shown back" },
-        { f: mea("Employees (avg)"), label: "Employees, average" },
-        { f: mea("IT Cost per Employee (annualized)"), label: "IT cost per employee, annualized" },
+        { f: mea("Showback USD"), label: "IT cost shown back", note: "2026, all business units", role: "primary" },
+        { f: mea("Employees (avg)"), label: "Employees", note: "average headcount" },
+        { f: mea("IT Cost per Employee (annualized)"), label: "IT cost per employee", note: "annualized" },
       ]),
       {
-        type: "clusteredBarChart", id: "by_unit", box: { x: X0, y: TOP, w: 520, h: BOTTOM - TOP }, title: "IT cost by business unit",
+        type: "clusteredBarChart", id: "by_unit", box: { x: X0, y: TOP, w: 452, h: H }, title: "IT cost by business unit",
         roles: { Category: [col("dim_business_unit", "name", "Business unit")], Y: [mea("Showback USD", "IT cost")] },
         sort: [{ field: mea("Showback USD"), direction: "Descending" }],
-        objects: { ...seriesStyle([[mea("Showback USD"), BLUE]]), ...dataLabels },
+        objects: { ...seriesStyle([[mea("Showback USD"), BLUE]]), ...labelledBars(40) },
       },
       {
-        type: "pivotTable", id: "by_type", box: { x: X0 + 532, y: TOP, w: 564, h: BOTTOM - TOP }, title: "By business unit and portfolio type (run, change, product)",
+        type: "pivotTable", id: "by_type", box: { x: X0 + 464, y: TOP, w: 600, h: 340 }, title: "By business unit and portfolio type (run, change, product)",
         roles: { Rows: [col("dim_business_unit", "name", "Business unit")], Columns: [col("dim_portfolio", "type", "Portfolio type")], Values: [mea("Showback USD", "IT cost")] },
+        objects: { grid: [{ properties: { rowPadding: lit(6) } }] },
       },
     ],
   },
@@ -1073,24 +1202,29 @@ const PAGES: PageSpec[] = [
     id: "p10_accuracy",
     name: "Forecast accuracy",
     title: "How far can we trust the forecast?",
-    subtitle: "Backtest at 12 past cutoffs, statistical methods compared, and locked cycles against actuals.",
+    subtitle: "Backtest at 12 past cutoffs, methods compared, locked cycles against actuals.",
     scope: "Pick a locked cycle at the top right to see it against the actuals booked since (constant currency).",
     visuals: [
-      dropdown({ x: 1114, y: 2, w: 150, h: 58 }, col("dim_forecast_version", "version", "Locked cycle"), { id: "slicer_version", initial: "FC-2026-06" }),
+      dropdown(slicerBox(0, 1), col("dim_forecast_version", "version", "Locked cycle"), { id: "slicer_version", initial: "FC-2026-06" }),
       ...kpiRow([
-        { f: mea("Backtest WAPE"), label: "Backtest error of the forecast (WAPE)" },
-        { f: mea("Version WAPE"), label: "Selected cycle: error (WAPE)" },
-        { f: mea("Version Error %"), label: "Selected cycle: bias (+ = too high)" },
+        { f: mea("Backtest WAPE"), label: "Backtest error (WAPE)", note: "12 cutoffs, all accounts", role: "primary" },
+        { f: mea("Version WAPE"), label: "Selected cycle: error", note: "WAPE against actuals", role: "compare" },
+        { f: mea("Version Error %"), label: "Selected cycle: bias", note: "+ = forecast too high", role: "compare" },
       ]),
       {
-        type: "lineChart", id: "version_vs_actual", box: { x: X0, y: TOP, w: 540, h: BOTTOM - TOP }, title: "Selected cycle against actuals (constant currency)",
+        type: "lineChart", id: "version_vs_actual", box: { x: X0, y: TOP, w: 526, h: H }, title: "Selected cycle against actuals (constant currency)",
         roles: { Category: [col("DimDate", "Month Start", "Month")], Y: [mea("Version Actual USD", "Actual"), mea("Version Forecast Gross USD", "Forecast at lock")] },
         objects: seriesStyle([[mea("Version Actual USD"), BLUE], [mea("Version Forecast Gross USD"), ORANGE, "dashed"]]),
       },
       {
-        type: "tableEx", id: "methods", box: { x: X0 + 552, y: TOP, w: 544, h: BOTTOM - TOP }, title: "Statistical methods compared (backtest, 24 months of history)",
-        roles: { Values: [col("dim_account", "name", "Account"), col("fact_forecast_accuracy", "method", "Method"), mea("Method Backtest WAPE", "WAPE"), col("fact_forecast_accuracy", "rank", "Rank"), col("fact_forecast_accuracy", "is_selected", "Chosen")] },
+        type: "pivotTable", id: "methods", box: { x: X0 + 538, y: TOP, w: 526, h: H }, title: "Statistical methods compared: WAPE (shaded = method in use)",
+        roles: { Rows: [col("dim_account", "name", "Account")], Columns: [col("fact_forecast_accuracy", "method", "Method")], Values: [mea("Method Backtest WAPE", "WAPE")] },
         filters: [{ table: "fact_forecast_accuracy", column: "basis", values: ["comparison"] }],
+        objects: {
+          values: [{ properties: { backColor: colorBy("Chosen Method Color") }, selector: { ...everyPoint, metadata: "_Measures.Method Backtest WAPE" } }],
+          subTotals: [{ properties: { rowSubtotals: lit(false), columnSubtotals: lit(false) } }],
+          grid: [{ properties: { rowPadding: lit(8) } }],
+        },
       },
     ],
   },
@@ -1102,23 +1236,24 @@ const PAGES: PageSpec[] = [
     scope: "All closed months. The control check must read \"Ties to source GL\" before the numbers are reported.",
     visuals: [
       ...kpiRow([
-        { f: mea("Reconciliation Status"), label: "Control check", size: 13 },
-        { f: mea("Unallocated USD"), label: "Unallocated cost" },
-        { f: mea("Unallocated %"), label: "Unallocated %" },
-        { f: mea("Keys Pending Review"), label: "Keys pending review" },
+        { f: mea("Reconciliation Status"), label: "Control check", note: "all closed months", role: "primary", size: 14 },
+        { f: mea("Unallocated USD"), label: "Unallocated cost", note: "not on a portfolio" },
+        { f: mea("Unallocated %"), label: "Unallocated %", note: "of IT cost" },
+        { f: mea("Keys Pending Review"), label: "Keys pending review", note: "allocation keys" },
       ]),
       {
-        type: "pivotTable", id: "control_totals", exact: true, box: { x: X0, y: TOP, w: 500, h: BOTTOM - TOP }, title: "Control totals by entity: source GL against allocated actuals",
+        type: "pivotTable", id: "control_totals", exact: true, box: { x: X0, y: TOP, w: 440, h: 300 }, title: "Control totals by entity: source GL against allocated actuals",
         roles: { Rows: [col("dim_entity", "name", "Entity")], Values: [mea("Source GL USD", "Source GL"), mea("Actuals USD", "Allocated actuals"), mea("Control Difference USD", "Difference")] },
       },
       {
-        type: "tableEx", id: "exceptions", box: { x: X0 + 512, y: TOP, w: 584, h: BOTTOM - TOP }, title: "Reconciliation exceptions",
+        type: "tableEx", id: "exceptions", box: { x: X0 + 452, y: TOP, w: 612, h: H }, title: "Reconciliation exceptions (largest first)",
         roles: { Values: [col("fact_recon_exceptions", "entity", "Entity"), col("fact_recon_exceptions", "period", "Month"), col("fact_recon_exceptions", "issue", "Issue"), col("fact_recon_exceptions", "status", "Status"), col("fact_recon_exceptions", "variance_usd", "Variance USD"), col("fact_recon_exceptions", "note", "Note")] },
+        sort: [{ field: col("fact_recon_exceptions", "variance_usd"), direction: "Descending" }],
         widths: {
-          "fact_recon_exceptions.entity": 44, "fact_recon_exceptions.period": 58, "fact_recon_exceptions.issue": 100, "fact_recon_exceptions.status": 60,
-          "fact_recon_exceptions.variance_usd": 80, "fact_recon_exceptions.note": 222,
+          "fact_recon_exceptions.entity": 48, "fact_recon_exceptions.period": 58, "fact_recon_exceptions.issue": 104, "fact_recon_exceptions.status": 92,
+          "fact_recon_exceptions.variance_usd": 76, "fact_recon_exceptions.note": 206,
         },
-        objects: { values: [{ properties: { wordWrap: lit(true) } }] },
+        objects: { values: [{ properties: { wordWrap: lit(false) } }] },
       },
     ],
   },
@@ -1137,7 +1272,7 @@ function visualJson(name: string, z: number, v: VisualSpec) {
     : undefined;
   const titleProps: Record<string, unknown> | undefined = v.title
     ? { show: lit(true), text: typeof v.title === "string" ? lit(v.title) : { expr: fieldExpr(v.title) }, ...(v.container?.title ?? {}) }
-    : v.type === "textbox" || v.type === "slicer" || v.type === "pageNavigator" ? v.container?.title : { show: lit(false), ...(v.container?.title ?? {}) };
+    : v.type === "slicer" || v.type === "pageNavigator" ? v.container?.title : { show: lit(false), ...(v.container?.title ?? {}) };
   // Alt text for screen readers: the visual's title (a card's label), static or from its title measure.
   const altText = v.title ? { general: { altText: typeof v.title === "string" ? lit(v.title) : { expr: fieldExpr(v.title) } } } : {};
   const container = Object.fromEntries(
@@ -1152,7 +1287,14 @@ function visualJson(name: string, z: number, v: VisualSpec) {
   if (v.widths) {
     objects = {
       ...objects,
-      columnWidth: Object.entries(v.widths).map(([ref, px]) => ({ properties: { value: lit(px) }, selector: { metadata: ref } })),
+      // Power BI shows a horizontal scrollbar unless the columns leave about 48 px (padding, vertical scrollbar):
+      // scale the widths down to fit.
+      columnWidth: Object.entries(v.widths).map(([ref, px]) => {
+        const sum = Object.values(v.widths!).reduce((x, y) => x + y, 0);
+        return { properties: { value: lit(Math.floor(px * Math.min(1, (v.box.w - 48) / sum))) }, selector: { metadata: ref } };
+      }),
+      // Without this Power BI sizes the columns to their content and ignores the widths (horizontal scrollbar).
+      columnHeaders: [...((objects?.columnHeaders as unknown[]) ?? []), { properties: { autoSizeColumnWidth: lit(false) } }],
     };
   }
   return {
@@ -1171,49 +1313,95 @@ function visualJson(name: string, z: number, v: VisualSpec) {
   };
 }
 
-/** Custom theme on top of the base theme: brand colours, smaller titles for a 1280 x 720 page, straight lines. */
+/** Custom theme on top of the base theme: brand colours, a quiet type scale, visuals without boxes (the background
+ * image draws the cards), light gridlines and one table style. */
 const THEME = {
   name: "Example Inc",
-  dataColors: [BLUE, ORANGE, TEAL, "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
+  dataColors: [BLUE, ORANGE, TEAL, GRAY, LIGHT_BLUE, NAVY, "#B7791F", "#7C5CC4"],
   background: "#FFFFFF",
   foreground: INK,
   tableAccent: BLUE,
   good: GREEN,
-  neutral: "#F2A600",
+  neutral: GRAY,
   bad: RED,
-  maximum: "#1757ac",
-  center: "#efefef",
-  minimum: "#ec4647",
+  maximum: NAVY,
+  center: "#EEF1F5",
+  minimum: RED,
   textClasses: {
-    callout: { fontFace: "Segoe UI Semibold", fontSize: 19, color: NAVY },
-    title: { fontFace: "Segoe UI Semibold", fontSize: 11, color: INK },
-    header: { fontFace: "Segoe UI Semibold", fontSize: 10, color: INK },
+    callout: { fontFace: "Segoe UI Semibold", fontSize: 20, color: INK },
+    title: { fontFace: "Segoe UI Semibold", fontSize: 10, color: INK },
+    header: { fontFace: "Segoe UI Semibold", fontSize: 9, color: MUTED },
     label: { fontFace: "Segoe UI", fontSize: 9, color: INK },
   },
   visualStyles: {
     "*": {
       "*": {
-        title: [{ show: true, fontSize: 11, fontColor: { solid: { color: INK } }, titleWrap: true }],
+        title: [{ show: true, fontSize: 10, fontFamily: "Segoe UI Semibold", fontColor: { solid: { color: INK } }, alignment: "left", titleWrap: false }],
         subTitle: [{ show: false }],
-        padding: [{ left: 10, top: 8, right: 10, bottom: 8 }],
-        spacing: [{ customizeSpacing: true, spaceBelowTitle: 4, spaceAbovePlotArea: 8, spaceBelowSubTitle: 4, verticalSpacing: 2 }],
-        border: [{ show: true, width: 1, radius: 6, color: { solid: { color: "#E1E4E8" } } }],
-        categoryAxis: [{ fontSize: 9 }],
-        valueAxis: [{ fontSize: 9 }],
-        labels: [{ fontSize: 9 }],
-        legend: [{ show: true, position: "Top", fontSize: 9 }],
+        visualHeader: [{ show: false }],
+        background: [{ show: false }],
+        border: [{ show: false }],
+        dropShadow: [{ show: false }],
+        padding: [{ left: 14, top: 10, right: 14, bottom: 8 }],
+        spacing: [{ customizeSpacing: true, spaceBelowTitle: 6, spaceAbovePlotArea: 6, spaceBelowSubTitle: 4, verticalSpacing: 2 }],
+        categoryAxis: [{ fontSize: 8, labelColor: { solid: { color: MUTED } }, showAxisTitle: false, gridlineShow: false }],
+        valueAxis: [{ fontSize: 8, labelColor: { solid: { color: MUTED } }, showAxisTitle: false, gridlineShow: true, gridlineColor: { solid: { color: "#E6EAF0" } }, gridlineThickness: 1, gridlineStyle: "solid" }],
+        labels: [{ fontSize: 8, color: { solid: { color: LABEL } } }],
+        legend: [{ show: true, position: "Top", fontSize: 8, labelColor: { solid: { color: MUTED } } }],
       },
     },
     lineChart: { "*": { lineStyles: [{ lineChartType: "linear", strokeWidth: 2 }] } },
     lineStackedColumnComboChart: { "*": { lineStyles: [{ lineChartType: "linear", strokeWidth: 2 }] } },
-    pivotTable: { "*": { title: [{ show: true }], columnHeaders: [{ fontSize: 9, fontColor: { solid: { color: MUTED } } }], values: [{ fontSize: 9 }], rowHeaders: [{ fontSize: 9 }] } },
-    tableEx: { "*": { title: [{ show: true }], columnHeaders: [{ fontSize: 9, fontColor: { solid: { color: MUTED } } }], values: [{ fontSize: 9 }] } },
-    page: { "*": { background: [{ color: { solid: { color: "#F3F4F6" } }, transparency: 0 }], outspace: [{ color: { solid: { color: "#E5E7EB" } } }] } },
+    tableEx: {
+      "*": {
+        actionButtonSection: [{ show: false }],
+        columnHeaders: [{ fontSize: 9, fontFamily: "Segoe UI Semibold", fontColor: { solid: { color: MUTED } }, backColor: { solid: { color: "#F1F4F8" } }, wordWrap: true }],
+        values: [{ fontSize: 9, fontColorPrimary: { solid: { color: INK } }, fontColorSecondary: { solid: { color: INK } }, backColorPrimary: { solid: { color: "#FFFFFF" } }, backColorSecondary: { solid: { color: "#FFFFFF" } } }],
+        grid: [{ gridHorizontal: true, gridHorizontalColor: { solid: { color: "#EEF1F5" } }, gridHorizontalWeight: 1, gridVertical: false, rowPadding: 4, outlineColor: { solid: { color: "#D0D7E2" } } }],
+        total: [{ fontFamily: "Segoe UI Semibold", fontColor: { solid: { color: INK } }, backColor: { solid: { color: "#F7F9FC" } } }],
+      },
+    },
+    pivotTable: {
+      "*": {
+        actionButtonSection: [{ show: false }],
+        columnHeaders: [{ fontSize: 9, fontFamily: "Segoe UI Semibold", fontColor: { solid: { color: MUTED } }, backColor: { solid: { color: "#F1F4F8" } }, wordWrap: true }],
+        rowHeaders: [{ fontSize: 9, fontColor: { solid: { color: INK } } }],
+        values: [{ fontSize: 9, fontColorPrimary: { solid: { color: INK } }, fontColorSecondary: { solid: { color: INK } }, backColorPrimary: { solid: { color: "#FFFFFF" } }, backColorSecondary: { solid: { color: "#FFFFFF" } } }],
+        grid: [{ gridHorizontal: true, gridHorizontalColor: { solid: { color: "#EEF1F5" } }, gridHorizontalWeight: 1, gridVertical: false, rowPadding: 4, outlineColor: { solid: { color: "#D0D7E2" } } }],
+        subTotals: [{ fontFamily: "Segoe UI Semibold" }],
+        total: [{ fontFamily: "Segoe UI Semibold", fontColor: { solid: { color: INK } }, backColor: { solid: { color: "#F7F9FC" } } }],
+      },
+    },
+    page: { "*": { background: [{ color: { solid: { color: CANVAS } }, transparency: 0 }], outspace: [{ color: { solid: { color: CANVAS } } }] } },
   },
 };
 
+/** Background images: the SVG sources are generated here; scripts/render-powerbi-backgrounds.ts renders them to PNG. */
+export const BG_DIR = join(OUT, "backgrounds");
+const bgName = (pageId: string) => `bg_${pageId}.png`;
+
+/** The background as an image visual under everything else: unlike a page background image, it shares the visuals'
+ * coordinates, so cards and icons line up with the text on screen and in the PDF export. */
+function backgroundVisual(p: PageSpec): VisualSpec {
+  return {
+    type: "image",
+    id: "background",
+    box: { x: 0, y: 0, w: 1280, h: 720 },
+    card: false,
+    container: { padding: { top: lit(0), bottom: lit(0), left: lit(0), right: lit(0) }, general: { altText: lit("Page background") } },
+    objects: {
+      general: [{ properties: { imageUrl: { expr: { ResourcePackageItem: { PackageName: "RegisteredResources", PackageType: 1, ItemName: bgName(p.id) } } } } }],
+      imageScaling: [{ properties: { imageScalingType: lit("Fit") } }],
+    },
+  };
+}
+
+export function backgrounds(): Record<string, string> {
+  return Object.fromEntries(PAGES.map((p) => [p.id, backgroundSvg(p, [...chrome(p), ...p.visuals])]));
+}
+
 function buildReport() {
-  const files: Record<string, string> = {};
+  const files: Record<string, string | Buffer> = {};
   files["definition.pbir"] = json({
     $schema: `${SCHEMA}/item/report/definitionProperties/2.0.0/schema.json`,
     version: "4.0",
@@ -1235,7 +1423,14 @@ function buildReport() {
     },
     resourcePackages: [
       { name: "SharedResources", type: "SharedResources", items: [{ name: BASE_THEME, path: `BaseThemes/${BASE_THEME}.json`, type: "BaseTheme" }] },
-      { name: "RegisteredResources", type: "RegisteredResources", items: [{ name: "ExampleIncTheme.json", path: "ExampleIncTheme.json", type: "CustomTheme" }] },
+      {
+        name: "RegisteredResources",
+        type: "RegisteredResources",
+        items: [
+          { name: "ExampleIncTheme.json", path: "ExampleIncTheme.json", type: "CustomTheme" },
+          ...PAGES.map((p) => ({ name: bgName(p.id), path: bgName(p.id), type: "Image" })),
+        ],
+      },
     ],
   });
   files["definition/pages/pages.json"] = json({
@@ -1244,7 +1439,7 @@ function buildReport() {
     activePageName: PAGES[0]!.id,
   });
   for (const p of PAGES) {
-    const visuals = [...chrome(p), ...p.visuals];
+    const visuals = [backgroundVisual(p), ...chrome(p), ...p.visuals];
     const names = visuals.map((v, i) => visualName(p.id, v, i));
     const byId = new Map(visuals.map((v, i) => [v.id, names[i]!]));
     const interactions = visuals.flatMap((v, i) => (v.noFilterFrom ?? []).map((src) => ({ source: byId.get(src)!, target: names[i]!, type: "NoFilter" })));
@@ -1255,12 +1450,19 @@ function buildReport() {
       displayOption: "FitToPage",
       height: 720,
       width: 1280,
+      objects: {
+        background: [{ properties: { color: color(CANVAS), transparency: lit(0) } }],
+        outspace: [{ properties: { color: color(CANVAS) } }],
+      },
       ...(p.filters ? { filterConfig: { filters: p.filters.map((f, k) => filterContainer(`${p.id}_f${k + 1}`, f)) } } : {}),
       ...(interactions.length ? { visualInteractions: interactions } : {}),
     });
     visuals.forEach((v, i) => {
       files[`definition/pages/${p.id}/visuals/${names[i]}/visual.json`] = json(visualJson(names[i]!, i * 1000, v));
     });
+    const png = join(BG_DIR, `${p.id}.png`);
+    if (!existsSync(png)) throw new Error(`powerbi/backgrounds/${p.id}.png is missing: run npm run render:powerbi-backgrounds`);
+    files[`StaticResources/RegisteredResources/${bgName(p.id)}`] = readFileSync(png);
   }
   return files;
 }
@@ -1312,13 +1514,18 @@ function check(tables: TableDef[], measures: MeasureDef[]) {
       for (const m of refs(v.objects)) if (!measureNames.has(m)) errors.push(`${p.name}: formatting uses unknown measure ${m}`);
       for (const f of [...(v.filters ?? []), ...(p.filters ?? [])]) if (!columns.get(f.table)?.has(f.column)) errors.push(`${p.name}: filter on unknown column ${f.table}[${f.column}]`);
       for (const src of v.noFilterFrom ?? []) if (!ids.includes(src)) errors.push(`${p.name}: interaction from unknown visual ${src}`);
+      // Columns wider than the visual (less its padding and scrollbar) add a horizontal scrollbar.
+      if (v.widths) {
+        const sum = Object.values(v.widths).reduce((a, b) => a + b, 0);
+        if (sum > v.box.w - 28) errors.push(`${p.name}: columns of ${v.id} are ${sum} px wide, more than ${v.box.w - 28}`);
+      }
       for (const box of [v.box]) if (box.x < 0 || box.y < 0 || box.x + box.w > 1280 || box.y + box.h > 720) errors.push(`${p.name}: visual ${v.id ?? v.type} is off the page`);
     }
   }
   if (errors.length) throw new Error(`Power BI build failed:\n- ${errors.join("\n- ")}`);
 }
 
-function write(dir: string, files: Record<string, string>) {
+function write(dir: string, files: Record<string, string | Buffer>) {
   // Replace the generated files but keep Power BI Desktop's local .pbi folder (cache and editor settings).
   if (existsSync(dir)) for (const n of readdirSync(dir)) if (n !== ".pbi") rmSync(join(dir, n), { recursive: true, force: true });
   for (const [rel, text] of Object.entries(files)) {
@@ -1335,6 +1542,11 @@ export function buildPowerBi(options: { write?: boolean } = {}) {
   const measures = readMeasures();
   check(tables, measures);
   const model = buildModel(tables, measures);
+  const svgs = backgrounds();
+  if (options.write !== false) {
+    mkdirSync(BG_DIR, { recursive: true });
+    for (const [id, svg] of Object.entries(svgs)) writeFileSync(join(BG_DIR, `${id}.svg`), svg);
+  }
   const report = buildReport();
   if (options.write !== false) {
     write(MODEL_DIR, model);
@@ -1346,7 +1558,7 @@ export function buildPowerBi(options: { write?: boolean } = {}) {
       settings: { enableAutoRecovery: true },
     }));
   }
-  return { tables, measures, model, report, pages: PAGES };
+  return { tables, measures, model, report, svgs, pages: PAGES };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

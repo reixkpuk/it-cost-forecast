@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p11_reconciliation_control_totals",
   "position": {
-    "x": 168,
-    "y": 172,
-    "z": 9000,
-    "width": 500,
-    "height": 508,
-    "tabOrder": 9000
+    "x": 200,
+    "y": 196,
+    "z": 36000,
+    "width": 440,
+    "height": 300,
+    "tabOrder": 36000
   },
   "visual": {
     "visualType": "pivotTable",

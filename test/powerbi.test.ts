@@ -3,6 +3,7 @@
  * These tests make sure it still builds (every column, measure, relationship and visual field exists) and that
  * the committed files are what the generator produces, so the report never drifts from its sources.
  */
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -25,12 +26,24 @@ describe("the Power BI project", () => {
       const dir = join(ROOT, folder);
       const onDisk = walk(dir).map((f) => relative(dir, f).split("\\").join("/")).filter((f) => !f.startsWith(".pbi/"));
       expect(onDisk.sort()).toEqual(Object.keys(files).sort());
-      for (const [rel, text] of Object.entries(files)) expect(readFileSync(join(dir, rel), "utf8"), rel).toBe(text);
+      for (const [rel, content] of Object.entries(files)) {
+        if (typeof content === "string") expect(readFileSync(join(dir, rel), "utf8"), rel).toBe(content);
+        else expect(readFileSync(join(dir, rel)).equals(content), rel).toBe(true);
+      }
     });
   }
 
+  it("has page backgrounds rendered from the current layout (run npm run render:powerbi-backgrounds after a layout change)", () => {
+    const manifest = JSON.parse(readFileSync(join(ROOT, "backgrounds", "manifest.json"), "utf8")) as Record<string, string>;
+    expect(Object.keys(manifest).sort()).toEqual(built.pages.map((p) => p.id).sort());
+    for (const [id, svg] of Object.entries(built.svgs)) {
+      expect(manifest[id], id).toBe(createHash("sha256").update(svg).digest("hex"));
+      expect(readFileSync(join(ROOT, "backgrounds", `${id}.svg`), "utf8"), id).toBe(svg);
+    }
+  });
+
   it("gives every page a header, a note that the company is imagined, and unique visual names", () => {
-    const visuals = Object.keys(built.report).filter((k) => k.endsWith("/visual.json")).map((k) => JSON.parse(built.report[k]!));
+    const visuals = Object.keys(built.report).filter((k) => k.endsWith("/visual.json")).map((k) => JSON.parse(built.report[k] as string));
     const names = visuals.map((v) => v.name as string);
     expect(new Set(names).size).toBe(names.length);
     for (const n of names) expect(n).toMatch(/^[\w-]+$/);

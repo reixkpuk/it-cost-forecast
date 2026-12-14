@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p07_actuals_by_function",
   "position": {
-    "x": 720,
-    "y": 172,
-    "z": 14000,
-    "width": 544,
-    "height": 278,
-    "tabOrder": 14000
+    "x": 738,
+    "y": 196,
+    "z": 40000,
+    "width": 526,
+    "height": 196,
+    "tabOrder": 40000
   },
   "visual": {
     "visualType": "pivotTable",
@@ -173,6 +173,19 @@
               }
             ],
             "metadata": "_Measures.Variance %"
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            }
           }
         }
       ],

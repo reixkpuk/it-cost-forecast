@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p02_outlook_by_month",
   "position": {
-    "x": 168,
-    "y": 172,
-    "z": 13000,
-    "width": 590,
-    "height": 508,
-    "tabOrder": 13000
+    "x": 200,
+    "y": 196,
+    "z": 40000,
+    "width": 582,
+    "height": 480,
+    "tabOrder": 40000
   },
   "visual": {
     "visualType": "lineStackedColumnComboChart",
@@ -111,7 +111,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#257de0'"
+                      "Value": "'#1D5FD1'"
                     }
                   }
                 }
@@ -129,7 +129,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#008f74'"
+                      "Value": "'#5B8DEF'"
                     }
                   }
                 }
@@ -147,7 +147,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#8a8a8a'"
+                      "Value": "'#6B7280'"
                     }
                   }
                 }
@@ -165,7 +165,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#d2561a'"
+                      "Value": "'#D2561A'"
                     }
                   }
                 }
@@ -186,6 +186,13 @@
                   "Value": "'dashed'"
                 }
               }
+            },
+            "strokeWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "1.5D"
+                }
+              }
             }
           },
           "selector": {
@@ -200,6 +207,19 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "innerPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "30D"
                 }
               }
             }

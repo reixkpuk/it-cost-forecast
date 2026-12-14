@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p03_cycles_cycles",
   "position": {
-    "x": 720,
-    "y": 432,
-    "z": 16000,
-    "width": 544,
-    "height": 248,
-    "tabOrder": 16000
+    "x": 564,
+    "y": 444,
+    "z": 43000,
+    "width": 396,
+    "height": 232,
+    "tabOrder": 43000
   },
   "visual": {
     "visualType": "tableEx",
@@ -88,7 +88,7 @@
               },
               "queryRef": "_Measures.Change vs Previous Cycle USD",
               "nativeQueryRef": "Change vs Previous Cycle USD",
-              "displayName": "vs previous cycle"
+              "displayName": "vs previous"
             }
           ]
         }
@@ -222,6 +222,91 @@
             "metadata": "_Measures.Change vs Previous Cycle USD"
           }
         }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "77D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dim_forecast_version.version"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "53D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dim_forecast_version.status"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "68D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Outlook Gross USD"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "72D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Outlook vs Budget USD"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "76D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Change vs Previous Cycle USD"
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -231,7 +316,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Locked cycles: outlook and change on the previous cycle'"
+                  "Value": "'Locked cycles'"
                 }
               }
             }
@@ -251,7 +336,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Locked cycles: outlook and change on the previous cycle'"
+                  "Value": "'Locked cycles'"
                 }
               }
             }

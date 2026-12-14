@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p08_igcs_scope",
   "position": {
-    "x": 168,
-    "y": 62,
-    "z": 3000,
-    "width": 1096,
+    "x": 208,
+    "y": 64,
+    "z": 30000,
+    "width": 1050,
     "height": 26,
-    "tabOrder": 3000
+    "tabOrder": 30000
   },
   "visual": {
     "visualType": "textbox",
@@ -22,7 +22,7 @@
                     "value": "Cards: actuals 2026. Amortization outlook: the plan of the version of record from Dec 2026.",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#5F6670"
+                      "color": "#566176"
                     }
                   }
                 ]
@@ -39,7 +39,7 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "2D"
+                  "Value": "4D"
                 }
               }
             },
@@ -53,14 +53,27 @@
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "6D"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "6D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

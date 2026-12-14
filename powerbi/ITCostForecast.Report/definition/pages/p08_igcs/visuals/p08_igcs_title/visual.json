@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p08_igcs_title",
   "position": {
-    "x": 168,
-    "y": 0,
-    "z": 2000,
-    "width": 620,
-    "height": 60,
-    "tabOrder": 2000
+    "x": 200,
+    "y": 14,
+    "z": 28000,
+    "width": 1052,
+    "height": 30,
+    "tabOrder": 28000
   },
   "visual": {
     "visualType": "textbox",
@@ -21,25 +21,63 @@
                   {
                     "value": "Capitalized software (IGCS, IAS 38)",
                     "textStyle": {
-                      "fontSize": "15pt",
-                      "color": "#1B2A41",
+                      "fontSize": "16pt",
+                      "color": "#172033",
                       "fontWeight": "bold"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "Development cost capitalized from time tracking, its EBITDA effect and the amortization after.",
-                    "textStyle": {
-                      "fontSize": "9pt",
-                      "color": "#5F6670"
                     }
                   }
                 ]
               }
             ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
           }
         }
       ]
