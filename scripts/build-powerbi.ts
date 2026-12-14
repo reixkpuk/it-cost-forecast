@@ -344,6 +344,12 @@ const DIM_DATE = `table DimDate
 \t\tsummarizeBy: none
 \t\tsourceColumn: IsActual
 
+\tcolumn 'Month AF'
+\t\tdataType: string
+\t\tsummarizeBy: none
+\t\tsourceColumn: Month AF
+\t\tsortByColumn: 'Month No'
+
 \tpartition DimDate = m
 \t\tmode: import
 \t\tsource =
@@ -1670,7 +1676,8 @@ function check(tables: TableDef[], measures: MeasureDef[]) {
     for (const c of t.columns) if (!header.includes(c.name)) errors.push(`${t.name}: column ${c.name} is not in data/${t.file}`);
   }
   const columns = new Map<string, Set<string>>(tables.map((t) => [t.name, new Set([...t.columns, ...(t.extraColumns ?? [])].map((c) => c.name))]));
-  columns.set("DimDate", new Set(["Date", "Year", "Quarter", "Month No", "Month", "Month Start", "Period", "IsActual", "Month AF"]));
+  // Columns the date table declares, so a visual cannot use one that Power Query adds but the model leaves out.
+  columns.set("DimDate", new Set([...DIM_DATE.matchAll(/^\tcolumn '?([^'\n]+?)'?$/gm)].map((m) => m[1]!)));
   for (const t of tables) for (const c of [...t.columns, ...(t.extraColumns ?? [])]) if (c.sortBy && !columns.get(t.name)!.has(c.sortBy)) errors.push(`${t.name}[${c.name}] sorts by unknown column ${c.sortBy}`);
   const measureNames = new Set(measures.map((m) => m.name));
   const seen = new Set<string>();
