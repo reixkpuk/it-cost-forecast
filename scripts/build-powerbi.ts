@@ -1237,7 +1237,7 @@ const PAGES: PageSpec[] = [
         objects: { ...seriesStyle([[mea("IGCS Amortization Actual USD"), TEAL], [mea("Amortization Outlook USD"), "#5FB3A9"]]), categoryAxis: [{ properties: { innerPadding: lit(25) } }], legend: [{ properties: { show: lit(true), position: lit("TopRight") } }] },
       },
       {
-        type: "tableEx", id: "by_year", box: { x: X0 + 664, y: TOP, w: 400, h: 234 }, title: "By year, actual + forecast ($M)",
+        type: "tableEx", id: "by_year", box: { x: X0 + 664, y: TOP, w: 400, h: 196 }, title: "By year, actual + forecast ($M)",
         roles: { Values: [col("DimDate", "Year", "Year"), mea("EBITDA Effect of IGCS Outlook USD", "Capitalized"), mea("IGCS Amortization Outlook Total USD", "Amortization"), mea("EBIT Effect of IGCS Outlook USD", "EBIT effect"), mea("IGCS Net Book Value USD", "Book value")] },
         filters: [{ table: "DimDate", column: "Year", values: [2025, 2026, 2027, 2028, 2029] }],
         sort: [{ field: col("DimDate", "Year"), direction: "Ascending" }],
@@ -1247,9 +1247,11 @@ const PAGES: PageSpec[] = [
         widths: { "DimDate.Year": 40, "_Measures.EBITDA Effect of IGCS Outlook USD": 72, "_Measures.IGCS Amortization Outlook Total USD": 92, "_Measures.EBIT Effect of IGCS Outlook USD": 72, "_Measures.IGCS Net Book Value USD": 72 },
       },
       {
-        type: "tableEx", id: "assets", box: { x: X0 + 664, y: TOP + 246, w: 400, h: H - 246 }, title: "IGCS assets (book value at year end, $M)",
+        type: "tableEx", id: "assets", box: { x: X0 + 664, y: TOP + 208, w: 400, h: H - 208 }, title: "IGCS assets (book value at year end, $M)",
         roles: { Values: [col("dim_asset", "project_id", "Project"), col("dim_asset", "available_for_use", "Go-live"), col("dim_asset", "useful_life_months", "Life"), col("dim_asset", "status", "Status (Nov 2026)"), mea("IGCS Net Book Value USD", "Book value")] },
         filters: [{ table: "dim_asset", column: "asset_type", values: ["IGCS"] }],
+        // Seven projects (four built, three in the pipeline) without a scrollbar.
+        objects: { grid: [{ properties: { rowPadding: lit(2) } }] },
         widths: { "dim_asset.project_id": 72, "dim_asset.available_for_use": 56, "dim_asset.useful_life_months": 36, "dim_asset.status": 120, "_Measures.IGCS Net Book Value USD": 66 },
       },
     ],

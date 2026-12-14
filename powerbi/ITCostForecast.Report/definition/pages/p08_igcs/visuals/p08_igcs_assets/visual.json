@@ -3,10 +3,10 @@
   "name": "p08_igcs_assets",
   "position": {
     "x": 864,
-    "y": 442,
+    "y": 404,
     "z": 48000,
     "width": 400,
-    "height": 234,
+    "height": 272,
     "tabOrder": 48000
   },
   "visual": {
@@ -95,6 +95,19 @@
       }
     },
     "objects": {
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            }
+          }
+        }
+      ],
       "columnFormatting": [
         {
           "properties": {

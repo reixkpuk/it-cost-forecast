@@ -14,6 +14,6 @@
 <rect x="1060.8" y="96" width="203.2" height="88" rx="10" fill="#FFFFFF" stroke="#DDE2EA" filter="url(#shadow)"/><rect x="1070.8" y="96" width="183.2" height="3" rx="1.5" fill="#CBD3DF"/>
 <rect x="200" y="196" width="652" height="234" rx="10" fill="#FFFFFF" stroke="#DDE2EA" filter="url(#shadow)"/>
 <rect x="200" y="442" width="652" height="234" rx="10" fill="#FFFFFF" stroke="#DDE2EA" filter="url(#shadow)"/>
-<rect x="864" y="196" width="400" height="234" rx="10" fill="#FFFFFF" stroke="#DDE2EA" filter="url(#shadow)"/>
-<rect x="864" y="442" width="400" height="234" rx="10" fill="#FFFFFF" stroke="#DDE2EA" filter="url(#shadow)"/>
+<rect x="864" y="196" width="400" height="196" rx="10" fill="#FFFFFF" stroke="#DDE2EA" filter="url(#shadow)"/>
+<rect x="864" y="404" width="400" height="272" rx="10" fill="#FFFFFF" stroke="#DDE2EA" filter="url(#shadow)"/>
 </svg>
