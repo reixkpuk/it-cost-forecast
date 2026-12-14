@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Pick a locked cycle at the top right to see it against the actuals booked since (constant currency).",
+                    "value": "This page tests one past cycle against the actuals booked since, so it has its own cycle pick (top right; constant currency).",
                     "textStyle": {
                       "fontSize": "9pt",
                       "color": "#566176"

@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p11_reconciliation_v41",
   "position": {
-    "x": 469,
+    "x": 200,
     "y": 96,
     "z": 40000,
     "width": 257,
@@ -23,12 +23,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Unallocated USD"
+                  "Property": "Reconciliation Status"
                 }
               },
-              "queryRef": "_Measures.Unallocated USD",
-              "nativeQueryRef": "Unallocated USD",
-              "displayName": "not on a portfolio"
+              "queryRef": "_Measures.Reconciliation Status",
+              "nativeQueryRef": "Reconciliation Status",
+              "displayName": "months to the close"
             }
           ]
         }
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "18D"
+                  "Value": "14D"
                 }
               }
             },
@@ -53,13 +53,6 @@
               }
             },
             "labelDisplayUnits": {
-              "expr": {
-                "Literal": {
-                  "Value": "1000000D"
-                }
-              }
-            },
-            "labelPrecision": {
               "expr": {
                 "Literal": {
                   "Value": "1D"
@@ -126,7 +119,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Unallocated cost'"
+                  "Value": "'Control check'"
                 }
               }
             },
@@ -205,7 +198,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Unallocated cost'"
+                  "Value": "'Control check'"
                 }
               }
             }

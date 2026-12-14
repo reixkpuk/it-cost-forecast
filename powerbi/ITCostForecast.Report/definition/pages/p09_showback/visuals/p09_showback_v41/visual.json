@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p09_showback_v41",
   "position": {
-    "x": 558.6666666666667,
+    "x": 200,
     "y": 96,
     "z": 40000,
     "width": 346.6666666666667,
@@ -23,12 +23,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Employees (avg)"
+                  "Property": "Showback USD"
                 }
               },
-              "queryRef": "_Measures.Employees (avg)",
-              "nativeQueryRef": "Employees (avg)",
-              "displayName": "average headcount"
+              "queryRef": "_Measures.Showback USD",
+              "nativeQueryRef": "Showback USD",
+              "displayName": "2026, all business units"
             }
           ]
         }
@@ -53,6 +53,13 @@
               }
             },
             "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000000D"
+                }
+              }
+            },
+            "labelPrecision": {
               "expr": {
                 "Literal": {
                   "Value": "1D"
@@ -119,7 +126,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Employees'"
+                  "Value": "'IT cost shown back'"
                 }
               }
             },
@@ -198,7 +205,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Employees'"
+                  "Value": "'IT cost shown back'"
                 }
               }
             }

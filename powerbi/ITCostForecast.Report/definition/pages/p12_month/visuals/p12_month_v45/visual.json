@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p12_month_v45",
   "position": {
-    "x": 558.6666666666667,
+    "x": 379.33333333333337,
     "y": 96,
     "z": 44000,
     "width": 167.33333333333334,
@@ -23,12 +23,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "YTD Actual USD"
+                  "Property": "Month vs Budget USD"
                 }
               },
-              "queryRef": "_Measures.YTD Actual USD",
-              "nativeQueryRef": "YTD Actual USD",
-              "displayName": "Jan to selected month"
+              "queryRef": "_Measures.Month vs Budget USD",
+              "nativeQueryRef": "Month vs Budget USD",
+              "displayName": "+ = overspend"
             }
           ]
         }
@@ -70,8 +70,13 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#172033'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Month Color"
                     }
                   }
                 }
@@ -126,7 +131,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Year to date actual'"
+                  "Value": "'Month vs budget'"
                 }
               }
             },
@@ -205,7 +210,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Year to date actual'"
+                  "Value": "'Month vs budget'"
                 }
               }
             }

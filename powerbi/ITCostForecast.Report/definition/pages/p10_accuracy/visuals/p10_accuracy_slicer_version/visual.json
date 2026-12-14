@@ -28,7 +28,7 @@
               },
               "queryRef": "dim_forecast_version.version",
               "nativeQueryRef": "version",
-              "displayName": "Locked cycle"
+              "displayName": "Cycle to test"
             }
           ]
         }

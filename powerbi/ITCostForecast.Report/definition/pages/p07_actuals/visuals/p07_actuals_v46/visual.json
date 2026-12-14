@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
-  "name": "p04_scenarios_v41",
+  "name": "p07_actuals_v46",
   "position": {
-    "x": 200,
+    "x": 1007,
     "y": 96,
-    "z": 40000,
-    "width": 203.2,
+    "z": 45000,
+    "width": 257,
     "height": 88,
-    "tabOrder": 40000
+    "tabOrder": 45000
   },
   "visual": {
     "visualType": "card",
@@ -23,12 +23,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Scenario IT Cost in EBITDA USD"
+                  "Property": "Variance YTD %"
                 }
               },
-              "queryRef": "_Measures.Scenario IT Cost in EBITDA USD",
-              "nativeQueryRef": "Scenario IT Cost in EBITDA USD",
-              "displayName": "selected scenario"
+              "queryRef": "_Measures.Variance YTD %",
+              "nativeQueryRef": "Variance YTD %",
+              "displayName": "of budget YTD"
             }
           ]
         }
@@ -55,13 +55,6 @@
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "1000000D"
-                }
-              }
-            },
-            "labelPrecision": {
-              "expr": {
-                "Literal": {
                   "Value": "1D"
                 }
               }
@@ -70,8 +63,13 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#172033'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Variance YTD Color"
                     }
                   }
                 }
@@ -126,7 +124,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'IT cost in EBITDA'"
+                  "Value": "'Variance YTD %'"
                 }
               }
             },
@@ -205,7 +203,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'IT cost in EBITDA'"
+                  "Value": "'Variance YTD %'"
                 }
               }
             }

@@ -4,10 +4,10 @@
   "position": {
     "x": 200,
     "y": 196,
-    "z": 43000,
+    "z": 44000,
     "width": 440,
     "height": 300,
-    "tabOrder": 43000
+    "tabOrder": 44000
   },
   "visual": {
     "visualType": "pivotTable",
@@ -57,11 +57,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Actuals USD"
+                  "Property": "Cycle Actuals USD"
                 }
               },
-              "queryRef": "_Measures.Actuals USD",
-              "nativeQueryRef": "Actuals USD",
+              "queryRef": "_Measures.Cycle Actuals USD",
+              "nativeQueryRef": "Cycle Actuals USD",
               "displayName": "Allocated actuals"
             },
             {

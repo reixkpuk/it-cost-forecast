@@ -10,15 +10,18 @@ Actuals USD = SUM ( fact_allocated[final_usd] )
 
 Budget USD = SUM ( fact_budget[amount_usd] )
 
-// Budget only for months that already have actuals, so YTD comparisons are like for like.
+// Budget only for months that were closed at the selected forecast cycle's close (the version of record when no
+// cycle is picked), so YTD comparisons are like for like.
 Budget to Date USD =
-CALCULATE ( [Budget USD], DimDate[IsActual] = TRUE () )
+VAR _cut = [Selected Cutoff Date]
+RETURN
+    CALCULATE ( [Budget USD], KEEPFILTERS ( DimDate[Month Start] <= _cut ) )
 
-Variance USD = [Actuals USD] - [Budget to Date USD]          // positive = overspend
+Variance USD = [Cycle Actuals USD] - [Budget to Date USD]          // positive = overspend
 
 Variance % = DIVIDE ( [Variance USD], [Budget to Date USD] )
 
-Actuals YTD USD = TOTALYTD ( [Actuals USD], DimDate[Date] )
+Actuals YTD USD = TOTALYTD ( [Cycle Actuals USD], DimDate[Date] )
 
 Budget YTD USD = TOTALYTD ( [Budget to Date USD], DimDate[Date] )
 
@@ -30,18 +33,36 @@ Variance YTD % = DIVIDE ( [Variance YTD USD], [Budget YTD USD] )
 Full Year Budget USD =
 CALCULATE ( [Budget USD], ALL ( DimDate ), VALUES ( DimDate[Year] ) )
 
+// The Actuals, IGCS, Showback and Reconciliation pages show the months closed at the selected cycle's close.
 Unallocated USD =
-CALCULATE ( [Actuals USD], fact_allocated[portfolio_id] = "UNALLOC" )
+CALCULATE ( [Cycle Actuals USD], fact_allocated[portfolio_id] = "UNALLOC" )
 
-Unallocated % = DIVIDE ( [Unallocated USD], [Actuals USD] )
+Unallocated % = DIVIDE ( [Unallocated USD], [Cycle Actuals USD] )
 
+// Open keys of the months to the selected cycle's close (status as it stands today).
 Keys Pending Review =
-CALCULATE ( COUNTROWS ( fact_recon_exceptions ), fact_recon_exceptions[status] = "pending_review" ) + 0
+VAR _cut = [Selected Cutoff Date]
+RETURN
+    CALCULATE (
+        COUNTROWS ( fact_recon_exceptions ),
+        fact_recon_exceptions[status] = "pending_review",
+        KEEPFILTERS ( DimDate[Month Start] <= _cut )
+    ) + 0
 
-Source GL USD = SUM ( fact_gl_source[amount_usd] )
+// Variance of a reconciliation exception, for the months to the selected cycle's close (later rows drop out).
+// format: \$#,0.00;-\$#,0.00;\$0.00
+Exception Variance USD =
+VAR _cut = [Selected Cutoff Date]
+RETURN
+    CALCULATE ( SUM ( fact_recon_exceptions[variance_usd] ), KEEPFILTERS ( DimDate[Month Start] <= _cut ) )
+
+Source GL USD =
+VAR _cut = [Selected Cutoff Date]
+RETURN
+    CALCULATE ( SUM ( fact_gl_source[amount_usd] ), KEEPFILTERS ( DimDate[Month Start] <= _cut ) )
 
 // format: \$#,0.00;-\$#,0.00;\$0.00
-Control Difference USD = [Source GL USD] - [Actuals USD]
+Control Difference USD = [Source GL USD] - [Cycle Actuals USD]
 
 Reconciliation Status =
 IF ( ROUND ( [Control Difference USD], 2 ) = 0, "Ties to source GL", "Does not tie: check control totals" )
@@ -54,27 +75,48 @@ Data As Of =
 // fact_capitalization and fact_pl_postings hold actual rows (is_actual = TRUE) and the planned rows of the
 // forecast of record (is_actual = FALSE). Actual measures filter on is_actual, so plan never mixes into actuals.
 
+// Actual capitalization of the months to the selected cycle's close.
 Capitalized USD =
-CALCULATE ( SUM ( fact_capitalization[capitalized_usd] ), fact_capitalization[is_actual] = TRUE () )
+VAR _cut = [Selected Cutoff Date]
+RETURN
+    CALCULATE (
+        SUM ( fact_capitalization[capitalized_usd] ),
+        fact_capitalization[is_actual] = TRUE (),
+        KEEPFILTERS ( DimDate[Month Start] <= _cut )
+    )
 
+// Planned capitalization of the selected cycle: for the version of record the asset plan (to 2029), for an
+// earlier locked cycle the capitalization credit (6900) in its forecast (to its horizon, Dec 2027).
 Planned Capitalization USD =
-CALCULATE ( SUM ( fact_capitalization[capitalized_usd] ), fact_capitalization[is_actual] = FALSE () )
+VAR _v = [Selected Cycle]
+RETURN
+    IF (
+        _v = [Record Cycle],
+        CALCULATE ( SUM ( fact_capitalization[capitalized_usd] ), fact_capitalization[is_actual] = FALSE () ),
+        - CALCULATE ( SUM ( fact_forecast[amount_usd] ), REMOVEFILTERS ( dim_forecast_version ), dim_forecast_version[version] = _v, fact_forecast[account] = "6900" )
+    )
 
 Capitalization Rate = DIVIDE ( [Capitalized USD], [Actuals USD] )
 
 IGCS Amortization USD =
-CALCULATE (
-    SUM ( fact_pl_postings[amount_usd] ),
-    fact_pl_postings[account] = "6810",
-    fact_pl_postings[is_actual] = TRUE ()
-)
+VAR _cut = [Selected Cutoff Date]
+RETURN
+    CALCULATE (
+        SUM ( fact_pl_postings[amount_usd] ),
+        fact_pl_postings[account] = "6810",
+        fact_pl_postings[is_actual] = TRUE (),
+        KEEPFILTERS ( DimDate[Month Start] <= _cut )
+    )
 
 IGCS Impairment USD =
-CALCULATE (
-    SUM ( fact_pl_postings[amount_usd] ),
-    fact_pl_postings[account] = "6820",
-    fact_pl_postings[is_actual] = TRUE ()
-)
+VAR _cut = [Selected Cutoff Date]
+RETURN
+    CALCULATE (
+        SUM ( fact_pl_postings[amount_usd] ),
+        fact_pl_postings[account] = "6820",
+        fact_pl_postings[is_actual] = TRUE (),
+        KEEPFILTERS ( DimDate[Month Start] <= _cut )
+    )
 
 // Positive = IGCS improves EBITDA this period. Amortization and impairment sit below EBITDA.
 EBITDA Effect of IGCS USD = [Capitalized USD]
@@ -82,11 +124,11 @@ EBITDA Effect of IGCS USD = [Capitalized USD]
 // Net effect on operating profit: capitalized cost less amortization and impairment.
 EBIT Effect of IGCS USD = [Capitalized USD] - [IGCS Amortization USD] - [IGCS Impairment USD]
 
-// Outlook versions: actual months plus the plan of the forecast of record. Each month appears once
-// in fact_pl_postings (actual or planned), so nothing is counted twice.
+// Outlook versions: actual months to the selected cycle's close plus that cycle's plan. Each month is actual or
+// planned, never both, so nothing is counted twice.
 EBITDA Effect of IGCS Outlook USD = [Capitalized USD] + [Planned Capitalization USD]
 
-EBIT Effect of IGCS Outlook USD = - SUM ( fact_pl_postings[amount_usd] )
+EBIT Effect of IGCS Outlook USD = [EBITDA Effect of IGCS Outlook USD] - [IGCS Amortization Outlook Total USD]
 
 IT P&L Cost USD =
 [Actuals USD]
@@ -102,22 +144,27 @@ RETURN
         fact_asset_rollforward[is_actual] = TRUE ()
     )
 
+// Planned amortization and impairment of the selected cycle: the asset plan for the version of record (to 2029),
+// the forecast of an earlier locked cycle otherwise (to Dec 2027).
 Amortization Outlook USD =
-CALCULATE (
-    SUM ( fact_pl_postings[amount_usd] ),
-    fact_pl_postings[account] IN { "6810", "6820" },
-    fact_pl_postings[is_actual] = FALSE ()
-)
+VAR _v = [Selected Cycle]
+RETURN
+    IF (
+        _v = [Record Cycle],
+        CALCULATE ( SUM ( fact_pl_postings[amount_usd] ), fact_pl_postings[account] IN { "6810", "6820" }, fact_pl_postings[is_actual] = FALSE () ),
+        CALCULATE ( SUM ( fact_forecast[amount_usd] ), REMOVEFILTERS ( dim_forecast_version ), dim_forecast_version[version] = _v, fact_forecast[account] IN { "6810", "6820" } )
+    )
 
-// IGCS outlook (IGCS page): actual months plus the plan of the forecast of record, which capitalizes the
-// HR system build until its go-live (Mar 2027) and amortizes every asset straight-line over its useful life.
-// Each month is in the data once, as actual or as plan, so the actual and forecast measures add up.
+// IGCS outlook (IGCS page): actual months to the selected cycle's close plus that cycle's plan. The version of
+// record capitalizes the HR system build until its go-live (Mar 2027) and the approved pipeline in 2027, and
+// amortizes every asset straight-line over its useful life.
 IGCS Amortization Actual USD = [IGCS Amortization USD] + [IGCS Impairment USD]
 
-IGCS Amortization Outlook Total USD =
-CALCULATE ( SUM ( fact_pl_postings[amount_usd] ), fact_pl_postings[account] IN { "6810", "6820" } )
+IGCS Amortization Outlook Total USD = [IGCS Amortization Actual USD] + [Amortization Outlook USD]
 
-// Closing net book value of IGCS assets at the last month in the selection (actual or plan).
+// Closing net book value of IGCS assets at the last month in the selection (actual or plan). The asset register
+// holds the version of record only, so this follows the version of record whatever cycle is picked (the IGCS
+// page says so in its card note and scope line).
 IGCS Net Book Value USD =
 VAR _last = CALCULATE ( MAX ( fact_asset_rollforward[date] ), dim_asset[asset_type] = "IGCS" )
 RETURN
@@ -127,17 +174,29 @@ RETURN
         fact_asset_rollforward[date] = _last
     )
 
-Showback USD = SUM ( fact_showback[amount_usd] )
+// Showback of the months to the selected cycle's close.
+Showback USD =
+VAR _cut = [Selected Cutoff Date]
+RETURN
+    CALCULATE ( SUM ( fact_showback[amount_usd] ), KEEPFILTERS ( DimDate[Month Start] <= _cut ) )
 
 Employees (avg) =
-AVERAGEX (
-    VALUES ( DimDate[Period] ),
-    CALCULATE ( SUM ( fact_allocation_keys[value] ), fact_allocation_keys[allocation_key] = "headcount" )
-)
+VAR _cut = [Selected Cutoff Date]
+RETURN
+    CALCULATE (
+        AVERAGEX (
+            VALUES ( DimDate[Period] ),
+            CALCULATE ( SUM ( fact_allocation_keys[value] ), fact_allocation_keys[allocation_key] = "headcount" )
+        ),
+        KEEPFILTERS ( DimDate[Month Start] <= _cut )
+    )
 
 // format: \$#,0
 IT Cost per Employee (annualized) =
-DIVIDE ( [Showback USD], [Employees (avg)] ) * DIVIDE ( 12, DISTINCTCOUNT ( fact_showback[period] ) )
+VAR _cut = [Selected Cutoff Date]
+RETURN
+    DIVIDE ( [Showback USD], [Employees (avg)] )
+        * DIVIDE ( 12, CALCULATE ( DISTINCTCOUNT ( fact_showback[period] ), KEEPFILTERS ( DimDate[Month Start] <= _cut ) ) )
 
 // ======== Forecast cycles ========
 // Every month FP&A locks a forecast cycle (FC-yyyy-mm): actuals to that month plus the forecast from the
@@ -708,49 +767,60 @@ Gap Step Color = IF ( [Gap Step Value USD] > 0, "#B93A4C", "#1F7A55" )
 // ======== Division detail ========
 // The detail pages for division finance managers (Month and YTD, Division overview, Monthly detail). A division is
 // a business unit of Example Inc. A division's IT cost is each portfolio's cost times the division's share of that
-// portfolio's allocation key (fact_division_share): the month's own key shares for actual months (actuals and budget
-// alike, so a variance shows spend, not a shift in key volumes), the last actual month's shares for forecast and budget
-// months after it. With no division picked, the measures return the company figures unchanged,
-// and the divisions always add up to the company total. Gross IT cost (the budget basis); forecast = version of record.
+// portfolio's allocation key (fact_division_share): the month's own key shares for the months closed at the selected
+// cycle's close (actuals and budget alike, so a variance shows spend, not a shift in key volumes), the close month's
+// shares for the forecast and budget months after it, so each cycle splits its forecast on the keys it knew.
+// With no division picked, the measures return the company figures unchanged, and the divisions always add up to the
+// company total. Gross IT cost (the budget basis); actuals to the selected cycle's close plus that cycle's forecast
+// (the version of record when no cycle is picked).
 
 // The divisions' share of the portfolio and month in context: 100% with every division.
 Division Share % = SUM ( fact_division_share[share] )
 
+// The division share used for a portfolio and month in a SUMX row: the month's own share up to the selected
+// cycle's close, the close month's share after it.
+Division Share at Close % =
+VAR _cut = [Selected Cutoff Date]
+VAR _m = MIN ( MAX ( DimDate[Month Start] ), _cut )
+RETURN
+    CALCULATE ( [Division Share %], REMOVEFILTERS ( DimDate ), DimDate[Month Start] = _m )
+
+// Actuals of the months closed at the selected cycle's close.
 Actuals Div USD =
 IF (
     ISFILTERED ( dim_business_unit ),
-    SUMX ( CROSSJOIN ( VALUES ( dim_portfolio[portfolio_id] ), VALUES ( DimDate[Month Start] ) ), [Actuals USD] * [Division Share %] ),
-    [Actuals USD]
+    SUMX ( CROSSJOIN ( VALUES ( dim_portfolio[portfolio_id] ), VALUES ( DimDate[Month Start] ) ), [Cycle Actuals USD] * [Division Share at Close %] ),
+    [Cycle Actuals USD]
 )
 
 Budget Div USD =
 IF (
     ISFILTERED ( dim_business_unit ),
-    SUMX ( CROSSJOIN ( VALUES ( dim_portfolio[portfolio_id] ), VALUES ( DimDate[Month Start] ) ), [Budget USD] * [Division Share %] ),
+    SUMX ( CROSSJOIN ( VALUES ( dim_portfolio[portfolio_id] ), VALUES ( DimDate[Month Start] ) ), [Budget USD] * [Division Share at Close %] ),
     [Budget USD]
 )
 
-// Forecast of record, gross, for the months after the last actual month.
+// Forecast of the selected cycle, gross, for the months after its close.
 Forecast Div USD =
 IF (
     ISFILTERED ( dim_business_unit ),
-    SUMX ( CROSSJOIN ( VALUES ( dim_portfolio[portfolio_id] ), VALUES ( DimDate[Month Start] ) ), [Forecast Gross USD] * [Division Share %] ),
+    SUMX ( CROSSJOIN ( VALUES ( dim_portfolio[portfolio_id] ), VALUES ( DimDate[Month Start] ) ), [Forecast Gross USD] * [Division Share at Close %] ),
     [Forecast Gross USD]
 )
 
-// Actual months (reconciled actuals) plus forecast months (forecast of record): each month appears once.
+// Actual months (reconciled actuals) plus forecast months (the selected cycle): each month appears once.
 Outlook Div USD = [Actuals Div USD] + [Forecast Div USD]
 
 Outlook vs Budget Div USD = [Outlook Div USD] - [Budget Div USD]          // positive = overspend
 
-// The month picked on the Month slicer (closed months only); the last closed month when none is picked.
+// The month picked on the Month slicer (closed months only), capped at the selected cycle's close: a cycle knows
+// no actuals after its close. The close month when none is picked.
 // format: mmm yyyy
 Selected Month =
-IF (
-    HASONEVALUE ( month_pick[month] ),
-    VALUES ( month_pick[month_start] ),
-    CALCULATE ( MAX ( month_pick[month_start] ), REMOVEFILTERS ( month_pick ) )
-)
+VAR _cut = [Selected Cutoff Date]
+VAR _pick = IF ( HASONEVALUE ( month_pick[month] ), VALUES ( month_pick[month_start] ), _cut )
+RETURN
+    MIN ( _pick, _cut )
 
 Selected Month Text = FORMAT ( [Selected Month], "mmm yyyy" )
 
@@ -783,7 +853,7 @@ YTD vs Budget USD = [YTD Actual USD] - [YTD Budget USD]          // positive = o
 
 YTD vs Budget % = DIVIDE ( [YTD vs Budget USD], [YTD Budget USD] )
 
-// The full year of the selected month: actual months plus the forecast of record for the rest.
+// The full year of the selected month: actual months plus the selected cycle's forecast for the rest.
 FY Outlook USD =
 VAR _m = [Selected Month]
 RETURN
@@ -805,16 +875,14 @@ Rest of Year USD = [FY Outlook USD] - [YTD Actual USD]
 Trend Actual USD =
 IF ( MAX ( DimDate[Year] ) = YEAR ( [Selected Month] ), [Actuals Div USD] )
 
-// The forecast line starts at the last actual month (its actual value), so it joins the actual line.
+// The forecast line starts at the cycle's close month (its actual value), so it joins the actual line.
 Trend Forecast USD =
-IF (
-    MAX ( DimDate[Year] ) = YEAR ( [Selected Month] ),
+VAR _cut = [Selected Cutoff Date]
+RETURN
     IF (
-        MAX ( DimDate[Month Start] ) = CALCULATE ( MAX ( DimDate[Month Start] ), REMOVEFILTERS ( DimDate ), DimDate[IsActual] = TRUE () ),
-        [Actuals Div USD],
-        [Forecast Div USD]
+        MAX ( DimDate[Year] ) = YEAR ( [Selected Month] ),
+        IF ( MAX ( DimDate[Month Start] ) = _cut, [Actuals Div USD], [Forecast Div USD] )
     )
-)
 
 Trend Budget USD =
 IF ( MAX ( DimDate[Year] ) = YEAR ( [Selected Month] ), [Budget Div USD] )
@@ -843,3 +911,41 @@ FY Color =
 VAR _p = [FY Outlook vs Budget %]
 RETURN
     SWITCH ( TRUE (), ISBLANK ( _p ), "#6B7280", _p >= 0.01, "#B93A4C", _p <= -0.01, "#1F7A55", "#6B7280" )
+
+// Forecast months of the selected cycle get a light blue cell in the Monthly detail matrices.
+Forecast Month Shade =
+IF (
+    HASONEVALUE ( DimDate[Month Start] ) && MAX ( DimDate[Month Start] ) > [Selected Cutoff Date],
+    "#DCE8FB",
+    "#FFFFFF"
+)
+
+// ======== Page scope lines ========
+// The one-line scope under the title of the pages that follow the Forecast cycle slicer without the cycle header.
+
+Close Text = FORMAT ( [Selected Cutoff Date], "mmm yyyy" )
+
+Scope Actuals =
+"2026, actuals to " & [Close Text] & " (close of " & [Selected Cycle] & "), reconciled to the source GL. Filter by region or portfolio type at the top right."
+
+Scope IGCS =
+IF (
+    [Selected Cycle] = [Record Cycle],
+    "Actuals to " & [Close Text] & ", then the plan of " & [Selected Cycle] & " (version of record). Book value at closing FX rates, so it includes FX.",
+    "Actuals to " & [Close Text] & ", then the " & [Selected Cycle] & " forecast (to Dec 2027). Book value and assets: version of record " & [Record Cycle] & ", at closing FX."
+)
+
+Scope Showback = "2026, actual months to " & [Close Text] & " (close of " & [Selected Cycle] & ")."
+
+Scope Reconciliation =
+"Closed months to " & [Close Text] & " (close of " & [Selected Cycle] & "). The control check must read ""Ties to source GL"" before reporting."
+
+Scope Month =
+"Gross IT cost before IGCS. Division = portfolio cost x key share. Actuals to " & [Close Text] & ", then the " & [Selected Cycle] & " forecast. $K."
+    & IF ( HASONEVALUE ( month_pick[month] ) && VALUES ( month_pick[month_start] ) > [Selected Cutoff Date], " Month capped at the close.", "" )
+
+Scope Divisions =
+"Gross IT cost before IGCS. Division = portfolio cost x key share; months after " & [Close Text] & " use that month's shares. Forecast: " & [Selected Cycle] & "."
+
+Scope Monthly =
+"Gross IT cost in $K. Actuals to " & [Close Text] & ", shaded = " & [Selected Cycle] & " forecast. Expand a row (+) for detail; the row total is the full year."

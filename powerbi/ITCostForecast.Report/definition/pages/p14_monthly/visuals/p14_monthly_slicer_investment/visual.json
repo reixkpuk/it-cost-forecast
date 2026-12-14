@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p14_monthly_slicer_investment",
   "position": {
-    "x": 960,
+    "x": 1008,
     "y": 4,
-    "z": 41000,
-    "width": 148,
+    "z": 42000,
+    "width": 124,
     "height": 56,
-    "tabOrder": 41000
+    "tabOrder": 42000
   },
   "visual": {
     "visualType": "slicer",

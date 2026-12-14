@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "FY2027 on the version of record FC-2026-11. Pick a scenario at the top right; the table compares all four.",
+                    "value": "FY2027 on the version of record FC-2026-11 (scenarios are run on it only). Pick a scenario at the top right; the table compares all four.",
                     "textStyle": {
                       "fontSize": "9pt",
                       "color": "#566176"

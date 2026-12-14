@@ -4,10 +4,10 @@
   "position": {
     "x": 738,
     "y": 196,
-    "z": 47000,
+    "z": 48000,
     "width": 526,
     "height": 232,
-    "tabOrder": 47000
+    "tabOrder": 48000
   },
   "visual": {
     "visualType": "pivotTable",
@@ -57,11 +57,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Actuals USD"
+                  "Property": "Cycle Actuals USD"
                 }
               },
-              "queryRef": "_Measures.Actuals USD",
-              "nativeQueryRef": "Actuals USD",
+              "queryRef": "_Measures.Cycle Actuals USD",
+              "nativeQueryRef": "Cycle Actuals USD",
               "displayName": "Actuals"
             },
             {
@@ -208,7 +208,7 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.Actuals USD"
+            "metadata": "_Measures.Cycle Actuals USD"
           }
         },
         {

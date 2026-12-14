@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
-  "name": "p09_showback_v40",
+  "name": "p12_month_v49",
   "position": {
-    "x": 200,
+    "x": 1096.6666666666667,
     "y": 96,
-    "z": 39000,
-    "width": 346.6666666666667,
+    "z": 48000,
+    "width": 167.33333333333334,
     "height": 88,
-    "tabOrder": 39000
+    "tabOrder": 48000
   },
   "visual": {
     "visualType": "card",
@@ -23,12 +23,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Showback USD"
+                  "Property": "FY Outlook vs Budget USD"
                 }
               },
-              "queryRef": "_Measures.Showback USD",
-              "nativeQueryRef": "Showback USD",
-              "displayName": "2026, all business units"
+              "queryRef": "_Measures.FY Outlook vs Budget USD",
+              "nativeQueryRef": "FY Outlook vs Budget USD",
+              "displayName": "actual + forecast"
             }
           ]
         }
@@ -70,8 +70,13 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#172033'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "FY Color"
                     }
                   }
                 }
@@ -126,7 +131,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'IT cost shown back'"
+                  "Value": "'Full year vs budget'"
                 }
               }
             },
@@ -205,7 +210,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'IT cost shown back'"
+                  "Value": "'Full year vs budget'"
                 }
               }
             }

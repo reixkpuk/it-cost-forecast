@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
-  "name": "p08_igcs_v41",
+  "name": "p11_reconciliation_v44",
   "position": {
-    "x": 200,
+    "x": 1007,
     "y": 96,
-    "z": 40000,
-    "width": 203.2,
+    "z": 43000,
+    "width": 257,
     "height": 88,
-    "tabOrder": 40000
+    "tabOrder": 43000
   },
   "visual": {
     "visualType": "card",
@@ -23,12 +23,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "EBITDA Effect of IGCS Outlook USD"
+                  "Property": "Keys Pending Review"
                 }
               },
-              "queryRef": "_Measures.EBITDA Effect of IGCS Outlook USD",
-              "nativeQueryRef": "EBITDA Effect of IGCS Outlook USD",
-              "displayName": "full year, actual + forecast"
+              "queryRef": "_Measures.Keys Pending Review",
+              "nativeQueryRef": "Keys Pending Review",
+              "displayName": "allocation keys"
             }
           ]
         }
@@ -53,13 +53,6 @@
               }
             },
             "labelDisplayUnits": {
-              "expr": {
-                "Literal": {
-                  "Value": "1000000D"
-                }
-              }
-            },
-            "labelPrecision": {
               "expr": {
                 "Literal": {
                   "Value": "1D"
@@ -126,7 +119,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Capitalized (EBITDA up)'"
+                  "Value": "'Keys pending review'"
                 }
               }
             },
@@ -205,7 +198,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Capitalized (EBITDA up)'"
+                  "Value": "'Keys pending review'"
                 }
               }
             }

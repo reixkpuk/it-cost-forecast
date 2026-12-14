@@ -4,10 +4,10 @@
   "position": {
     "x": 200,
     "y": 394,
-    "z": 44000,
+    "z": 45000,
     "width": 1064,
     "height": 282,
-    "tabOrder": 44000
+    "tabOrder": 45000
   },
   "visual": {
     "visualType": "pivotTable",
@@ -72,11 +72,11 @@
                       "Entity": "DimDate"
                     }
                   },
-                  "Property": "Month AF"
+                  "Property": "Month"
                 }
               },
-              "queryRef": "DimDate.Month AF",
-              "nativeQueryRef": "Month AF",
+              "queryRef": "DimDate.Month",
+              "nativeQueryRef": "Month",
               "displayName": "Month"
             }
           ]
@@ -126,6 +126,36 @@
                 }
               }
             }
+          }
+        },
+        {
+          "properties": {
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Forecast Month Shade"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "_Measures.Outlook Div USD"
           }
         }
       ],

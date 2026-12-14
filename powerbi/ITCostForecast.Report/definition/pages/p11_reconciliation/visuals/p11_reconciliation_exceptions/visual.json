@@ -4,10 +4,10 @@
   "position": {
     "x": 652,
     "y": 196,
-    "z": 44000,
+    "z": 45000,
     "width": 612,
     "height": 480,
-    "tabOrder": 44000
+    "tabOrder": 45000
   },
   "visual": {
     "visualType": "tableEx",
@@ -77,17 +77,17 @@
             },
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_recon_exceptions"
+                      "Entity": "_Measures"
                     }
                   },
-                  "Property": "variance_usd"
+                  "Property": "Exception Variance USD"
                 }
               },
-              "queryRef": "fact_recon_exceptions.variance_usd",
-              "nativeQueryRef": "variance_usd",
+              "queryRef": "_Measures.Exception Variance USD",
+              "nativeQueryRef": "Exception Variance USD",
               "displayName": "Variance USD"
             },
             {
@@ -132,6 +132,19 @@
         {
           "properties": {
             "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
               "expr": {
                 "Literal": {
                   "Value": "false"
@@ -203,13 +216,13 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "73D"
+                  "Value": "86D"
                 }
               }
             }
           },
           "selector": {
-            "metadata": "fact_recon_exceptions.variance_usd"
+            "metadata": "_Measures.Exception Variance USD"
           }
         },
         {
@@ -217,7 +230,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "198D"
+                  "Value": "185D"
                 }
               }
             }

@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p13_divisions_v45",
   "position": {
-    "x": 1007,
+    "x": 738,
     "y": 96,
     "z": 44000,
     "width": 257,
@@ -23,12 +23,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "FY Outlook vs Budget USD"
+                  "Property": "FY Outlook USD"
                 }
               },
-              "queryRef": "_Measures.FY Outlook vs Budget USD",
-              "nativeQueryRef": "FY Outlook vs Budget USD",
-              "displayName": "+ = overspend"
+              "queryRef": "_Measures.FY Outlook USD",
+              "nativeQueryRef": "FY Outlook USD",
+              "displayName": "actual + forecast"
             }
           ]
         }
@@ -70,13 +70,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "FY Color"
+                    "Literal": {
+                      "Value": "'#172033'"
                     }
                   }
                 }
@@ -131,7 +126,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Full year vs budget'"
+                  "Value": "'Full-year outlook'"
                 }
               }
             },
@@ -210,7 +205,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Full year vs budget'"
+                  "Value": "'Full-year outlook'"
                 }
               }
             }

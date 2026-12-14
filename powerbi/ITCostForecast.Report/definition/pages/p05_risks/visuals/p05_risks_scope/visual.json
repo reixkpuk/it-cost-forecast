@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "FY2027, version of record FC-2026-11. Expected = amount x probability. Best case = all opportunities and no risks; worst case = the reverse.",
+                    "value": "FY2027, version of record FC-2026-11 (the register is kept on it). Expected = amount x probability. Best case = all opportunities, no risks.",
                     "textStyle": {
                       "fontSize": "9pt",
                       "color": "#566176"

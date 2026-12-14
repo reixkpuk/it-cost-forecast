@@ -133,7 +133,7 @@ const indent = (text: string, tabs: number) => text.split("\n").map((l) => (l.tr
  * text measures have no format. Power BI visuals ignore the ",," scaling of a format string, hence display units. */
 const MONEY = "\\$#,0";
 const SIGNED_MONEY = "+\\$#,0;-\\$#,0;\\$0";
-const TEXT_MEASURE = /(Cycle|Compare To|Header|Text|Title|Color|Message|Status|Data As Of|Gap Closure)$|^(Title|Message) /;
+const TEXT_MEASURE = /(Cycle|Compare To|Header|Text|Title|Color|Shade|Message|Status|Data As Of|Gap Closure)$|^(Title|Message|Scope) /;
 
 function formatOf(m: MeasureDef): string | undefined {
   if (m.format) return m.format;
@@ -564,6 +564,8 @@ interface PageSpec {
   cycle?: boolean;
   /** One line under the title on pages without the cycle header: the scope of the page. */
   scope?: string;
+  /** A text measure for that line instead of fixed text, when the scope follows the Forecast cycle slicer. */
+  scopeMeasure?: string;
   filters?: FilterSpec[];
   visuals: VisualSpec[];
 }
@@ -739,11 +741,21 @@ function dropdown(box: Box, f: Field, opts: { id: string; initial?: Value; sync?
 }
 
 /** Slicer boxes in the header row, right-aligned: the first one is the leftmost. */
-const slicerBox = (i: number, of: number): Box => ({ x: 1264 - (of - i) * 148 - (of - 1 - i) * 8, y: 4, w: 148, h: 56 });
+const slicerBox = (i: number, of: number, w = 148): Box => ({ x: 1264 - (of - i) * w - (of - 1 - i) * 8, y: 4, w, h: 56 });
+
+/** The version of record: the default of every Forecast cycle slicer. */
+const RECORD_CYCLE = `FC-${LAST_ACTUAL}`;
+
+/** The Forecast cycle slicer. Synced on every page that follows it, so a cycle picked on one page holds on all;
+ * `recordOnly` pages (scenarios, risks and opportunities) are built on the version of record and show only it. */
+const cycleSlicer = (box: Box, opts: { recordOnly?: boolean } = {}): VisualSpec =>
+  opts.recordOnly
+    ? dropdown(box, col("dim_forecast_version", "version", "Forecast cycle"), { id: "slicer_cycle", initial: RECORD_CYCLE, filters: [{ table: "dim_forecast_version", column: "version", values: [RECORD_CYCLE] }] })
+    : dropdown(box, col("dim_forecast_version", "version", "Forecast cycle"), { id: "slicer_cycle", initial: RECORD_CYCLE, sync: "cycle", descending: true });
 
 /** The synced slicers of the cycle pages: which cycle, compared with what, which year. */
 const cycleSlicers = (): VisualSpec[] => [
-  dropdown(slicerBox(0, 3), col("dim_forecast_version", "version", "Forecast cycle"), { id: "slicer_cycle", initial: "FC-2026-11", sync: "cycle", descending: true }),
+  cycleSlicer(slicerBox(0, 3)),
   dropdown(slicerBox(1, 3), col("compare_version", "compare_to", "Compare to"), { id: "slicer_compare", initial: "Previous cycle", sync: "compare" }),
   dropdown(slicerBox(2, 3), col("DimDate", "Year", "Year"), { id: "slicer_year", initial: 2027, sync: "year", filters: [{ table: "DimDate", column: "Year", values: [2026, 2027] }] }),
 ];
@@ -752,10 +764,11 @@ const cycleSlicers = (): VisualSpec[] => [
 const LAST_MONTH = new Date(`${LAST_ACTUAL}-01T00:00:00Z`).toLocaleString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
 /** Synced slicers of the division detail pages, right-aligned in the order given. */
-function detailSlicers(which: ("month" | "year" | "division" | "type" | "function")[]): VisualSpec[] {
+function detailSlicers(which: ("cycle" | "month" | "year" | "division" | "type" | "function")[], w = 148): VisualSpec[] {
   const make = (k: (typeof which)[number], i: number): VisualSpec => {
-    const box = slicerBox(i, which.length);
+    const box = slicerBox(i, which.length, w);
     switch (k) {
+      case "cycle": return cycleSlicer(box);
       case "month": return dropdown(box, col("month_pick", "month", "Month"), { id: "slicer_month", initial: LAST_MONTH, sync: "month" });
       case "year": return dropdown(box, col("DimDate", "Year", "Year"), { id: "slicer_detail_year", initial: Number(LAST_ACTUAL.slice(0, 4)), sync: "detail_year", filters: [{ table: "DimDate", column: "Year", values: [2026, 2027] }] });
       case "division": return dropdown(box, col("dim_business_unit", "name", "Division"), { id: "slicer_division", sync: "division", multi: true });
@@ -768,17 +781,17 @@ function detailSlicers(which: ("month" | "year" | "division" | "type" | "functio
 
 const STRIP: Box = { x: 208, y: 64, w: 1050, h: 26 };
 
-/** One-line strip under the title: the cycle header (a text measure) on cycle pages. */
-const cycleStrip = (): VisualSpec => ({
+/** One-line strip under the title, from a text measure: the cycle header on cycle pages, the scope elsewhere. */
+const cycleStrip = (measure = "Cycle Header", id = "cycle_header", ink = "#1F3A68"): VisualSpec => ({
   type: "multiRowCard",
-  id: "cycle_header",
+  id,
   box: STRIP,
-  roles: { Values: [mea("Cycle Header", "Cycle")] },
+  roles: { Values: [mea(measure, measure === "Cycle Header" ? "Cycle" : "Scope")] },
   container: { title: { show: lit(false) }, padding: { top: lit(0), bottom: lit(0), left: lit(6), right: lit(0) } },
   objects: {
     // A multi-row card shows a single text field as its card title.
-    cardTitle: [{ properties: { fontSize: lit(9), color: color("#1F3A68"), fontFamily: lit("Segoe UI") } }],
-    dataLabels: [{ properties: { fontSize: lit(9), color: color("#1F3A68") } }],
+    cardTitle: [{ properties: { fontSize: lit(9), color: color(ink), fontFamily: lit("Segoe UI") } }],
+    dataLabels: [{ properties: { fontSize: lit(9), color: color(ink) } }],
     categoryLabels: [{ properties: { show: lit(false) } }],
     card: [{ properties: { barShow: lit(false) } }],
   },
@@ -834,6 +847,7 @@ function chrome(p: PageSpec): VisualSpec[] {
     textbox({ x: X0, y: 42, w: titleW, h: 20 }, [{ text: p.subtitle, size: 9, color: MUTED }], "subtitle", NO_PADDING),
   ];
   if (p.cycle) out.push(cycleStrip(), ...pageSlicers);
+  else if (p.scopeMeasure) out.push(cycleStrip(p.scopeMeasure, "scope", MUTED));
   else if (p.scope) out.push(textbox(STRIP, [{ text: p.scope, size: 9, color: MUTED }], "scope", { padding: { top: lit(4), bottom: lit(0), left: lit(6), right: lit(6) } }));
   out.push(textbox({ x: X0, y: 688, w: CW, h: 20 }, [{ text: FOOTNOTE, size: 8, color: MUTED }], "footer", TIGHT));
   return out;
@@ -1039,10 +1053,11 @@ const PAGES: PageSpec[] = [
     name: "Scenarios",
     title: "Which levers close the gap? Scenarios, FY2027",
     subtitle: "Each scenario = version of record plus named drivers. + = profit up.",
-    scope: "FY2027 on the version of record FC-2026-11. Pick a scenario at the top right; the table compares all four.",
+    scope: "FY2027 on the version of record FC-2026-11 (scenarios are run on it only). Pick a scenario at the top right; the table compares all four.",
     // Both filters are locked: the cards read DimDate, the bridge reads its own year, and they must not part.
     filters: [{ table: "DimDate", column: "Year", values: [2027], locked: true }, { table: "fact_scenario_bridge", column: "year", values: [2027], locked: true }],
     visuals: [
+      cycleSlicer({ x: 908, y: 4, w: 148, h: 56 }, { recordOnly: true }),
       dropdown({ x: 1064, y: 4, w: 200, h: 56 }, col("dim_scenario", "name", "Scenario"), { id: "slicer_scenario", initial: "Downside" }),
       ...kpiRow([
         { f: mea("Scenario IT Cost in EBITDA USD"), label: "IT cost in EBITDA", note: "selected scenario", role: "primary" },
@@ -1086,9 +1101,10 @@ const PAGES: PageSpec[] = [
     name: "Risks and opportunities",
     title: "What is not in the forecast yet? FY2027",
     subtitle: "Open risks and opportunities, and IT cost in EBITDA as a range around the version of record.",
-    scope: "FY2027, version of record FC-2026-11. Expected = amount x probability. Best case = all opportunities and no risks; worst case = the reverse.",
+    scope: "FY2027, version of record FC-2026-11 (the register is kept on it). Expected = amount x probability. Best case = all opportunities, no risks.",
     filters: [{ table: "DimDate", column: "Year", values: [2027], locked: true }],
     visuals: [
+      cycleSlicer(slicerBox(0, 1), { recordOnly: true }),
       ...kpiRow([
         { f: mea("Base IT Cost in EBITDA USD"), label: "Version of record", note: "IT cost in EBITDA", role: "primary" },
         { f: mea("Outlook Expected USD"), label: "Expected (weighted)", note: "with expected R&O" },
@@ -1173,11 +1189,12 @@ const PAGES: PageSpec[] = [
     name: "Actuals vs budget",
     title: "Actuals vs budget, 2026 year to date",
     subtitle: "Reconciled actuals against the budget for the same months. + = overspend.",
-    scope: "2026, actuals to Nov 2026 (reconciled to the source GL). Filter by region or portfolio type at the top right.",
+    scopeMeasure: "Scope Actuals",
     filters: [{ table: "DimDate", column: "Year", values: [2026] }],
     visuals: [
-      dropdown(slicerBox(0, 2), col("dim_entity", "region", "Region"), { id: "slicer_region", multi: true }),
-      dropdown(slicerBox(1, 2), col("dim_portfolio", "type", "Portfolio type"), { id: "slicer_type", multi: true }),
+      cycleSlicer(slicerBox(0, 3)),
+      dropdown(slicerBox(1, 3), col("dim_entity", "region", "Region"), { id: "slicer_region", multi: true }),
+      dropdown(slicerBox(2, 3), col("dim_portfolio", "type", "Portfolio type"), { id: "slicer_type", multi: true }),
       ...kpiRow([
         { f: mea("Actuals YTD USD"), label: "Actuals YTD", note: "reconciled to the GL", role: "primary" },
         { f: mea("Budget YTD USD"), label: "Budget YTD", note: "same months", role: "budget" },
@@ -1186,9 +1203,9 @@ const PAGES: PageSpec[] = [
       ]),
       {
         type: "lineChart", id: "by_month", box: { x: X0, y: TOP, w: 526, h: 236 }, title: "Actuals and budget by month",
-        roles: { Category: [col("DimDate", "Month Start", "Month")], Y: [mea("Actuals USD", "Actuals"), mea("Budget to Date USD", "Budget")] },
+        roles: { Category: [col("DimDate", "Month Start", "Month")], Y: [mea("Cycle Actuals USD", "Actuals"), mea("Budget to Date USD", "Budget")] },
         sort: [{ field: col("DimDate", "Month Start"), direction: "Ascending" }],
-        objects: seriesStyle([[mea("Actuals USD"), BLUE], [mea("Budget to Date USD"), GRAY, "dashed"]]),
+        objects: seriesStyle([[mea("Cycle Actuals USD"), BLUE], [mea("Budget to Date USD"), GRAY, "dashed"]]),
       },
       {
         type: "clusteredColumnChart", id: "variance_by_month", box: { x: X0, y: TOP + 248, w: 526, h: 236 }, title: "Variance by month (+ = overspend)",
@@ -1197,7 +1214,7 @@ const PAGES: PageSpec[] = [
       },
       {
         type: "pivotTable", id: "by_function", box: { x: X0 + 538, y: TOP, w: 526, h: 232 }, title: "By IT function (expand for P&L group)",
-        roles: { Rows: [col("dim_cost_center", "it_function", "IT function"), col("dim_account", "pl_group", "P&L group")], Values: [mea("Actuals USD", "Actuals"), mea("Budget to Date USD", "Budget"), mea("Variance USD", "Variance"), mea("Variance %", "Variance %")] },
+        roles: { Rows: [col("dim_cost_center", "it_function", "IT function"), col("dim_account", "pl_group", "P&L group")], Values: [mea("Cycle Actuals USD", "Actuals"), mea("Budget to Date USD", "Budget"), mea("Variance USD", "Variance"), mea("Variance %", "Variance %")] },
         objects: { values: [fontColorBy(mea("Variance USD"), "Variance Color"), fontColorBy(mea("Variance %"), "Variance Color")], grid: [{ properties: { rowPadding: lit(2) } }] },
       },
       {
@@ -1213,27 +1230,29 @@ const PAGES: PageSpec[] = [
     name: "IGCS capitalization",
     title: "Capitalized software (IGCS, IAS 38): actual and forecast",
     subtitle: "Development cost capitalized from time tracking, its EBITDA effect and the amortization after.",
-    scope: "Actual months plus the plan of the version of record (from Dec 2026). Book value is at closing FX rates, so it includes FX.",
+    scopeMeasure: "Scope IGCS",
     visuals: [
-      dropdown(slicerBox(0, 1), col("DimDate", "Year", "Year"), { id: "slicer_igcs_year", initial: 2027, filters: [{ table: "DimDate", column: "Year", values: [2025, 2026, 2027, 2028, 2029] }] }),
+      cycleSlicer(slicerBox(0, 2)),
+      dropdown(slicerBox(1, 2), col("DimDate", "Year", "Year"), { id: "slicer_igcs_year", initial: 2027, filters: [{ table: "DimDate", column: "Year", values: [2025, 2026, 2027, 2028, 2029] }] }),
       ...kpiRow([
         { f: mea("EBITDA Effect of IGCS Outlook USD"), label: "Capitalized (EBITDA up)", note: "full year, actual + forecast", role: "primary" },
-        { f: mea("Planned Capitalization USD"), label: "of which forecast", note: "plan of the version of record", role: "neutral" },
+        { f: mea("Planned Capitalization USD"), label: "of which forecast", note: "plan of the selected cycle", role: "neutral" },
         { f: mea("IGCS Amortization Outlook Total USD"), label: "Amortization + impairment", note: "IAS 38 / IAS 36, actual + fcst" },
         { f: mea("EBIT Effect of IGCS Outlook USD"), label: "Net effect on EBIT", note: "+ = profit up, - = cost" },
-        { f: mea("IGCS Net Book Value USD"), label: "Net book value, year end", note: "IGCS assets (IAS 38)" },
+        { f: mea("IGCS Net Book Value USD"), label: "Net book value, year end", note: "IGCS, version of record" },
       ]),
       {
         type: "columnChart", id: "by_month", box: { x: X0, y: TOP, w: 652, h: 234 }, title: "Capitalized by month: actual and forecast",
-        // Month AF ("Nov A", "Dec F"): one bar per month on a category axis, actual or forecast in the label.
-        roles: { Category: [col("DimDate", "Month AF", "Month")], Y: [mea("Capitalized USD", "Actual"), mea("Planned Capitalization USD", "Forecast")] },
-        sort: [{ field: col("DimDate", "Month AF"), direction: "Ascending" }],
+        // Month ("Jan".."Dec", one year from the slicer): one bar per month on a category axis; the colour tells actual
+        // from forecast, which moves with the selected cycle's close.
+        roles: { Category: [col("DimDate", "Month", "Month")], Y: [mea("Capitalized USD", "Actual"), mea("Planned Capitalization USD", "Forecast")] },
+        sort: [{ field: col("DimDate", "Month"), direction: "Ascending" }],
         objects: { ...seriesStyle([[mea("Capitalized USD"), BLUE], [mea("Planned Capitalization USD"), LIGHT_BLUE]]), categoryAxis: [{ properties: { innerPadding: lit(25) } }], legend: [{ properties: { show: lit(true), position: lit("TopRight") } }] },
       },
       {
         type: "columnChart", id: "amortization_by_month", box: { x: X0, y: TOP + 246, w: 652, h: H - 246 }, title: "Amortization and impairment by month: actual and forecast",
-        roles: { Category: [col("DimDate", "Month AF", "Month")], Y: [mea("IGCS Amortization Actual USD", "Actual"), mea("Amortization Outlook USD", "Forecast")] },
-        sort: [{ field: col("DimDate", "Month AF"), direction: "Ascending" }],
+        roles: { Category: [col("DimDate", "Month", "Month")], Y: [mea("IGCS Amortization Actual USD", "Actual"), mea("Amortization Outlook USD", "Forecast")] },
+        sort: [{ field: col("DimDate", "Month"), direction: "Ascending" }],
         objects: { ...seriesStyle([[mea("IGCS Amortization Actual USD"), TEAL], [mea("Amortization Outlook USD"), "#5FB3A9"]]), categoryAxis: [{ properties: { innerPadding: lit(25) } }], legend: [{ properties: { show: lit(true), position: lit("TopRight") } }] },
       },
       {
@@ -1261,9 +1280,10 @@ const PAGES: PageSpec[] = [
     name: "Showback",
     title: "Who consumes IT? Showback, 2026",
     subtitle: "IT cost charged back to business units by each portfolio's key (users, headcount, tickets, revenue).",
-    scope: "2026, actual months.",
+    scopeMeasure: "Scope Showback",
     filters: [{ table: "DimDate", column: "Year", values: [2026] }],
     visuals: [
+      cycleSlicer(slicerBox(0, 1)),
       ...kpiRow([
         { f: mea("Showback USD"), label: "IT cost shown back", note: "2026, all business units", role: "primary" },
         { f: mea("Employees (avg)"), label: "Employees", note: "average headcount" },
@@ -1287,9 +1307,9 @@ const PAGES: PageSpec[] = [
     name: "Forecast accuracy",
     title: "How far can we trust the forecast?",
     subtitle: "Backtest at 12 past cutoffs, methods compared, locked cycles against actuals.",
-    scope: "Pick a locked cycle at the top right to see it against the actuals booked since (constant currency).",
+    scope: "This page tests one past cycle against the actuals booked since, so it has its own cycle pick (top right; constant currency).",
     visuals: [
-      dropdown(slicerBox(0, 1), col("dim_forecast_version", "version", "Locked cycle"), { id: "slicer_version", initial: "FC-2026-06" }),
+      dropdown(slicerBox(0, 1), col("dim_forecast_version", "version", "Cycle to test"), { id: "slicer_version", initial: "FC-2026-06" }),
       ...kpiRow([
         { f: mea("Backtest WAPE"), label: "Backtest error (WAPE)", note: "12 cutoffs, all accounts", role: "primary" },
         { f: mea("Version WAPE"), label: "Selected cycle: error", note: "WAPE against actuals", role: "compare" },
@@ -1319,27 +1339,29 @@ const PAGES: PageSpec[] = [
     name: "Reconciliation",
     title: "Can we trust these numbers?",
     subtitle: "The portfolio GL reconciled to the source GL every month by entity, unallocated cost and open keys.",
-    scope: "All closed months. The control check must read \"Ties to source GL\" before the numbers are reported.",
+    scopeMeasure: "Scope Reconciliation",
     visuals: [
+      cycleSlicer(slicerBox(0, 1)),
       ...kpiRow([
-        { f: mea("Reconciliation Status"), label: "Control check", note: "all closed months", role: "primary", size: 14 },
+        { f: mea("Reconciliation Status"), label: "Control check", note: "months to the close", role: "primary", size: 14 },
         { f: mea("Unallocated USD"), label: "Unallocated cost", note: "not on a portfolio" },
         { f: mea("Unallocated %"), label: "Unallocated %", note: "of IT cost" },
         { f: mea("Keys Pending Review"), label: "Keys pending review", note: "allocation keys" },
       ]),
       {
         type: "pivotTable", id: "control_totals", exact: true, box: { x: X0, y: TOP, w: 440, h: 300 }, title: "Control totals by entity: source GL against allocated actuals",
-        roles: { Rows: [col("dim_entity", "name", "Entity")], Values: [mea("Source GL USD", "Source GL"), mea("Actuals USD", "Allocated actuals"), mea("Control Difference USD", "Difference")] },
+        roles: { Rows: [col("dim_entity", "name", "Entity")], Values: [mea("Source GL USD", "Source GL"), mea("Cycle Actuals USD", "Allocated actuals"), mea("Control Difference USD", "Difference")] },
       },
       {
-        type: "tableEx", id: "exceptions", box: { x: X0 + 452, y: TOP, w: 612, h: H }, title: "Reconciliation exceptions by month",
-        roles: { Values: [col("fact_recon_exceptions", "entity", "Entity"), col("fact_recon_exceptions", "period", "Year-Month"), col("fact_recon_exceptions", "issue", "Issue"), col("fact_recon_exceptions", "status", "Status"), col("fact_recon_exceptions", "variance_usd", "Variance USD"), col("fact_recon_exceptions", "note", "Note")] },
+        type: "tableEx", id: "exceptions", exact: true, box: { x: X0 + 452, y: TOP, w: 612, h: H }, title: "Reconciliation exceptions by month",
+        roles: { Values: [col("fact_recon_exceptions", "entity", "Entity"), col("fact_recon_exceptions", "period", "Year-Month"), col("fact_recon_exceptions", "issue", "Issue"), col("fact_recon_exceptions", "status", "Status"), mea("Exception Variance USD", "Variance USD"), col("fact_recon_exceptions", "note", "Note")] },
         sort: [{ field: col("fact_recon_exceptions", "period"), direction: "Ascending" }],
         widths: {
           "fact_recon_exceptions.entity": 48, "fact_recon_exceptions.period": 58, "fact_recon_exceptions.issue": 104, "fact_recon_exceptions.status": 92,
-          "fact_recon_exceptions.variance_usd": 76, "fact_recon_exceptions.note": 206,
+          "_Measures.Exception Variance USD": 90, "fact_recon_exceptions.note": 192,
         },
-        objects: { values: [{ properties: { wordWrap: lit(false) } }] },
+        // Variances to the cent; no totals row (exceptions of different kinds do not add up).
+        objects: { values: [{ properties: { wordWrap: lit(false) } }], total: [{ properties: { totals: lit(false) } }] },
       },
     ],
   },
@@ -1349,9 +1371,9 @@ const PAGES: PageSpec[] = [
     name: "Month and YTD",
     title: "Month and year to date, by division",
     subtitle: "A closed month against budget, year to date and the full-year outlook, for any division.",
-    scope: "Gross IT cost (budget basis, before IGCS; Showback is P&L basis). Division = portfolio cost x the division's key share. Forecast = version of record. $K.",
+    scopeMeasure: "Scope Month",
     visuals: [
-      ...detailSlicers(["month", "division", "type"]),
+      ...detailSlicers(["cycle", "month", "division", "type"], 132),
       ...kpiRow([
         { f: mea("Month Actual USD"), label: "Month actual", note: "selected month", role: "primary" },
         { f: mea("Month vs Budget USD"), label: "Month vs budget", note: "+ = overspend", role: "budget", colorBy: "Month Color" },
@@ -1391,9 +1413,9 @@ const PAGES: PageSpec[] = [
     name: "Division overview",
     title: "Division overview: who carries the IT cost",
     subtitle: "Each division's IT cost against budget: year to date and the full-year outlook.",
-    scope: "Gross IT cost (budget basis, before IGCS; Showback is P&L basis). Division = portfolio cost x key share; forecast months use Nov 2026 shares.",
+    scopeMeasure: "Scope Divisions",
     visuals: [
-      ...detailSlicers(["month", "type"]),
+      ...detailSlicers(["cycle", "month", "type"]),
       ...kpiRow([
         { f: mea("YTD Actual USD"), label: "Year to date actual", note: "all divisions", role: "primary" },
         { f: mea("YTD vs Budget USD"), label: "YTD vs budget", note: "+ = overspend", role: "budget", colorBy: "YTD Color" },
@@ -1443,29 +1465,37 @@ const PAGES: PageSpec[] = [
     id: "p14_monthly",
     name: "Monthly detail",
     title: "Monthly detail: actuals and forecast",
-    subtitle: "Every month of the year: A = actual, F = forecast of record.",
-    scope: "Gross IT cost in $K. Expand a row (+) for portfolio, cost center and account. The row total is the full year.",
+    subtitle: "Every month of the year, actual and forecast.",
+    scopeMeasure: "Scope Monthly",
     visuals: [
-      ...detailSlicers(["year", "division", "type", "function"]),
+      ...detailSlicers(["cycle", "year", "division", "type", "function"], 124),
       {
         type: "pivotTable", id: "by_investment", box: { x: X0, y: 96, w: CW, h: 286 }, title: "By investment type, portfolio and account ($K)", thousands: true,
         roles: {
           Rows: [col("dim_portfolio", "type", "Investment type"), col("dim_portfolio", "name", "Portfolio"), col("dim_account", "name", "Account")],
-          Columns: [col("DimDate", "Month AF", "Month")],
+          Columns: [col("DimDate", "Month", "Month")],
           Values: [mea("Outlook Div USD", "Cost")],
         },
         filters: [{ table: "dim_account", column: "pl_group", values: ["Capitalization"], exclude: true }],
-        objects: { grid: [{ properties: { rowPadding: lit(2) } }], values: [{ properties: { fontSize: lit(8) } }] },
+        // Forecast months of the selected cycle on a light blue cell; the column headers are plain months.
+        objects: {
+          grid: [{ properties: { rowPadding: lit(2) } }],
+          values: [{ properties: { fontSize: lit(8) } }, { properties: { backColor: colorBy("Forecast Month Shade") }, selector: { ...everyPoint, metadata: "_Measures.Outlook Div USD" } }],
+        },
       },
       {
         type: "pivotTable", id: "by_function", box: { x: X0, y: 394, w: CW, h: BOTTOM - 394 }, title: "By IT function, cost center and account ($K)", thousands: true,
         roles: {
           Rows: [col("dim_cost_center", "it_function", "IT function"), col("dim_cost_center", "cost_center", "Cost center"), col("dim_account", "name", "Account")],
-          Columns: [col("DimDate", "Month AF", "Month")],
+          Columns: [col("DimDate", "Month", "Month")],
           Values: [mea("Outlook Div USD", "Cost")],
         },
         filters: [{ table: "dim_account", column: "pl_group", values: ["Capitalization"], exclude: true }],
-        objects: { grid: [{ properties: { rowPadding: lit(2) } }], values: [{ properties: { fontSize: lit(8) } }] },
+        // Forecast months of the selected cycle on a light blue cell; the column headers are plain months.
+        objects: {
+          grid: [{ properties: { rowPadding: lit(2) } }],
+          values: [{ properties: { fontSize: lit(8) } }, { properties: { backColor: colorBy("Forecast Month Shade") }, selector: { ...everyPoint, metadata: "_Measures.Outlook Div USD" } }],
+        },
       },
     ],
   },

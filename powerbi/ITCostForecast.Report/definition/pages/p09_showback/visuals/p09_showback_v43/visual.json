@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
-  "name": "p11_reconciliation_v40",
+  "name": "p09_showback_v43",
   "position": {
-    "x": 200,
+    "x": 917.3333333333334,
     "y": 96,
-    "z": 39000,
-    "width": 257,
+    "z": 42000,
+    "width": 346.6666666666667,
     "height": 88,
-    "tabOrder": 39000
+    "tabOrder": 42000
   },
   "visual": {
     "visualType": "card",
@@ -23,12 +23,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Reconciliation Status"
+                  "Property": "IT Cost per Employee (annualized)"
                 }
               },
-              "queryRef": "_Measures.Reconciliation Status",
-              "nativeQueryRef": "Reconciliation Status",
-              "displayName": "all closed months"
+              "queryRef": "_Measures.IT Cost per Employee (annualized)",
+              "nativeQueryRef": "IT Cost per Employee (annualized)",
+              "displayName": "annualized"
             }
           ]
         }
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "18D"
                 }
               }
             },
@@ -119,7 +119,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Control check'"
+                  "Value": "'IT cost per employee'"
                 }
               }
             },
@@ -198,7 +198,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Control check'"
+                  "Value": "'IT cost per employee'"
                 }
               }
             }

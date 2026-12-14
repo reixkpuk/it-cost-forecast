@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
-  "name": "p13_divisions_v42",
+  "name": "p13_divisions_v46",
   "position": {
-    "x": 200,
+    "x": 1007,
     "y": 96,
-    "z": 41000,
+    "z": 45000,
     "width": 257,
     "height": 88,
-    "tabOrder": 41000
+    "tabOrder": 45000
   },
   "visual": {
     "visualType": "card",
@@ -23,12 +23,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "YTD Actual USD"
+                  "Property": "FY Outlook vs Budget USD"
                 }
               },
-              "queryRef": "_Measures.YTD Actual USD",
-              "nativeQueryRef": "YTD Actual USD",
-              "displayName": "all divisions"
+              "queryRef": "_Measures.FY Outlook vs Budget USD",
+              "nativeQueryRef": "FY Outlook vs Budget USD",
+              "displayName": "+ = overspend"
             }
           ]
         }
@@ -70,8 +70,13 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#172033'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "FY Color"
                     }
                   }
                 }
@@ -126,7 +131,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Year to date actual'"
+                  "Value": "'Full year vs budget'"
                 }
               }
             },
@@ -205,7 +210,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Year to date actual'"
+                  "Value": "'Full year vs budget'"
                 }
               }
             }
