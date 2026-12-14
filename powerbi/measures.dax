@@ -690,8 +690,9 @@ Gap Step Color = IF ( [Gap Step Value USD] > 0, "#B93A4C", "#1F7A55" )
 // ======== Division detail ========
 // The detail pages for division finance managers (Month and YTD, Division overview, Monthly detail). A division is
 // a business unit of Example Inc. A division's IT cost is each portfolio's cost times the division's share of that
-// portfolio's allocation key (fact_division_share): the month's own key shares for actual months, the last actual
-// month's shares for forecast months. With no division picked, the measures return the company figures unchanged,
+// portfolio's allocation key (fact_division_share): the month's own key shares for actual months (actuals and budget
+// alike, so a variance shows spend, not a shift in key volumes), the last actual month's shares for forecast and budget
+// months after it. With no division picked, the measures return the company figures unchanged,
 // and the divisions always add up to the company total. Gross IT cost (the budget basis); forecast = version of record.
 
 // The divisions' share of the portfolio and month in context: 100% with every division.

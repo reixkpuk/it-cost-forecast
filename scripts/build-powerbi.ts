@@ -1325,7 +1325,7 @@ const PAGES: PageSpec[] = [
     name: "Month and YTD",
     title: "Month and year to date, by division",
     subtitle: "A closed month against budget, year to date and the full-year outlook, for any division.",
-    scope: "Division = business unit: each portfolio's cost times the division's allocation key share. Forecast = version of record. Table in $K.",
+    scope: "Gross IT cost (budget basis, before IGCS; Showback is P&L basis). Division = portfolio cost x the division's key share. Forecast = version of record. $K.",
     visuals: [
       ...detailSlicers(["month", "division", "type"]),
       ...kpiRow([
@@ -1367,7 +1367,7 @@ const PAGES: PageSpec[] = [
     name: "Division overview",
     title: "Division overview: who carries the IT cost",
     subtitle: "Each division's IT cost against budget: year to date and the full-year outlook.",
-    scope: "Division = business unit: each portfolio's cost times the division's allocation key share (forecast months: the last actual month's shares).",
+    scope: "Gross IT cost (budget basis, before IGCS; Showback is P&L basis). Division = portfolio cost x key share; forecast months use Nov 2026 shares.",
     visuals: [
       ...detailSlicers(["month", "type"]),
       ...kpiRow([

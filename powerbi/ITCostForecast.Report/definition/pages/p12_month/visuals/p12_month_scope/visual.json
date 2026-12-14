@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Division = business unit: each portfolio's cost times the division's allocation key share. Forecast = version of record. Table in $K.",
+                    "value": "Gross IT cost (budget basis, before IGCS; Showback is P&L basis). Division = portfolio cost x the division's key share. Forecast = version of record. $K.",
                     "textStyle": {
                       "fontSize": "9pt",
                       "color": "#566176"
