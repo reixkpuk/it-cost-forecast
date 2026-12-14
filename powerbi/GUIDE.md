@@ -75,7 +75,7 @@ Every page has a title that states the question, a navigation rail on the left, 
 
 ## Screenshots for the portfolio
 
-The screenshots in `powerbi/screenshots/` (`01-summary.png` to `14-monthly.png`) come from **File > Export > Export to PDF** after a refresh, with the default slicers, except that the division detail pages show the **Finance** division (Month and YTD: month 1.7M, YTD 18.0M, +0.6M). Each PDF page is rendered at 150 dpi and cropped to the report canvas (`pdftoppm -r 150 -png`), which gives sharp 1942 x 1096 images with no panes or window frame. To redo them, export the PDF again, convert it the same way and keep the file names.
+The screenshots in `powerbi/screenshots/` (`01-summary.png` to `14-monthly.png`) come from **File > Export > Export to PDF** after a refresh, with the default slicers (forecast cycle FC-2026-11, all divisions). Each PDF page is rendered at 150 dpi and cropped to the report canvas (`pdftoppm -r 150 -png`), which gives sharp 1942 x 1096 images with no panes or window frame. To redo them, export the PDF again, convert it the same way and keep the file names.
 
 ## If it does not open
 
