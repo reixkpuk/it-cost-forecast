@@ -28,7 +28,7 @@
               },
               "queryRef": "_Measures.Keys Pending Review",
               "nativeQueryRef": "Keys Pending Review",
-              "displayName": "allocation keys"
+              "displayName": "allocation keys, status today"
             }
           ]
         }

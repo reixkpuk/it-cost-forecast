@@ -501,7 +501,7 @@ function projection(f: Field) {
 }
 
 type Value = string | number | boolean;
-interface FilterSpec { table: string; column: string; values: Value[]; locked?: boolean; exclude?: boolean }
+interface FilterSpec { table: string; column: string; values: Value[]; locked?: boolean; exclude?: boolean; measure?: boolean }
 
 /** A literal in a filter: text in quotes, whole numbers as Int64 (the Year columns), booleans as is. */
 const filterLiteral = (v: Value) =>
@@ -513,6 +513,21 @@ function filterCondition(f: FilterSpec) {
 }
 
 function filterContainer(name: string, f: FilterSpec) {
+  // A measure filter keeps the rows where the measure equals the (one) value: a visual-level filter on a flag.
+  if (f.measure) {
+    const ref = (src: object) => ({ Measure: { Expression: { SourceRef: src }, Property: f.column } });
+    return {
+      name,
+      field: ref({ Entity: f.table }),
+      type: "Advanced",
+      filter: {
+        Version: 2,
+        From: [{ Name: "m", Entity: f.table, Type: 0 }],
+        Where: [{ Condition: { Comparison: { ComparisonKind: 0, Left: ref({ Source: "m" }), Right: filterLiteral(f.values[0]!) } } }],
+      },
+      howCreated: "User",
+    };
+  }
   return {
     name,
     field: { Column: { Expression: { SourceRef: { Entity: f.table } }, Property: f.column } },
@@ -1346,7 +1361,7 @@ const PAGES: PageSpec[] = [
         { f: mea("Reconciliation Status"), label: "Control check", note: "months to the close", role: "primary", size: 14 },
         { f: mea("Unallocated USD"), label: "Unallocated cost", note: "not on a portfolio" },
         { f: mea("Unallocated %"), label: "Unallocated %", note: "of IT cost" },
-        { f: mea("Keys Pending Review"), label: "Keys pending review", note: "allocation keys" },
+        { f: mea("Keys Pending Review"), label: "Keys pending review", note: "allocation keys, status today" },
       ]),
       {
         type: "pivotTable", id: "control_totals", exact: true, box: { x: X0, y: TOP, w: 440, h: 300 }, title: "Control totals by entity: source GL against allocated actuals",
@@ -1354,11 +1369,13 @@ const PAGES: PageSpec[] = [
       },
       {
         type: "tableEx", id: "exceptions", exact: true, box: { x: X0 + 452, y: TOP, w: 612, h: H }, title: "Reconciliation exceptions by month",
-        roles: { Values: [col("fact_recon_exceptions", "entity", "Entity"), col("fact_recon_exceptions", "period", "Year-Month"), col("fact_recon_exceptions", "issue", "Issue"), col("fact_recon_exceptions", "status", "Status"), mea("Exception Variance USD", "Variance USD"), col("fact_recon_exceptions", "note", "Note")] },
+        roles: { Values: [col("fact_recon_exceptions", "entity", "Entity"), col("fact_recon_exceptions", "period", "Year-Month"), col("fact_recon_exceptions", "issue", "Issue"), col("fact_recon_exceptions", "status", "Status"), col("fact_recon_exceptions", "variance_usd", "Variance USD"), col("fact_recon_exceptions", "note", "Note")] },
+        // One row per exception, for the months to the selected cycle's close.
+        filters: [{ table: "_Measures", column: "Exception In Cycle", values: [1], measure: true }],
         sort: [{ field: col("fact_recon_exceptions", "period"), direction: "Ascending" }],
         widths: {
           "fact_recon_exceptions.entity": 48, "fact_recon_exceptions.period": 58, "fact_recon_exceptions.issue": 104, "fact_recon_exceptions.status": 92,
-          "_Measures.Exception Variance USD": 90, "fact_recon_exceptions.note": 192,
+          "fact_recon_exceptions.variance_usd": 90, "fact_recon_exceptions.note": 192,
         },
         // Variances to the cent; no totals row (exceptions of different kinds do not add up).
         objects: { values: [{ properties: { wordWrap: lit(false) } }], total: [{ properties: { totals: lit(false) } }] },
@@ -1764,7 +1781,9 @@ function check(tables: TableDef[], measures: MeasureDef[]) {
       for (const f of [...Object.values(v.roles ?? {}).flat(), ...(v.sort ?? []).map((x) => x.field)]) checkField(p.name, f);
       if (v.title && typeof v.title !== "string") checkField(p.name, v.title);
       for (const m of refs(v.objects)) if (!measureNames.has(m)) errors.push(`${p.name}: formatting uses unknown measure ${m}`);
-      for (const f of [...(v.filters ?? []), ...(p.filters ?? [])]) if (!columns.get(f.table)?.has(f.column)) errors.push(`${p.name}: filter on unknown column ${f.table}[${f.column}]`);
+      for (const f of [...(v.filters ?? []), ...(p.filters ?? [])]) {
+        if (f.measure ? !measureNames.has(f.column) : !columns.get(f.table)?.has(f.column)) errors.push(`${p.name}: filter on unknown ${f.measure ? "measure" : "column"} ${f.table}[${f.column}]`);
+      }
       for (const src of v.noFilterFrom ?? []) if (!ids.includes(src)) errors.push(`${p.name}: interaction from unknown visual ${src}`);
       // Columns wider than the visual (less its padding and scrollbar) add a horizontal scrollbar.
       if (v.widths) {

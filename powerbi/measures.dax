@@ -49,12 +49,13 @@ RETURN
         KEEPFILTERS ( DimDate[Month Start] <= _cut )
     ) + 0
 
-// Variance of a reconciliation exception, for the months to the selected cycle's close (later rows drop out).
-// format: \$#,0.00;-\$#,0.00;\$0.00
-Exception Variance USD =
+// 1 for a reconciliation exception of a month to the selected cycle's close: the exceptions table keeps those rows
+// (a visual filter), one row per exception.
+// format: 0
+Exception In Cycle =
 VAR _cut = [Selected Cutoff Date]
 RETURN
-    CALCULATE ( SUM ( fact_recon_exceptions[variance_usd] ), KEEPFILTERS ( DimDate[Month Start] <= _cut ) )
+    IF ( MAX ( fact_recon_exceptions[date] ) <= _cut, 1 )
 
 Source GL USD =
 VAR _cut = [Selected Cutoff Date]

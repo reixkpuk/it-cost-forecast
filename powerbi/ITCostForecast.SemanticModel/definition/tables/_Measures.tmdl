@@ -68,12 +68,13 @@ table _Measures
 		formatString: #,0
 		displayFolder: Actuals and budget
 
-	/// Variance of a reconciliation exception, for the months to the selected cycle's close (later rows drop out).
-	measure 'Exception Variance USD' =
+	/// 1 for a reconciliation exception of a month to the selected cycle's close: the exceptions table keeps those
+	/// rows (a visual filter), one row per exception.
+	measure 'Exception In Cycle' =
 			VAR _cut = [Selected Cutoff Date]
 			RETURN
-			    CALCULATE ( SUM ( fact_recon_exceptions[variance_usd] ), KEEPFILTERS ( DimDate[Month Start] <= _cut ) )
-		formatString: \$#,0.00;-\$#,0.00;\$0.00
+			    IF ( MAX ( fact_recon_exceptions[date] ) <= _cut, 1 )
+		formatString: 0
 		displayFolder: Actuals and budget
 
 	measure 'Source GL USD' =

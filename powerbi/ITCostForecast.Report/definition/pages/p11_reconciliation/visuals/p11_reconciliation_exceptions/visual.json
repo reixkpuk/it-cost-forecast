@@ -77,17 +77,17 @@
             },
             {
               "field": {
-                "Measure": {
+                "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "_Measures"
+                      "Entity": "fact_recon_exceptions"
                     }
                   },
-                  "Property": "Exception Variance USD"
+                  "Property": "variance_usd"
                 }
               },
-              "queryRef": "_Measures.Exception Variance USD",
-              "nativeQueryRef": "Exception Variance USD",
+              "queryRef": "fact_recon_exceptions.variance_usd",
+              "nativeQueryRef": "variance_usd",
               "displayName": "Variance USD"
             },
             {
@@ -222,7 +222,7 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.Exception Variance USD"
+            "metadata": "fact_recon_exceptions.variance_usd"
           }
         },
         {
@@ -290,5 +290,58 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "p11_reconciliation_exceptions_f1",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Exception In Cycle"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "m",
+              "Entity": "_Measures",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Comparison": {
+                  "ComparisonKind": 0,
+                  "Left": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "m"
+                        }
+                      },
+                      "Property": "Exception In Cycle"
+                    }
+                  },
+                  "Right": {
+                    "Literal": {
+                      "Value": "1L"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ]
   }
 }
