@@ -4,7 +4,7 @@ import { generate } from "../src/engine/generate";
 import { reconcile } from "../src/engine/reconcile";
 import { runAssets, timeTracking } from "../src/engine/assets";
 import { sum } from "../src/engine/money";
-import { LAST_ACTUAL } from "../src/engine/masterdata";
+import { IGCS_PIPELINE, LAST_ACTUAL } from "../src/engine/masterdata";
 
 describe("statistical methods", () => {
   it("run rate carries the average of the last 3 months", () => {
@@ -82,8 +82,30 @@ describe("forecast versions on the demo data", () => {
   });
 
   it("capitalizes planned development cost of the HR system until it is available for use", () => {
-    const cap = latest.lines.filter((l) => l.account === "6900");
+    const cap = latest.assets.capitalization.filter((c) => c.period > LAST_ACTUAL && c.assetId.startsWith("CTB-HRS-"));
     expect(cap.length).toBeGreaterThan(0);
-    expect(cap.every((l) => l.portfolioId === "CTB-HRS" && l.period < "2027-03")).toBe(true);
+    expect(cap.every((c) => c.period < "2027-03")).toBe(true);
+  });
+
+  it("adds the approved IGCS pipeline only from the close that approved it, within each phase's development window", () => {
+    const phases = new Map(IGCS_PIPELINE.map((x) => [x.id, x]));
+    const inPhase = (assetId: string) => phases.get(assetId.slice(0, assetId.lastIndexOf("-")));
+    // June's version predates the approval (Nov 2026 close): no pipeline asset.
+    expect(june.assets.assets.some((a) => inPhase(a.assetId))).toBe(false);
+    const planned = latest.assets.capitalization.filter((c) => c.period > LAST_ACTUAL);
+    for (const c of planned) {
+      const x = inPhase(c.assetId);
+      if (!x) continue;
+      expect(c.portfolioId).toBe(x.sourcePortfolioId);
+      expect(c.period >= x.devStart && c.period < x.availableForUse).toBe(true);
+    }
+    for (const x of IGCS_PIPELINE) expect(planned.some((c) => inPhase(c.assetId) === x)).toBe(true);
+    // Every 6900 credit in the forecast equals a planned capitalization line.
+    const credit = sum(latest.lines.filter((l) => l.account === "6900").map((l) => l.amountUsd));
+    expect(-credit).toBe(sum(planned.filter((c) => c.period <= "2027-12").map((c) => c.capitalizedUsd)));
+    // Pipeline phases amortize from go-live (Jan 2028), after the forecast horizon.
+    const pipeRows = latest.assets.rollforward.filter((r) => inPhase(r.assetId));
+    expect(pipeRows.filter((r) => r.amortizationLc !== 0).every((r) => r.period >= inPhase(r.assetId)!.availableForUse)).toBe(true);
+    expect(pipeRows.some((r) => r.amortizationLc !== 0)).toBe(true);
   });
 });

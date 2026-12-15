@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p03_cycles_title",
   "position": {
-    "x": 168,
-    "y": 0,
-    "z": 2000,
-    "width": 620,
-    "height": 60,
-    "tabOrder": 2000
+    "x": 200,
+    "y": 14,
+    "z": 35000,
+    "width": 592,
+    "height": 30,
+    "tabOrder": 35000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,27 +19,65 @@
               {
                 "textRuns": [
                   {
-                    "value": "Forecast cycles: how the outlook moves month to month",
+                    "value": "Forecast cycles: how the outlook moves",
                     "textStyle": {
-                      "fontSize": "15pt",
-                      "color": "#1B2A41",
+                      "fontSize": "16pt",
+                      "color": "#172033",
                       "fontWeight": "bold"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "FP&A locks a forecast cycle every month. Pick a cycle and a comparison; the walk explains the change.",
-                    "textStyle": {
-                      "fontSize": "9pt",
-                      "color": "#5F6670"
                     }
                   }
                 ]
               }
             ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
           }
         }
       ]

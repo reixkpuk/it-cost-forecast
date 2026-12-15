@@ -42,10 +42,17 @@ table dim_forecast_version
 		summarizeBy: none
 		sourceColumn: sha256
 
+	column cycle_label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cycle_label
+		sortByColumn: date
+
 	partition dim_forecast_version = m
 		mode: import
 		source =
 			let
-			    Source = fnLoadCsv("dim_forecast_version.csv", {{"version", type text}, {"cutoff", type text}, {"date", type date}, {"status", type text}, {"locked_by", type text}, {"is_version_of_record", type logical}, {"lines", Int64.Type}, {"sha256", type text}})
+			    Source = fnLoadCsv("dim_forecast_version.csv", {{"version", type text}, {"cutoff", type text}, {"date", type date}, {"status", type text}, {"locked_by", type text}, {"is_version_of_record", type logical}, {"lines", Int64.Type}, {"sha256", type text}}),
+			    Labeled = Table.AddColumn(Source, "cycle_label", each Date.ToText([date], "MMM yy", "en-US"), type text)
 			in
-			    Source
+			    Labeled

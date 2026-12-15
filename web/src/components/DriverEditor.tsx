@@ -1,6 +1,6 @@
 import { ACCOUNTS, ENTITIES, IT_FUNCTIONS, LAST_ACTUAL, LAST_FORECAST, PORTFOLIOS } from "../../../src/engine/masterdata";
 import { addMonths, periodRange } from "../../../src/engine/period";
-import { igcsPortfolios } from "../../../src/engine/assets";
+import { igcsProjects } from "../../../src/engine/assets";
 import { describeDriver, validateDriver, type Driver } from "../../../src/engine/scenarios";
 import { monthLabel } from "../format";
 
@@ -75,8 +75,8 @@ export function DriverEditor({ driver, index, onChange, onRemove }: {
   );
   const entities = ENTITIES.map((e) => ({ value: e.id, label: `${e.id} ${e.country}` }));
   const functions = IT_FUNCTIONS.map((f) => ({ value: f.code, label: `${f.code} ${f.name}` }));
-  const igcs = igcsPortfolios().filter((p) => p.availableForUse > LAST_ACTUAL).map((p) => ({ value: p.id, label: `${p.id} ${PORTFOLIOS.find((x) => x.id === p.id)?.name ?? ""}` }));
-  const allIgcs = igcsPortfolios().map((p) => ({ value: p.id, label: `${p.id} ${PORTFOLIOS.find((x) => x.id === p.id)?.name ?? ""}` }));
+  const igcs = igcsProjects(LAST_ACTUAL).filter((p) => p.availableForUse > LAST_ACTUAL).map((p) => ({ value: p.id, label: `${p.id} ${p.name}` }));
+  const allIgcs = igcsProjects(LAST_ACTUAL).map((p) => ({ value: p.id, label: `${p.id} ${p.name}` }));
 
   let fields;
   switch (driver.kind) {

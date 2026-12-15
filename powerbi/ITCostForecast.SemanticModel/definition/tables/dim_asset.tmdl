@@ -25,6 +25,11 @@ table dim_asset
 		summarizeBy: none
 		sourceColumn: portfolio_id
 
+	column project_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: project_id
+
 	column cost_center
 		dataType: string
 		summarizeBy: none
@@ -55,6 +60,6 @@ table dim_asset
 		mode: import
 		source =
 			let
-			    Source = fnLoadCsv("dim_asset.csv", {{"asset_id", type text}, {"asset_type", type text}, {"entity", type text}, {"currency", type text}, {"portfolio_id", type text}, {"cost_center", type text}, {"dev_start", type text}, {"available_for_use", type text}, {"useful_life_months", Int64.Type}, {"status", type text}})
+			    Source = fnLoadCsv("dim_asset.csv", {{"asset_id", type text}, {"asset_type", type text}, {"entity", type text}, {"currency", type text}, {"portfolio_id", type text}, {"project_id", type text}, {"cost_center", type text}, {"dev_start", type text}, {"available_for_use", type text}, {"useful_life_months", Int64.Type}, {"status", type text}})
 			in
 			    Source

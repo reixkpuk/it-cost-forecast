@@ -15,7 +15,7 @@ import { toCents, toUsd, type Cents } from "./money";
 import { addMonths, periodRange, type Period } from "./period";
 import { Rng } from "./rng";
 import {
-  CAPITALIZABLE_FACTOR, ENTITIES, FIRST_ACTUAL, HARDWARE, IMPAIRMENTS, LAST_ACTUAL, PORTFOLIOS, costCenterCode,
+  CAPITALIZABLE_FACTOR, ENTITIES, FIRST_ACTUAL, HARDWARE, IGCS_PIPELINE, IMPAIRMENTS, LAST_ACTUAL, PORTFOLIOS, costCenterCode,
   type Portfolio,
 } from "./masterdata";
 import type { AllocatedLine } from "./types";
@@ -31,6 +31,8 @@ export interface Asset {
   entity: string;
   currency: string;
   portfolioId: string;
+  /** IGCS project (the portfolio, or a later phase such as CTB-CPR2); empty for hardware. */
+  projectId: string;
   costCenter: string;
   devStart: Period | "";
   availableForUse: Period;
@@ -105,7 +107,7 @@ export function hardwareRegister(fxAverage: Fx, lastYear = Number(LAST_ACTUAL.sl
         const period = `${year}-01`;
         out.push({
           assetId: `HW-${e.id}-${fn}-${year}`, assetType: "Hardware", entity: e.id, currency: e.currency,
-          portfolioId: "", costCenter: costCenterCode(e.id, fn), devStart: "", availableForUse: period,
+          portfolioId: "", projectId: "", costCenter: costCenterCode(e.id, fn), devStart: "", availableForUse: period,
           usefulLifeMonths: HARDWARE.lifeMonths, costLc: toCents(usd * fxAverage(e.currency, period)),
         });
       }
@@ -136,10 +138,29 @@ export function hardwareDepreciationLc(register: readonly HardwareVintage[], ent
 // IGCS capitalization
 // ---------------------------------------------------------------------------------------------
 
-export type IgcsPortfolio = Portfolio & Required<Pick<Portfolio, "devStart" | "availableForUse" | "usefulLifeMonths">>;
+/** An IGCS project: a portfolio, or a later phase whose cost comes from `sourcePortfolioId`. */
+export type IgcsPortfolio = Portfolio & Required<Pick<Portfolio, "devStart" | "availableForUse" | "usefulLifeMonths">> & { sourcePortfolioId?: string };
 
 export const igcsPortfolios = (): IgcsPortfolio[] => PORTFOLIOS.filter((p): p is IgcsPortfolio =>
   p.igcs && !!p.devStart && !!p.availableForUse && !!p.usefulLifeMonths);
+
+/** Pipeline phases approved by the close of `cutoff` (none for earlier versions). */
+export function igcsPipeline(cutoff: Period): IgcsPortfolio[] {
+  return IGCS_PIPELINE.filter((x) => x.approvedClose <= cutoff).map((x) => {
+    const src = PORTFOLIOS.find((p) => p.id === x.sourcePortfolioId)!;
+    return {
+      ...src, id: x.id, name: x.name, sourcePortfolioId: x.sourcePortfolioId, devStart: x.devStart, availableForUse: x.availableForUse,
+      usefulLifeMonths: x.usefulLifeMonths, devTimeShare: x.devTimeShare, openingCapitalizedUsd: undefined,
+    };
+  });
+}
+
+/** Every IGCS project a version with this cutoff knows: the portfolios, then the pipeline phases approved by then.
+ *  Order matters: where two windows of one source portfolio overlap (a go-live moved later), the first listed wins. */
+export const igcsProjects = (cutoff: Period): IgcsPortfolio[] => [...igcsPortfolios(), ...igcsPipeline(cutoff)];
+
+/** The portfolio whose cost a project capitalizes. */
+export const sourceOf = (pf: IgcsPortfolio) => pf.sourcePortfolioId ?? pf.id;
 
 /** Monthly time-tracking share of development-phase hours, per IGCS portfolio and entity. */
 export function timeTracking(seed = 38): TimeTracking[] {
@@ -183,23 +204,26 @@ export function runAssets(
   const assets: Asset[] = [...hardware];
 
   // 1. Capitalize development-phase cost from the reconciled actuals.
-  const pfById = new Map(igcs.map((p) => [p.id, p]));
+  // A portfolio can carry several projects (phases) with separate development windows.
+  const bySource = new Map<string, IgcsPortfolio[]>();
+  for (const p of igcs) bySource.set(sourceOf(p), [...(bySource.get(sourceOf(p)) ?? []), p]);
   for (const l of allocated) {
-    const pf = pfById.get(l.portfolioId);
     const factor = CAPITALIZABLE_FACTOR[l.account];
-    if (!pf || factor === undefined || l.finalLc <= 0) continue;
-    if (l.period < pf.devStart || l.period >= pf.availableForUse) continue; // research phase or in use: expensed
+    if (factor === undefined || l.finalLc <= 0) continue;
+    // Research phase or in use: expensed.
+    const pf = bySource.get(l.portfolioId)?.find((p) => l.period >= p.devStart && l.period < p.availableForUse);
+    if (!pf) continue;
     const devShare = share.get(`${pf.id}|${l.entity}|${l.period}`) ?? 0;
     const capitalizedLc = Math.round(l.finalLc * devShare * factor);
     if (capitalizedLc === 0) continue;
     const capitalizedUsd = toUsd(capitalizedLc, fxAverage(l.currency, l.period));
     const assetId = igcsAssetId(pf.id, l.entity);
     capitalization.push({
-      entity: l.entity, currency: l.currency, portfolioId: pf.id, assetId, account: l.account,
+      entity: l.entity, currency: l.currency, portfolioId: l.portfolioId, assetId, account: l.account,
       costCenter: l.costCenter, period: l.period, costLc: l.finalLc, devShare: devShare * factor, capitalizedLc, capitalizedUsd,
     });
     plPostings.push({
-      entity: l.entity, currency: l.currency, account: "6900", costCenter: l.costCenter, portfolioId: pf.id,
+      entity: l.entity, currency: l.currency, account: "6900", costCenter: l.costCenter, portfolioId: l.portfolioId,
       period: l.period, amountLc: -capitalizedLc, amountUsd: -capitalizedUsd, isActual: l.period <= LAST_ACTUAL,
     });
   }
@@ -231,7 +255,7 @@ export function runAssets(
       const id = igcsAssetId(pf.id, e.id);
       if (!additions.has(id) && !opening.has(id)) continue;
       assets.push({
-        assetId: id, assetType: "IGCS", entity: e.id, currency: e.currency, portfolioId: pf.id,
+        assetId: id, assetType: "IGCS", entity: e.id, currency: e.currency, portfolioId: sourceOf(pf), projectId: pf.id,
         costCenter: costCenterCode(e.id, "APP"), devStart: pf.devStart, availableForUse: pf.availableForUse,
         usefulLifeMonths: pf.usefulLifeMonths,
       });
@@ -272,7 +296,7 @@ export function runAssets(
         }
       }
       let impLc = 0;
-      const imp = impairmentList.find((i) => i.portfolioId === a.portfolioId && i.period === p);
+      const imp = impairmentList.find((i) => i.portfolioId === a.projectId && i.period === p);
       if (imp && !hw) {
         impLc = Math.round((openLc + addLc - amortLc) * imp.share);
         impairments.push({ assetId: a.assetId, period: p, impairmentLc: impLc, reason: imp.reason });
@@ -307,8 +331,8 @@ export function runAssets(
 /** Status of an asset at the last actual month, for the asset dimension. */
 export function assetStatus(a: Asset, rollforward: readonly RollforwardRow[]): string {
   const last = rollforward.filter((r) => r.assetId === a.assetId && r.period <= LAST_ACTUAL).at(-1);
-  if (a.assetType === "IGCS" && IMPAIRMENTS.some((i) => i.portfolioId === a.portfolioId && i.period <= LAST_ACTUAL)) return "In use, impaired";
-  if (LAST_ACTUAL < a.availableForUse) return a.assetType === "Hardware" ? "Planned" : "Under construction";
+  if (a.assetType === "IGCS" && IMPAIRMENTS.some((i) => i.portfolioId === a.projectId && i.period <= LAST_ACTUAL)) return "In use, impaired";
+  if (LAST_ACTUAL < a.availableForUse) return a.assetType === "Hardware" || (a.devStart && LAST_ACTUAL < a.devStart) ? "Planned" : "Under construction";
   if (!last || last.closingLc === 0) return "Fully depreciated";
   return "In use";
 }

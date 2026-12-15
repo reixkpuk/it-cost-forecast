@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p10_accuracy_version_vs_actual",
   "position": {
-    "x": 168,
-    "y": 172,
-    "z": 9000,
-    "width": 540,
-    "height": 508,
-    "tabOrder": 9000
+    "x": 200,
+    "y": 196,
+    "z": 43000,
+    "width": 526,
+    "height": 480,
+    "tabOrder": 43000
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "lineClusteredColumnComboChart",
     "query": {
       "queryState": {
         "Category": {
@@ -66,6 +66,24 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "DimDate"
+                  }
+                },
+                "Property": "Month Start"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "objects": {
@@ -77,7 +95,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#257de0'"
+                      "Value": "'#1D5FD1'"
                     }
                   }
                 }
@@ -95,25 +113,9 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#d2561a'"
+                      "Value": "'#D2561A'"
                     }
                   }
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "_Measures.Version Forecast Gross USD"
-          }
-        }
-      ],
-      "lineStyles": [
-        {
-          "properties": {
-            "lineStyle": {
-              "expr": {
-                "Literal": {
-                  "Value": "'dashed'"
                 }
               }
             }

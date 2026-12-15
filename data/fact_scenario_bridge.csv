@@ -20,26 +20,26 @@ Downside,2,Licence prices +8% in all entities from 2027-01,2027,-2497187.63,-249
 Downside,2,Licence prices +8% in all entities from 2027-01,2028,0.00,0.00
 Downside,2,Licence prices +8% in all entities from 2027-01,2029,0.00,0.00
 Downside,3,CTB-HRS go-live later by 3 months,2026,0.00,0.00
-Downside,3,CTB-HRS go-live later by 3 months,2027,2410010.91,2910645.84
-Downside,3,CTB-HRS go-live later by 3 months,2028,0.00,-482002.21
-Downside,3,CTB-HRS go-live later by 3 months,2029,0.00,-482002.17
+Downside,3,CTB-HRS go-live later by 3 months,2027,1728262.98,2228897.91
+Downside,3,CTB-HRS go-live later by 3 months,2028,0.00,-345652.59
+Downside,3,CTB-HRS go-live later by 3 months,2029,0.00,-345652.55
 Downside,0,Total,2026,0.00,0.00
-Downside,0,Total,2027,-10025306.75,-9524671.82
-Downside,0,Total,2028,0.00,-482002.21
-Downside,0,Total,2029,0.00,-482002.17
+Downside,0,Total,2027,-10707054.68,-10206419.75
+Downside,0,Total,2028,0.00,-345652.59
+Downside,0,Total,2029,0.00,-345652.55
 Savings,1,"-15% on account 6200, from 2027-04",2026,0.00,0.00
-Savings,1,"-15% on account 6200, from 2027-04",2027,5473371.34,5473371.34
-Savings,1,"-15% on account 6200, from 2027-04",2028,0.00,0.00
-Savings,1,"-15% on account 6200, from 2027-04",2029,0.00,0.00
+Savings,1,"-15% on account 6200, from 2027-04",2027,4761050.93,4761050.93
+Savings,1,"-15% on account 6200, from 2027-04",2028,0.00,216324.43
+Savings,1,"-15% on account 6200, from 2027-04",2029,0.00,216324.37
 Savings,2,Cloud usage -10% in all entities from 2027-04,2026,0.00,0.00
 Savings,2,Cloud usage -10% in all entities from 2027-04,2027,5120541.71,5120541.71
 Savings,2,Cloud usage -10% in all entities from 2027-04,2028,0.00,0.00
 Savings,2,Cloud usage -10% in all entities from 2027-04,2029,0.00,0.00
 Savings,3,"-10% on account 6700, from 2027-01",2026,0.00,0.00
-Savings,3,"-10% on account 6700, from 2027-01",2027,1441958.32,1442860.05
-Savings,3,"-10% on account 6700, from 2027-01",2028,0.00,1081.97
-Savings,3,"-10% on account 6700, from 2027-01",2029,0.00,1081.97
+Savings,3,"-10% on account 6700, from 2027-01",2027,1363592.04,1364493.77
+Savings,3,"-10% on account 6700, from 2027-01",2028,0.00,24928.76
+Savings,3,"-10% on account 6700, from 2027-01",2029,0.00,24928.74
 Savings,0,Total,2026,0.00,0.00
-Savings,0,Total,2027,12035871.37,12036773.10
-Savings,0,Total,2028,0.00,1081.97
-Savings,0,Total,2029,0.00,1081.97
+Savings,0,Total,2027,11245184.68,11246086.41
+Savings,0,Total,2028,0.00,241253.19
+Savings,0,Total,2029,0.00,241253.11

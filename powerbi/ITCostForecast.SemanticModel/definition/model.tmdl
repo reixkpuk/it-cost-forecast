@@ -25,6 +25,7 @@ ref table fact_capitalization
 ref table fact_asset_rollforward
 ref table fact_pl_postings
 ref table fact_showback
+ref table fact_division_share
 ref table fact_allocation_keys
 ref table dim_forecast_version
 ref table fact_fx_rates
@@ -42,5 +43,6 @@ ref table compare_version
 ref table message_line
 ref table walk_step
 ref table gap_step
+ref table month_pick
 ref table mix_basis
 ref table _Measures

@@ -16,7 +16,7 @@ import { addMonths, monthOf, periodRange, type Period } from "./period";
 import {
   ACCOUNTS, ENTITIES, FIRST_ACTUAL, HARDWARE, IMPAIRMENTS, LAST_FORECAST, PORTFOLIOS,
 } from "./masterdata";
-import { hardwareDepreciationLc, igcsPortfolios, runAssets, type AssetResult, type HardwareVintage, type IgcsPortfolio, type TimeTracking } from "./assets";
+import { hardwareDepreciationLc, igcsPipeline, igcsPortfolios, runAssets, type AssetResult, type HardwareVintage, type IgcsPortfolio, type TimeTracking } from "./assets";
 import { UNALLOCATED } from "./reconcile";
 import type { AllocatedLine, SourceLine } from "./types";
 import type { DriverRow } from "./generate";
@@ -376,7 +376,9 @@ export function withIgcs(input: VersionInput, gross: readonly ForecastLine[], re
   const { cutoff } = input;
   const version = versionId(cutoff);
   const horizon = periodRange(addMonths(cutoff, 1), LAST_FORECAST);
-  const igcs = options.igcs ?? igcsPortfolios();
+  // Projects in development plus the pipeline phases approved by this version's close.
+  const listed = options.igcs ?? igcsPortfolios();
+  const igcs = [...listed, ...igcsPipeline(cutoff).filter((x) => !listed.some((p) => p.id === x.id))];
   const capFactor = options.capitalizationFactor ?? (() => 1);
   const rateFactor = options.rateFactor ?? (() => 1);
   const out: ForecastLine[] = [...gross];

@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p11_reconciliation_exceptions",
   "position": {
-    "x": 680,
-    "y": 172,
-    "z": 10000,
-    "width": 584,
-    "height": 508,
-    "tabOrder": 10000
+    "x": 652,
+    "y": 196,
+    "z": 45000,
+    "width": 612,
+    "height": 480,
+    "tabOrder": 45000
   },
   "visual": {
     "visualType": "tableEx",
@@ -43,7 +43,7 @@
               },
               "queryRef": "fact_recon_exceptions.period",
               "nativeQueryRef": "period",
-              "displayName": "Month"
+              "displayName": "Year-Month"
             },
             {
               "field": {
@@ -107,6 +107,24 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_recon_exceptions"
+                  }
+                },
+                "Property": "period"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "objects": {
@@ -116,7 +134,20 @@
             "wordWrap": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -129,7 +160,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "44D"
+                  "Value": "46D"
                 }
               }
             }
@@ -143,7 +174,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "58D"
+                  "Value": "56D"
                 }
               }
             }
@@ -171,7 +202,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "60D"
+                  "Value": "88D"
                 }
               }
             }
@@ -185,7 +216,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "80D"
+                  "Value": "86D"
                 }
               }
             }
@@ -199,13 +230,26 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "222D"
+                  "Value": "185D"
                 }
               }
             }
           },
           "selector": {
             "metadata": "fact_recon_exceptions.note"
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
           }
         }
       ]
@@ -217,7 +261,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Reconciliation exceptions'"
+                  "Value": "'Reconciliation exceptions by month'"
                 }
               }
             }
@@ -237,7 +281,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Reconciliation exceptions'"
+                  "Value": "'Reconciliation exceptions by month'"
                 }
               }
             }
@@ -246,5 +290,58 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "p11_reconciliation_exceptions_f1",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Exception In Cycle"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "m",
+              "Entity": "_Measures",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Comparison": {
+                  "ComparisonKind": 0,
+                  "Left": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "m"
+                        }
+                      },
+                      "Property": "Exception In Cycle"
+                    }
+                  },
+                  "Right": {
+                    "Literal": {
+                      "Value": "1L"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ]
   }
 }

@@ -198,6 +198,18 @@ relationship fact_allocation_keys_business_unit_dim_business_unit
 	fromColumn: fact_allocation_keys.business_unit
 	toColumn: dim_business_unit.business_unit
 
+relationship fact_division_share_date_DimDate
+	fromColumn: fact_division_share.date
+	toColumn: DimDate.Date
+
+relationship fact_division_share_portfolio_id_dim_portfolio
+	fromColumn: fact_division_share.portfolio_id
+	toColumn: dim_portfolio.portfolio_id
+
+relationship fact_division_share_business_unit_dim_business_unit
+	fromColumn: fact_division_share.business_unit
+	toColumn: dim_business_unit.business_unit
+
 relationship fact_forecast_version_dim_forecast_version
 	fromColumn: fact_forecast.version
 	toColumn: dim_forecast_version.version

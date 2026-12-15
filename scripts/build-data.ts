@@ -13,7 +13,7 @@ import {
 } from "../src/engine/masterdata";
 import { OUTLOOK_END, assetStatus, runAssets, timeTracking } from "../src/engine/assets";
 import type { Period } from "../src/engine/period";
-import { allocationKeys, showback } from "../src/engine/showback";
+import { allocationKeys, divisionShares, showback } from "../src/engine/showback";
 import {
   DEFAULT_METHODS, GROSS_ACCOUNTS, STAT_METHODS, backtest, compareToActuals, forecastVersion, historySeries, pipelineBacktest,
   forecastGross, seriesForBacktest, statForecast, versionId, type Method, type VersionInput, type VersionResult,
@@ -104,8 +104,8 @@ export function build(options: { write?: boolean } = {}) {
     ENTITIES.flatMap((e) => IT_FUNCTIONS.map((f) => [costCenterCode(e.id, f.code), e.id, f.code, f.name])));
   writeCsv(out("dim_portfolio.csv"), ["portfolio_id", "name", "type", "owner", "igcs_project", "active_from", "active_to", "available_for_use", "allocation_key", "note"],
     PORTFOLIOS.map((p) => [p.id, p.name, p.type, p.owner, p.igcs, p.activeFrom, p.activeTo ?? "", p.availableForUse ?? "", p.allocationKey, p.note]));
-  writeCsv(out("dim_asset.csv"), ["asset_id", "asset_type", "entity", "currency", "portfolio_id", "cost_center", "dev_start", "available_for_use", "useful_life_months", "status"],
-    assets.assets.map((a) => [a.assetId, a.assetType, a.entity, a.currency, a.portfolioId, a.costCenter, a.devStart, a.availableForUse, a.usefulLifeMonths, assetStatus(a, assets.rollforward)]));
+  writeCsv(out("dim_asset.csv"), ["asset_id", "asset_type", "entity", "currency", "portfolio_id", "project_id", "cost_center", "dev_start", "available_for_use", "useful_life_months", "status"],
+    assets.assets.map((a) => [a.assetId, a.assetType, a.entity, a.currency, a.portfolioId, a.projectId, a.costCenter, a.devStart, a.availableForUse, a.usefulLifeMonths, assetStatus(a, assets.rollforward)]));
   writeCsv(out("dim_business_unit.csv"), ["business_unit", "name"], BUSINESS_UNITS.map((b) => [b.id, b.name]));
   writeCsv(out("dim_period.csv"), ["period", "date", "year", "quarter", "month", "is_actual"],
     periodRange(FIRST_ACTUAL, OUTLOOK_END).map((p) => [p, `${p}-01`, yearOf(p), `Q${Math.ceil(monthOf(p) / 3)}`, monthOf(p), p <= LAST_ACTUAL]));
@@ -142,6 +142,9 @@ export function build(options: { write?: boolean } = {}) {
     keys.map((k) => [k.businessUnit, k.key, k.period, `${k.period}-01`, k.value]));
   writeCsv(out("fact_showback.csv"), ["portfolio_id", "business_unit", "period", "date", "allocation_key", "key_share", "amount_usd"],
     shown.map((x) => [x.portfolioId, x.businessUnit, x.period, `${x.period}-01`, x.allocationKey, x.keyShare, money(x.amountUsd)]));
+  // Division detail (Power BI): each portfolio's monthly cost share by business unit, actual and forecast months.
+  writeCsv(out("fact_division_share.csv"), ["portfolio_id", "business_unit", "period", "date", "allocation_key", "share", "is_actual"],
+    divisionShares(keys, LAST_FORECAST).map((x) => [x.portfolioId, x.businessUnit, x.period, `${x.period}-01`, x.allocationKey, x.share, x.isActual]));
 
   writeCsv(out("dim_forecast_version.csv"), ["version", "cutoff", "date", "status", "locked_by", "is_version_of_record", "lines", "sha256"],
     versions.map((v, i) => [versionId(v.cutoff), v.cutoff, `${v.cutoff}-01`, "Locked", "Finance Manager", v === latest, locks[i]!.lines, locks[i]!.sha256]));

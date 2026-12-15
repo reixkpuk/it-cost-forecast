@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p01_summary_evolution",
   "position": {
-    "x": 904,
-    "y": 376,
-    "z": 17000,
-    "width": 360,
-    "height": 304,
-    "tabOrder": 17000
+    "x": 916,
+    "y": 348,
+    "z": 51000,
+    "width": 348,
+    "height": 328,
+    "tabOrder": 51000
   },
   "visual": {
     "visualType": "lineChart",
@@ -23,11 +23,11 @@
                       "Entity": "dim_forecast_version"
                     }
                   },
-                  "Property": "version"
+                  "Property": "cycle_label"
                 }
               },
-              "queryRef": "dim_forecast_version.version",
-              "nativeQueryRef": "version",
+              "queryRef": "dim_forecast_version.cycle_label",
+              "nativeQueryRef": "cycle_label",
               "displayName": "Cycle"
             }
           ]
@@ -77,7 +77,7 @@
                     "Entity": "dim_forecast_version"
                   }
                 },
-                "Property": "version"
+                "Property": "cycle_label"
               }
             },
             "direction": "Ascending"
@@ -95,7 +95,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#257de0'"
+                      "Value": "'#1D5FD1'"
                     }
                   }
                 }
@@ -113,7 +113,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#8a8a8a'"
+                      "Value": "'#6B7280'"
                     }
                   }
                 }
@@ -134,6 +134,13 @@
                   "Value": "'dashed'"
                 }
               }
+            },
+            "strokeWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "1.5D"
+                }
+              }
             }
           },
           "selector": {
@@ -148,6 +155,24 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#374151'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
                 }
               }
             },
@@ -184,24 +209,6 @@
       ]
     },
     "visualContainerObjects": {
-      "general": [
-        {
-          "properties": {
-            "altText": {
-              "expr": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Title Evolution"
-                }
-              }
-            }
-          }
-        }
-      ],
       "title": [
         {
           "properties": {
@@ -213,6 +220,31 @@
               }
             },
             "text": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Evolution"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
               "expr": {
                 "Measure": {
                   "Expression": {

@@ -40,6 +40,76 @@
           "name": "ExampleIncTheme.json",
           "path": "ExampleIncTheme.json",
           "type": "CustomTheme"
+        },
+        {
+          "name": "bg_p01_summary.png",
+          "path": "bg_p01_summary.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_p02_outlook.png",
+          "path": "bg_p02_outlook.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_p03_cycles.png",
+          "path": "bg_p03_cycles.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_p04_scenarios.png",
+          "path": "bg_p04_scenarios.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_p05_risks.png",
+          "path": "bg_p05_risks.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_p06_portfolio.png",
+          "path": "bg_p06_portfolio.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_p07_actuals.png",
+          "path": "bg_p07_actuals.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_p08_igcs.png",
+          "path": "bg_p08_igcs.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_p09_showback.png",
+          "path": "bg_p09_showback.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_p10_accuracy.png",
+          "path": "bg_p10_accuracy.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_p11_reconciliation.png",
+          "path": "bg_p11_reconciliation.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_p12_month.png",
+          "path": "bg_p12_month.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_p13_divisions.png",
+          "path": "bg_p13_divisions.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_p14_monthly.png",
+          "path": "bg_p14_monthly.png",
+          "type": "Image"
         }
       ]
     }

@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p08_igcs_by_month",
   "position": {
-    "x": 168,
-    "y": 172,
-    "z": 10000,
-    "width": 640,
-    "height": 508,
-    "tabOrder": 10000
+    "x": 200,
+    "y": 196,
+    "z": 46000,
+    "width": 652,
+    "height": 234,
+    "tabOrder": 46000
   },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "columnChart",
     "query": {
       "queryState": {
         "Category": {
@@ -23,11 +23,11 @@
                       "Entity": "DimDate"
                     }
                   },
-                  "Property": "Month Start"
+                  "Property": "Month"
                 }
               },
-              "queryRef": "DimDate.Month Start",
-              "nativeQueryRef": "Month Start",
+              "queryRef": "DimDate.Month",
+              "nativeQueryRef": "Month",
               "displayName": "Month"
             }
           ]
@@ -47,7 +47,7 @@
               },
               "queryRef": "_Measures.Capitalized USD",
               "nativeQueryRef": "Capitalized USD",
-              "displayName": "Capitalized"
+              "displayName": "Actual"
             },
             {
               "field": {
@@ -57,15 +57,33 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "IGCS Amortization USD"
+                  "Property": "Planned Capitalization USD"
                 }
               },
-              "queryRef": "_Measures.IGCS Amortization USD",
-              "nativeQueryRef": "IGCS Amortization USD",
-              "displayName": "Amortization"
+              "queryRef": "_Measures.Planned Capitalization USD",
+              "nativeQueryRef": "Planned Capitalization USD",
+              "displayName": "Forecast"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "DimDate"
+                  }
+                },
+                "Property": "Month"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "objects": {
@@ -77,7 +95,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#257de0'"
+                      "Value": "'#1D5FD1'"
                     }
                   }
                 }
@@ -95,7 +113,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#d2561a'"
+                      "Value": "'#5B8DEF'"
                     }
                   }
                 }
@@ -103,7 +121,40 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.IGCS Amortization USD"
+            "metadata": "_Measures.Planned Capitalization USD"
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "innerPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "25D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'TopRight'"
+                }
+              }
+            }
           }
         }
       ]
@@ -115,7 +166,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Capitalized and amortized by month, 2025-2026 (actuals)'"
+                  "Value": "'Capitalized by month: actual and forecast'"
                 }
               }
             }
@@ -135,7 +186,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Capitalized and amortized by month, 2025-2026 (actuals)'"
+                  "Value": "'Capitalized by month: actual and forecast'"
                 }
               }
             }
@@ -144,70 +195,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "p08_igcs_by_month_f1",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "DimDate"
-              }
-            },
-            "Property": "Year"
-          }
-        },
-        "type": "Categorical",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "t",
-              "Entity": "DimDate",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "t"
-                          }
-                        },
-                        "Property": "Year"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "2025L"
-                        }
-                      }
-                    ],
-                    [
-                      {
-                        "Literal": {
-                          "Value": "2026L"
-                        }
-                      }
-                    ]
-                  ]
-                }
-              }
-            }
-          ]
-        },
-        "howCreated": "User"
-      }
-    ]
   }
 }

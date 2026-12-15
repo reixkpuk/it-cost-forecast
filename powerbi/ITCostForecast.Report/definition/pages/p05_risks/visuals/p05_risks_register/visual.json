@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p05_risks_register",
   "position": {
-    "x": 580,
-    "y": 172,
-    "z": 11000,
-    "width": 684,
-    "height": 508,
-    "tabOrder": 11000
+    "x": 632,
+    "y": 196,
+    "z": 46000,
+    "width": 632,
+    "height": 480,
+    "tabOrder": 46000
   },
   "visual": {
     "visualType": "tableEx",
@@ -103,7 +103,7 @@
               },
               "queryRef": "log_risks_opportunities.probability",
               "nativeQueryRef": "probability",
-              "displayName": "Probability"
+              "displayName": "Prob."
             },
             {
               "field": {
@@ -218,7 +218,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "44D"
+                  "Value": "48D"
                 }
               }
             }
@@ -232,7 +232,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "86D"
+                  "Value": "81D"
                 }
               }
             }
@@ -246,7 +246,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "190D"
+                  "Value": "154D"
                 }
               }
             }
@@ -260,7 +260,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "120D"
+                  "Value": "116D"
                 }
               }
             }
@@ -274,7 +274,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "74D"
+                  "Value": "67D"
                 }
               }
             }
@@ -288,7 +288,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "76D"
+                  "Value": "48D"
                 }
               }
             }
@@ -302,13 +302,26 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "72D"
+                  "Value": "67D"
                 }
               }
             }
           },
           "selector": {
             "metadata": "_Measures.Net Expected R&O USD"
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
           }
         }
       ]

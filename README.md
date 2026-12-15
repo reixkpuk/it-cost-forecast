@@ -12,7 +12,7 @@ All data is generated. No real company data is used.
 | 2 | IGCS capitalization (IAS 38), asset roll-forward, showback to business units | Done |
 | 3 | Forecasting with backtests and locked monthly versions | Done |
 | 4 | Scenarios, risks and opportunities, AI assistant | Done: engine and web app pages |
-| 5 | Power BI report: 11 pages with forecast cycle selection, opens ready-made | Done: generated, checked and opened in Power BI Desktop; screenshots in `powerbi/screenshots/` |
+| 5 | Power BI report: 14 pages with forecast cycle selection and division detail, opens ready-made | Done: generated, checked and opened in Power BI Desktop (division pages added 2026-12-14); screenshots in `powerbi/screenshots/` |
 | 6 | Executive web app and demo polish | In progress: Summary, Drill-down, IT KPIs and guided tour done; methodology page and video next |
 
 ## What phase 1 does
@@ -67,11 +67,11 @@ Each account follows one route, chosen by FP&A in `config/forecast_methods.csv`:
 | Statistical | Contractors, SaaS, telecom, maintenance, external services | Run rate, linear trend, or seasonal naive + growth |
 
 - **Each version sees only its own past.** A version locked at a month-end close uses GL lines posted up to that close, reconciled as of that close, and drivers, time tracking and FX rates up to it. Lines booked later (for example a late timing difference) cannot change it.
-- **Locked versions:** FC-2026-06 to FC-2026-11, one per close. `config/locked_versions.csv` holds a SHA-256 hash of each version's lines, and the data build fails if a locked version changes.
+- **Locked versions:** FC-2026-06 to FC-2026-11, one per close. `config/locked_versions.csv` holds a SHA-256 hash of each version's lines, and the data build fails if a locked version changes. FC-2026-11 was re-locked once, on 2026-12-14, to add the IGCS pipeline approved at the November close (an explained correction; earlier versions are unchanged).
 - **Planning basis:** forecasts run per entity, account and cost center in local currency. They are split to portfolios by the latest shares, respecting portfolio end dates, and translated at the cutoff month's rate. Tables tie to the cent in local currency; USD totals of different tables can differ by a few cents, because each line is translated on its own.
 - **Dated configuration:** FP&A approvals (`config/approved_reviews.csv`) count from the close at which they were given, and forecast methods (`config/forecast_methods.csv`) from their `effective_from` month, so neither can change a version locked earlier.
 - **Hardware:** the planned January 2027 refresh is in both the 6800 forecast and the asset roll-forward (status "Planned").
-- **IGCS in the forecast:** the forecast keeps capitalizing the HR system's development cost until it is available for use (March 2027): 0.8M USD planned for December 2026 and 1.4M USD for 2027. Actual and planned rows are flagged (`is_actual`), so plan never mixes into actuals. Impairments are never forecast.
+- **IGCS in the forecast:** the forecast keeps capitalizing the HR system's development cost until it is available for use (March 2027): 0.8M USD planned for December 2026 and 1.4M USD for 2027. It also includes the **IGCS pipeline** approved by the IT investment board at the November 2026 close (`IGCS_PIPELINE` in `src/engine/masterdata.ts`): Customer Portal release 2 (from Jan 2027, 40% of development hours), Mobile App 2.0 (from Apr 2027, 45%) and an HR analytics module (from Apr 2027, 30%), all available for use in January 2028. Each phase is a separate new-functionality project that meets IAS 38.57 on its own; its development share excludes maintenance of the software already in use (IAS 38.20), which stays expensed. Each phase capitalizes part of its portfolio's forecast development cost and becomes its own asset (`dim_asset.project_id`, status "Planned"), amortized from go-live. Pipeline capitalization in 2027: 16.2M USD, so 17.7M USD in total. A phase counts only in versions whose cutoff is on or after the close that approved it. The forecast holds no new projects after its horizon (Dec 2027), so 2028 and 2029 show amortization only. Actual and planned rows are flagged (`is_actual`), so plan never mixes into actuals. Impairments are never forecast.
 
 ### How accurate is it?
 
@@ -109,10 +109,10 @@ FY2027 effect on EBITDA against the base (version FC-2026-11):
 | Scenario | Drivers | EBITDA | EBIT |
 | --- | --- | --- | --- |
 | Upside | Cloud usage and licence prices 5% under plan | +4.9M USD | +4.9M USD |
-| Downside | Cloud usage +15%, licence prices +8%, HR system 3 months late | −10.0M USD | −9.5M USD |
-| Savings levers | Contractors −15% and cloud −10% from April, external services −10% | +12.0M USD | +12.0M USD |
+| Downside | Cloud usage +15%, licence prices +8%, HR system 3 months late | −10.7M USD | −10.2M USD |
+| Savings levers | Contractors −15% and cloud −10% from April, external services −10% | +11.2M USD | +11.2M USD |
 
-The savings levers close 12.0M USD of the 18.5M USD gap to budget. The HR system delay alone improves 2027 EBITDA by 2.4M USD, because three more months of development cost are capitalized, and then costs 0.5M USD a year more amortization from 2028. That trade-off is what management needs before it accepts a delay.
+The savings levers close 12.0M USD of the 18.5M USD gross gap to budget; in EBITDA they are worth 11.2M USD, because part of the contractor cost they remove would have been capitalized in the pipeline projects. The HR system delay alone improves 2027 EBITDA by 1.7M USD, because three more months of development cost are capitalized (and the HR analytics phase starts later), and then costs 0.3M USD a year more amortization from 2028. That trade-off is what management needs before it accepts a delay.
 
 **Risks and opportunities.** `config/risks_opportunities.csv` is FP&A's register of items not yet in the forecast, each with an amount, a probability and an owner. For FY2027: 5.4M USD of risks and 5.5M USD of opportunities, a net expected effect of −1.1M USD. The outlook is shown as expected, worst case and best case.
 
@@ -173,6 +173,7 @@ npm test              # property tests: allocated totals always equal the source
 npm run build:data    # writes the star-schema CSVs to data/; fails if controls, showback or locked versions break
 npm run lock:versions # records the hash of each forecast version (only for a deliberate, explained change)
 npm run build:powerbi # writes the Power BI project (model and pages) from powerbi/queries.pq and measures.dax
+npm run render:powerbi-backgrounds # renders the page backgrounds (powerbi/backgrounds/) to PNG; needs Playwright
 npm run dev:web       # the web app on a local dev server
 npm run build:web     # static build of the web app in web/dist (relative paths, works from any folder)
 npm run preview:web   # serves the static build locally
@@ -195,7 +196,8 @@ GitHub Actions (`.github/workflows/build-data.yml`) runs the type check and the 
 | `fact_pl_postings` | Engine postings: capitalization credit (6900), amortization (6810), impairment (6820); actual months, then the outlook to 2029 |
 | `fact_time_tracking` | Share of development-phase hours per IGCS project, entity and month |
 | `fact_showback`, `fact_allocation_keys` | IT cost by business unit, and the key volumes behind it |
-| `dim_asset`, `dim_business_unit` | IGCS and hardware assets with status, and the business units |
+| `fact_division_share` | Each portfolio's cost share by business unit (division) and month, to 2027: the month's key shares for actual months, the last actual month's shares for forecast months; each portfolio and month adds up to exactly 1 (Power BI division detail pages) |
+| `dim_asset`, `dim_business_unit` | IGCS and hardware assets with status and IGCS project (`project_id`: the portfolio, or a pipeline phase such as CTB-CPR2), and the business units |
 | `fact_forecast`, `dim_forecast_version` | Forecast lines of every locked version (method, LC and USD), and the version list |
 | `fact_forecast_methods` | Workbench: the forecast of record next to the statistical alternatives, per entity and account, with P10–P90 bands (latest version) |
 | `fact_forecast_accuracy` | Backtest WAPE and bias per account: the forecast of record (`basis = record`) and each statistical method (`basis = comparison`, ranked) |
@@ -208,13 +210,13 @@ GitHub Actions (`.github/workflows/build-data.yml`) runs the type check and the 
 
 ## Power BI
 
-Open `powerbi/ITCostForecast.pbip` in the free Power BI Desktop and choose **Refresh**: the model, 114 measures and 11 pages are already in the files. A **Forecast cycle** slicer picks any locked monthly cycle (default: the version of record) and a **Compare to** slicer sets the comparison (previous cycle, budget or any cycle); the Forecast cycles page walks the change into actual months, business change at constant rates and FX. The data comes from the CSVs in `data/` on GitHub (`main`), so a change shows in the report after it is pushed and CI has rebuilt the data. See [`powerbi/GUIDE.md`](powerbi/GUIDE.md) for the steps and the numbers each page should show.
+Open `powerbi/ITCostForecast.pbip` in the free Power BI Desktop and choose **Refresh**: the model, 162 measures and 14 pages are already in the files. A **Forecast cycle** slicer on every page picks any locked monthly cycle (default: the version of record) and holds the choice across pages: each page shows the actuals to that cycle's close plus that cycle's forecast (Scenarios and Risks and opportunities are built on the version of record only; Forecast accuracy has its own cycle to test). A **Compare to** slicer sets the comparison (previous cycle, budget or any cycle); the Forecast cycles page walks the change into actual months, business change at constant rates and FX. Three **division detail** pages serve the finance managers of each division (business unit) below the executive pages: a **Month** slicer (closed months) gives the month, year to date and full year against budget; a division overview; and a monthly matrix of actual and forecast months (forecast months shaded) by investment type (RTB, CTB, product), portfolio, IT function, cost center and account, in $K. The IGCS page shows capitalization, amortization and book value as actual plus forecast, year by year to 2029. The data comes from the CSVs in `data/` on GitHub (`main`), so a change shows in the report after it is pushed and CI has rebuilt the data. See [`powerbi/GUIDE.md`](powerbi/GUIDE.md) for the steps and the numbers each page should show.
 
-Screenshots of all 11 pages (forecast cycle FC-2026-11, compared with the previous cycle, FY2027) are in [`powerbi/screenshots/`](powerbi/screenshots/), for example the executive summary:
+Screenshots of all 14 pages (forecast cycle FC-2026-11, compared with the previous cycle, FY2027) are in [`powerbi/screenshots/`](powerbi/screenshots/), for example the executive summary:
 
 ![Power BI executive summary](powerbi/screenshots/01-summary.png)
 
-The project is generated from `powerbi/queries.pq` and `powerbi/measures.dax` by `npm run build:powerbi`, and `test/powerbi.test.ts` keeps the committed files in step with the generator.
+The project is generated from `powerbi/queries.pq` and `powerbi/measures.dax` by `npm run build:powerbi`, and `test/powerbi.test.ts` keeps the committed files in step with the generator. Its look (navigation rail, cards, icons) comes from one generated background per page in `powerbi/backgrounds/`, rendered to PNG by `npm run render:powerbi-backgrounds`.
 
 ## Project structure
 

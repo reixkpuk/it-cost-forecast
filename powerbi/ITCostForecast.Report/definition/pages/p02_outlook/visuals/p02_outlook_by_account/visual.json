@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p02_outlook_by_account",
   "position": {
-    "x": 770,
-    "y": 172,
-    "z": 14000,
-    "width": 494,
-    "height": 508,
-    "tabOrder": 14000
+    "x": 794,
+    "y": 196,
+    "z": 48000,
+    "width": 470,
+    "height": 480,
+    "tabOrder": 48000
   },
   "visual": {
     "visualType": "tableEx",
@@ -181,7 +181,7 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "5D"
+                  "Value": "8D"
                 }
               }
             }
@@ -280,7 +280,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "150D"
+                  "Value": "145D"
                 }
               }
             }
@@ -294,7 +294,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "72D"
+                  "Value": "61D"
                 }
               }
             }
@@ -308,7 +308,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "72D"
+                  "Value": "61D"
                 }
               }
             }
@@ -322,7 +322,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "72D"
+                  "Value": "69D"
                 }
               }
             }
@@ -336,13 +336,26 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "84D"
+                  "Value": "83D"
                 }
               }
             }
           },
           "selector": {
             "metadata": "_Measures.Movement vs Compare USD"
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
           }
         }
       ]
@@ -354,7 +367,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Where the gap comes from, by account (largest first)'"
+                  "Value": "'Where the gap comes from, by account'"
                 }
               }
             }
@@ -374,7 +387,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Where the gap comes from, by account (largest first)'"
+                  "Value": "'Where the gap comes from, by account'"
                 }
               }
             }

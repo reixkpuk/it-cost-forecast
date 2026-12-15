@@ -181,6 +181,31 @@ export const ENGINE_ACCOUNTS = [
  */
 export const CAPITALIZABLE_FACTOR: Record<string, number> = { "6100": 1, "6110": 1, "6200": 1, "6700": 0.6 };
 
+/**
+ * IGCS pipeline: next development phases of in-house software, approved by the IT investment board.
+ * Each phase capitalizes development-phase cost of its source portfolio from devStart until it is
+ * available for use (IAS 38.57 and 38.97), then amortizes as its own asset. The forecast includes a
+ * phase only in versions whose cutoff is on or after the close at which it was approved, so locked
+ * versions from before the approval do not change.
+ */
+export interface IgcsPipelineProject {
+  id: string;
+  sourcePortfolioId: string;
+  name: string;
+  devStart: Period;
+  availableForUse: Period;
+  usefulLifeMonths: number;
+  /** Planned share of the portfolio's development hours that meets IAS 38.57. */
+  devTimeShare: number;
+  approvedClose: Period;
+}
+
+export const IGCS_PIPELINE: readonly IgcsPipelineProject[] = [
+  { id: "CTB-CPR2", sourcePortfolioId: "CTB-CPR", name: "Customer Portal release 2", devStart: "2027-01", availableForUse: "2028-01", usefulLifeMonths: 36, devTimeShare: 0.4, approvedClose: "2026-11" },
+  { id: "PRD-MOB2", sourcePortfolioId: "PRD-MOB", name: "Mobile App 2.0", devStart: "2027-04", availableForUse: "2028-01", usefulLifeMonths: 36, devTimeShare: 0.45, approvedClose: "2026-11" },
+  { id: "CTB-HRS2", sourcePortfolioId: "CTB-HRS", name: "HR analytics module", devStart: "2027-04", availableForUse: "2028-01", usefulLifeMonths: 60, devTimeShare: 0.3, approvedClose: "2026-11" },
+];
+
 /** Manual impairments (IAS 36): asset portfolio, month, share of net book value written off. */
 export const IMPAIRMENTS: readonly { portfolioId: string; period: Period; share: number; reason: string }[] = [
   { portfolioId: "PRD-API", period: "2026-10", share: 0.3, reason: "Partner program scaled back; lower expected usage" },

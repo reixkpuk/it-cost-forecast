@@ -50,14 +50,28 @@ describe("scenarios", () => {
     expect(total(s.lines, (l) => l.costCenter !== "PL01-APP" && l.account === "6100")).toBe(total(base.lines, (l) => l.costCenter !== "PL01-APP" && l.account === "6100"));
   });
 
+  it("applies a capitalization rate on all IGCS projects to the approved pipeline phases too", () => {
+    const s = scenario([{ kind: "capitalization_rate", percent: 20 }]);
+    const capOf = (r: { assets: { capitalization: readonly { assetId: string; period: string; capitalizedLc: number }[] } }, prefix: string) =>
+      sum(r.assets.capitalization.filter((c) => c.assetId.startsWith(prefix) && c.period > "2026-11").map((c) => c.capitalizedLc));
+    for (const prefix of ["CTB-HRS-", "CTB-CPR2-", "PRD-MOB2-", "CTB-HRS2-"]) {
+      expect(capOf(base, prefix)).toBeGreaterThan(0);
+      expect(capOf(s, prefix) / capOf(base, prefix)).toBeCloseTo(1.2, 2);
+    }
+  });
+
   it("moves an IGCS go-live: capitalization continues and amortization starts later", () => {
     const s = scenario([{ kind: "go_live_shift", portfolioId: "CTB-HRS", months: 3 }]);
-    const lastCap = (lines: readonly ForecastLine[]) => lines.filter((l) => l.account === "6900" && l.portfolioId === "CTB-HRS").map((l) => l.period).sort().at(-1);
-    const firstAmort = (lines: readonly ForecastLine[]) => lines.filter((l) => l.account === "6810" && l.portfolioId === "CTB-HRS").map((l) => l.period).sort()[0];
-    expect(lastCap(base.lines)).toBe("2027-02");
-    expect(lastCap(s.lines)).toBe("2027-05");
-    expect(firstAmort(base.lines)).toBe("2027-03");
-    expect(firstAmort(s.lines)).toBe("2027-06");
+    // The HR system's own assets (CTB-HRS-<entity>), not the later HR analytics phase (CTB-HRS2).
+    const hrs = (assetId: string) => assetId.startsWith("CTB-HRS-");
+    const lastCap = (r: { assets: { capitalization: readonly { assetId: string; period: string }[] } }) =>
+      r.assets.capitalization.filter((c) => hrs(c.assetId) && c.period > "2026-11").map((c) => c.period).sort().at(-1);
+    const firstAmort = (r: { assets: { rollforward: readonly { assetId: string; period: string; amortizationLc: number }[] } }) =>
+      r.assets.rollforward.filter((x) => hrs(x.assetId) && x.amortizationLc !== 0).map((x) => x.period).sort()[0];
+    expect(lastCap(base)).toBe("2027-02");
+    expect(lastCap(s)).toBe("2027-05");
+    expect(firstAmort(base)).toBe("2027-03");
+    expect(firstAmort(s)).toBe("2027-06");
     const effect = s.bridge.find((b) => b.step === 1)!;
     expect(effect.ebitdaEffectUsd[2027]).toBeGreaterThan(0); // more development cost capitalized in 2027
     expect(effect.ebitEffectUsd[2028]).toBeLessThan(0); // paid back as higher amortization later

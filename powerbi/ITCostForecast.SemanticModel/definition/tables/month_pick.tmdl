@@ -1,0 +1,35 @@
+table month_pick
+
+	column month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: month
+		sortByColumn: sort
+
+	column month_start
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sort
+
+	partition month_pick = m
+		mode: import
+		source =
+			let
+			    Periods = Table.SelectColumns(fnLoadCsv("dim_period.csv", {{"date", type date}, {"is_actual", type logical}}), {"date", "is_actual"}),
+			    Closed = Table.SelectRows(Periods, each [is_actual] = true and [date] >= #date(2024, 1, 1)),
+			    Sorted = Table.Sort(Closed, {{"date", Order.Descending}}),
+			    Labeled = Table.AddColumn(Sorted, "month", each Date.ToText([date], "MMM yyyy", "en-US"), type text),
+			    Renamed = Table.RenameColumns(Labeled, {{"date", "month_start"}}),
+			    Indexed = Table.AddIndexColumn(Renamed, "sort", 1, 1, Int64.Type),
+			    Result = Table.SelectColumns(Indexed, {"month", "month_start", "sort"})
+			in
+			    Result

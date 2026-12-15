@@ -97,7 +97,9 @@ describe("the data build", () => {
   it("separates actual and planned IGCS capitalization, with planned amounts equal to the forecast's 6900 credit", () => {
     const planned = b.assets.capitalization.filter((c) => c.period > LAST_ACTUAL && c.period <= "2027-12");
     expect(planned.length).toBeGreaterThan(0);
-    expect(planned.every((c) => c.portfolioId === "CTB-HRS" && c.period < "2027-03")).toBe(true);
+    // The HR system until its go-live, then the approved pipeline phases (CTB-CPR2, PRD-MOB2, CTB-HRS2).
+    expect(planned.filter((c) => c.assetId.startsWith("CTB-HRS-")).every((c) => c.period < "2027-03")).toBe(true);
+    expect(planned.every((c) => /^(CTB-HRS|CTB-CPR2|PRD-MOB2|CTB-HRS2)-/.test(c.assetId))).toBe(true);
     const credit = sum(record.lines.filter((l) => l.account === "6900").map((l) => l.amountUsd));
     expect(sum(planned.map((c) => c.capitalizedUsd))).toBe(-credit);
     expect(b.assetMismatch).toEqual([]);

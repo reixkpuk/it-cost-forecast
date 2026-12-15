@@ -11,7 +11,7 @@
 import { sum, toUsd, type Cents } from "./money";
 import { addMonths, periodRange, yearOf, type Period } from "./period";
 import { ACCOUNTS, ENTITIES, IT_FUNCTIONS, LAST_FORECAST, PORTFOLIOS, costCenterCode } from "./masterdata";
-import { igcsPortfolios, type IgcsPortfolio } from "./assets";
+import { igcsProjects, type IgcsPortfolio } from "./assets";
 import {
   ASSUMPTIONS, withIgcs, type ForecastLine, type GrossForecast, type VersionInput, type VersionResult,
 } from "./forecast";
@@ -112,7 +112,7 @@ export function describeDriver(d: Driver): string {
 }
 
 /** Returns the problems with a driver; an empty list means it can be applied to a forecast with this cutoff. */
-export function validateDriver(d: Driver, cutoff: Period, igcs: readonly IgcsPortfolio[] = igcsPortfolios()): string[] {
+export function validateDriver(d: Driver, cutoff: Period, igcs: readonly IgcsPortfolio[] = igcsProjects(cutoff)): string[] {
   const errors: string[] = [];
   const first = addMonths(cutoff, 1);
   const entity = (e?: string) => { if (e !== undefined && !ENTITIES.some((x) => x.id === e)) errors.push(`Unknown entity "${e}". Use one of ${ENTITIES.map((x) => x.id).join(", ")}.`); };
@@ -189,7 +189,7 @@ export function runScenario(input: VersionInput, base: GrossForecast, scenario: 
   const cutoffRate = new Map(ENTITIES.map((e) => [e.currency, input.fxAverage(e.currency, cutoff)]));
   const rateFactors: { currency: string; from: Period; factor: number }[] = [];
   const rateFactor = (ccy: string, p: Period) => rateFactors.filter((r) => r.currency === ccy && p >= r.from).reduce((f, r) => f * r.factor, 1);
-  let igcs = igcsPortfolios().map((p) => ({ ...p }));
+  let igcs = igcsProjects(cutoff).map((p) => ({ ...p }));
   const capFactors = new Map<string, number>();
   const capFactor = (id: string) => capFactors.get(id) ?? 1;
   const lines = base.lines.map((l) => ({ ...l }));

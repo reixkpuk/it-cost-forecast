@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p04_scenarios_footer",
   "position": {
-    "x": 168,
-    "y": 690,
-    "z": 4000,
-    "width": 1096,
-    "height": 24,
-    "tabOrder": 4000
+    "x": 200,
+    "y": 688,
+    "z": 38000,
+    "width": 1064,
+    "height": 20,
+    "tabOrder": 38000
   },
   "visual": {
     "visualType": "textbox",
@@ -22,7 +22,7 @@
                     "value": "Example Inc is an imagined company: all data is generated.  Amounts in USD, $M = millions.  Gross IT cost = before capitalizing internal software (IGCS), the budget basis.",
                     "textStyle": {
                       "fontSize": "8pt",
-                      "color": "#5F6670"
+                      "color": "#566176"
                     }
                   }
                 ]
@@ -61,6 +61,19 @@
               "expr": {
                 "Literal": {
                   "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

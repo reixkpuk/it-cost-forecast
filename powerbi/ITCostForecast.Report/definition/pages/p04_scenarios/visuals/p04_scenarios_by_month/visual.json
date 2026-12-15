@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p04_scenarios_by_month",
   "position": {
-    "x": 720,
-    "y": 172,
-    "z": 12000,
-    "width": 544,
-    "height": 262,
-    "tabOrder": 12000
+    "x": 738,
+    "y": 196,
+    "z": 47000,
+    "width": 526,
+    "height": 224,
+    "tabOrder": 47000
   },
   "visual": {
     "visualType": "lineChart",
@@ -77,7 +77,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#8a8a8a'"
+                      "Value": "'#6B7280'"
                     }
                   }
                 }
@@ -95,7 +95,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#257de0'"
+                      "Value": "'#1D5FD1'"
                     }
                   }
                 }
@@ -114,6 +114,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'dashed'"
+                }
+              }
+            },
+            "strokeWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "1.5D"
                 }
               }
             }

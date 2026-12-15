@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p08_igcs_assets",
   "position": {
-    "x": 820,
-    "y": 420,
-    "z": 12000,
-    "width": 444,
-    "height": 260,
-    "tabOrder": 12000
+    "x": 864,
+    "y": 404,
+    "z": 49000,
+    "width": 400,
+    "height": 272,
+    "tabOrder": 49000
   },
   "visual": {
     "visualType": "tableEx",
@@ -23,11 +23,11 @@
                       "Entity": "dim_asset"
                     }
                   },
-                  "Property": "portfolio_id"
+                  "Property": "project_id"
                 }
               },
-              "queryRef": "dim_asset.portfolio_id",
-              "nativeQueryRef": "portfolio_id",
+              "queryRef": "dim_asset.project_id",
+              "nativeQueryRef": "project_id",
               "displayName": "Project"
             },
             {
@@ -58,7 +58,7 @@
               },
               "queryRef": "dim_asset.useful_life_months",
               "nativeQueryRef": "useful_life_months",
-              "displayName": "Life (months)"
+              "displayName": "Life"
             },
             {
               "field": {
@@ -73,11 +73,149 @@
               },
               "queryRef": "dim_asset.status",
               "nativeQueryRef": "status",
-              "displayName": "Status"
+              "displayName": "Status (Nov 2026)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "IGCS Net Book Value USD"
+                }
+              },
+              "queryRef": "_Measures.IGCS Net Book Value USD",
+              "nativeQueryRef": "IGCS Net Book Value USD",
+              "displayName": "Book value"
             }
           ]
         }
       }
+    },
+    "objects": {
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnFormatting": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000000D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.IGCS Net Book Value USD"
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "72D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dim_asset.project_id"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "56D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dim_asset.available_for_use"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "36D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dim_asset.useful_life_months"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "120D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dim_asset.status"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "66D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.IGCS Net Book Value USD"
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "general": [
@@ -86,7 +224,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'IGCS assets'"
+                  "Value": "'IGCS assets (book value at year end, $M)'"
                 }
               }
             }
@@ -106,7 +244,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'IGCS assets'"
+                  "Value": "'IGCS assets (book value at year end, $M)'"
                 }
               }
             }

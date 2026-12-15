@@ -193,7 +193,7 @@ export function Summary({ startTour, theme, role, year, setYear, book, setBook, 
             height={280}
             label={`IGCS capitalized against amortization by year: ${amort.map((a) => `${a.year} capitalized ${usdM(a.capitalized)}, amortization ${usdM(a.amortization + a.impairment)}`).join("; ")}`}
           />
-          <p className="muted small">* Outlook. From 2026 amortization is larger than new capitalization: the EBITDA relief of earlier years now comes back as cost below EBITDA. Capitalization falls to $1.4M in 2027 and nothing after, because the register holds no new IGCS projects beyond the forecast horizon; read it as "no approved pipeline yet", not as a trend.</p>
+          <p className="muted small">* Outlook. From 2026 amortization is larger than new capitalization: the EBITDA relief of earlier years now comes back as cost below EBITDA. In 2027 capitalization comes from the HR system until March and the approved pipeline (three next phases that go live in January 2028); the forecast holds no projects after 2027, so later years show amortization only.</p>
         </ChartCard>
         <RiskCard />
       </div>

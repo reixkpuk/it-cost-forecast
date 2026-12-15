@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p04_scenarios_all_scenarios",
   "position": {
-    "x": 168,
-    "y": 446,
-    "z": 13000,
-    "width": 1096,
-    "height": 234,
-    "tabOrder": 13000
+    "x": 200,
+    "y": 432,
+    "z": 48000,
+    "width": 1064,
+    "height": 244,
+    "tabOrder": 48000
   },
   "visual": {
     "visualType": "tableEx",
@@ -312,7 +312,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "96D"
+                  "Value": "88D"
                 }
               }
             }
@@ -326,7 +326,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "96D"
+                  "Value": "90D"
                 }
               }
             }
@@ -340,7 +340,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "80D"
+                  "Value": "82D"
                 }
               }
             }
@@ -354,7 +354,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "80D"
+                  "Value": "78D"
                 }
               }
             }
@@ -368,7 +368,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "72D"
+                  "Value": "74D"
                 }
               }
             }
@@ -382,7 +382,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "92D"
+                  "Value": "90D"
                 }
               }
             }
@@ -396,13 +396,26 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "520D"
+                  "Value": "509D"
                 }
               }
             }
           },
           "selector": {
             "metadata": "dim_scenario.drivers"
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
           }
         }
       ]

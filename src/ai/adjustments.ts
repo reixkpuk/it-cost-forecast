@@ -9,7 +9,7 @@
 import { z } from "zod";
 import { ACCOUNTS, COMPANY, ENTITIES, IT_FUNCTIONS, LAST_FORECAST, PORTFOLIOS } from "../engine/masterdata";
 import { addMonths, type Period } from "../engine/period";
-import { igcsPortfolios } from "../engine/assets";
+import { igcsProjects } from "../engine/assets";
 import { validateDriver, type Driver } from "../engine/scenarios";
 
 export const ADJUSTMENT_KINDS = [
@@ -94,7 +94,7 @@ export function checkAdjustment(a: Adjustment, cutoff: Period): CheckedAdjustmen
 /** The system prompt: the company's dimensions and the rules for turning guidance into adjustments. */
 export function systemPrompt(cutoff: Period): string {
   const first = addMonths(cutoff, 1);
-  const igcs = igcsPortfolios();
+  const igcs = igcsProjects(cutoff);
   const list = (rows: string[]) => rows.map((r) => `- ${r}`).join("\n");
   return `You are the forecast assistant of the Finance Manager at ${COMPANY}, an imagined global company. You turn the Finance Manager's guidance about IT cost into structured forecast adjustments. The Finance Manager approves or rejects each one before anything changes.
 

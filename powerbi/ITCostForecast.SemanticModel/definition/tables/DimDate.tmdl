@@ -47,6 +47,12 @@ table DimDate
 		summarizeBy: none
 		sourceColumn: IsActual
 
+	column 'Month AF'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month AF
+		sortByColumn: 'Month No'
+
 	partition DimDate = m
 		mode: import
 		source =
@@ -63,6 +69,8 @@ table DimDate
 			    AddMonth = Table.AddColumn(AddMonthNo, "Month", each Date.ToText([Date], "MMM", "en-US"), type text),
 			    AddMonthStart = Table.AddColumn(AddMonth, "Month Start", each Date.StartOfMonth([Date]), type date),
 			    AddPeriod = Table.AddColumn(AddMonthStart, "Period", each Date.ToText([Date], "yyyy-MM", "en-US"), type text),
-			    AddIsActual = Table.AddColumn(AddPeriod, "IsActual", each [Date] <= LastActual, type logical)
+			    AddIsActual = Table.AddColumn(AddPeriod, "IsActual", each [Date] <= LastActual, type logical),
+			    // Matrix columns of the detail pages: "Nov A" for an actual month, "Dec F" for a forecast month.
+			    AddMonthAF = Table.AddColumn(AddIsActual, "Month AF", each [Month] & (if [IsActual] then " A" else " F"), type text)
 			in
-			    AddIsActual
+			    AddMonthAF

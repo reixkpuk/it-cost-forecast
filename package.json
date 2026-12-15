@@ -10,7 +10,8 @@
     "preview:web": "vite preview",
     "lock:versions": "tsx scripts/lock-versions.ts",
     "test": "vitest run",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "render:powerbi-backgrounds": "tsx scripts/render-powerbi-backgrounds.ts"
   },
   "license": "ISC",
   "devDependencies": {

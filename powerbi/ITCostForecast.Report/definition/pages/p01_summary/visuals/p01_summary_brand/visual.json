@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p01_summary_brand",
   "position": {
-    "x": 0,
-    "y": 0,
-    "z": 0,
-    "width": 152,
-    "height": 72,
-    "tabOrder": 0
+    "x": 56,
+    "y": 18,
+    "z": 1000,
+    "width": 124,
+    "height": 40,
+    "tabOrder": 1000
   },
   "visual": {
     "visualType": "textbox",
@@ -21,7 +21,7 @@
                   {
                     "value": "Example Inc",
                     "textStyle": {
-                      "fontSize": "13pt",
+                      "fontSize": "11pt",
                       "color": "#FFFFFF",
                       "fontWeight": "bold"
                     }
@@ -33,8 +33,8 @@
                   {
                     "value": "IT cost forecast",
                     "textStyle": {
-                      "fontSize": "9pt",
-                      "color": "#C9D3E0"
+                      "fontSize": "8pt",
+                      "color": "#C5CEDD"
                     }
                   }
                 ]
@@ -45,28 +45,31 @@
       ]
     },
     "visualContainerObjects": {
-      "background": [
+      "padding": [
         {
           "properties": {
-            "show": {
+            "top": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "0D"
                 }
               }
             },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#1B2A41'"
-                    }
-                  }
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
                 }
               }
             },
-            "transparency": {
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
               "expr": {
                 "Literal": {
                   "Value": "0D"
@@ -76,34 +79,13 @@
           }
         }
       ],
-      "padding": [
+      "title": [
         {
           "properties": {
-            "top": {
+            "show": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
-                }
-              }
-            },
-            "left": {
-              "expr": {
-                "Literal": {
-                  "Value": "16D"
-                }
-              }
-            },
-            "right": {
-              "expr": {
-                "Literal": {
-                  "Value": "8D"
-                }
-              }
-            },
-            "bottom": {
-              "expr": {
-                "Literal": {
-                  "Value": "4D"
+                  "Value": "false"
                 }
               }
             }

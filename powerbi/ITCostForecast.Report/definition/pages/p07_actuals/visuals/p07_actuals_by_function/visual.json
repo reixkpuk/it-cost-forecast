@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p07_actuals_by_function",
   "position": {
-    "x": 720,
-    "y": 172,
-    "z": 14000,
-    "width": 544,
-    "height": 278,
-    "tabOrder": 14000
+    "x": 738,
+    "y": 196,
+    "z": 48000,
+    "width": 526,
+    "height": 232,
+    "tabOrder": 48000
   },
   "visual": {
     "visualType": "pivotTable",
@@ -57,11 +57,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Actuals USD"
+                  "Property": "Cycle Actuals USD"
                 }
               },
-              "queryRef": "_Measures.Actuals USD",
-              "nativeQueryRef": "Actuals USD",
+              "queryRef": "_Measures.Cycle Actuals USD",
+              "nativeQueryRef": "Cycle Actuals USD",
               "displayName": "Actuals"
             },
             {
@@ -176,6 +176,19 @@
           }
         }
       ],
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            }
+          }
+        }
+      ],
       "columnFormatting": [
         {
           "properties": {
@@ -195,7 +208,7 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.Actuals USD"
+            "metadata": "_Measures.Cycle Actuals USD"
           }
         },
         {

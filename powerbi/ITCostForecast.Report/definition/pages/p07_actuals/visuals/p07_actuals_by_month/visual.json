@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p07_actuals_by_month",
   "position": {
-    "x": 168,
-    "y": 172,
-    "z": 11000,
-    "width": 540,
-    "height": 248,
-    "tabOrder": 11000
+    "x": 200,
+    "y": 196,
+    "z": 46000,
+    "width": 526,
+    "height": 236,
+    "tabOrder": 46000
   },
   "visual": {
     "visualType": "lineChart",
@@ -42,11 +42,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Actuals USD"
+                  "Property": "Cycle Actuals USD"
                 }
               },
-              "queryRef": "_Measures.Actuals USD",
-              "nativeQueryRef": "Actuals USD",
+              "queryRef": "_Measures.Cycle Actuals USD",
+              "nativeQueryRef": "Cycle Actuals USD",
               "displayName": "Actuals"
             },
             {
@@ -66,6 +66,24 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "DimDate"
+                  }
+                },
+                "Property": "Month Start"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "objects": {
@@ -77,7 +95,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#257de0'"
+                      "Value": "'#1D5FD1'"
                     }
                   }
                 }
@@ -85,7 +103,7 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.Actuals USD"
+            "metadata": "_Measures.Cycle Actuals USD"
           }
         },
         {
@@ -95,7 +113,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#8a8a8a'"
+                      "Value": "'#6B7280'"
                     }
                   }
                 }
@@ -114,6 +132,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'dashed'"
+                }
+              }
+            },
+            "strokeWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "1.5D"
                 }
               }
             }
