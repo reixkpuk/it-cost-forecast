@@ -15,7 +15,7 @@ All data is generated. No real company data is used.
 | 3 | Forecasting with backtests and locked monthly versions | Done |
 | 4 | Scenarios, risks and opportunities, AI assistant | Done: engine and web app pages |
 | 5 | Power BI report: 14 pages with forecast cycle selection and division detail, opens ready-made | Done: generated, checked and opened in Power BI Desktop (division pages added 2026-12-14); screenshots in `powerbi/screenshots/` |
-| 6 | Executive web app and demo polish | In progress: Summary, Drill-down, IT KPIs and guided tour done; methodology page and video next |
+| 6 | Executive web app and demo polish | In progress: Summary, Drill-down, IT KPIs, guided tour, "Explain this forecast" and Methodology done; demo video next (needs the PC) |
 
 ## What phase 1 does
 
@@ -141,10 +141,14 @@ The executive layer (`src/engine/executive.ts`) answers the questions management
 - **Drill-down:** total → IT function → portfolio → account → GL lines, with a variance map (IT function by account) as the starting point. Every level adds up to its parent, and the GL lines add up to the level above (tested).
 - **IT KPIs**, grouped by the decision they support: IT cost per employee, people cost per IT FTE, contractor share, cloud cost per unit, licence cost per seat, change-the-business share, IGCS capitalization rate and amortization per dollar capitalized, FY2024 to FY2027. Volumes after the close follow the forecast's own planning assumptions (hiring plan, employee growth, cloud-unit trend).
 - **2-minute tour:** seven steps across the pages (outlook, gap, commentary, variance map, KPIs, scenarios, AI assistant).
+- **Explain this forecast** (on the Summary): a plain-English explanation of the outlook against budget. `src/engine/explain.ts` builds the **facts** for the year (headline figures, every material account with its share of the gap and forecast method, the largest IT functions, the P10–P90 band, levers and register), each with an id and the exact text of its value. Demo mode prepares the explanation from the facts; live mode asks Claude (`src/ai/explain.ts`, structured output: a headline and points, each citing the fact ids it uses). **Control:** `checkExplanation` rejects any explanation that cites an unknown fact or whose text holds a dollar or percent figure that is not one of its cited facts, so no number on screen comes from the model. Each point shows its sources.
+- **Methodology** (`#/method`): scope and basis, the two-ledger reconciliation, the forecast route per account with backtest WAPE and bias (from `config/forecast_methods.csv` and `data/fact_forecast_accuracy.csv`), the locked versions with their fingerprints (`config/locked_versions.csv`), IAS 38 / IAS 36 treatment, scenarios and materiality, where AI is used and how it is controlled, and the limits. The tables read the same files as the engine, so the page cannot drift from the forecast.
 
 Headline FY2027 (FC-2026-11): outlook $335.2M against a budget of $316.7M (+$18.5M, +5.8%); savings levers −$12.0M and expected risks and opportunities −$1.1M leave $5.4M open. Material variances: cloud hosting +$10.4M, contractors +$5.4M, external IT services +$1.0M.
 
 `test/executive.test.ts` ties the executive figures to `data/` to the cent: outlook, budget, gap closure (savings scenario and register), the P10–P90 band file against the forecast of record, the drill-down sums, the commentary coverage, and the amortization outlook against `fact_pl_postings`.
+
+`test/explain.test.ts` ties the facts to the headline, checks that the prepared explanation passes the control for both years, and that the control rejects a figure Claude adds (live mode with a stubbed API).
 
 `test/web-model.test.ts` checks the pages against `data/`: the Base hashes to the locked FC-2026-11, and the actual months, the scenario effects and the risks range tie to the cent.
 

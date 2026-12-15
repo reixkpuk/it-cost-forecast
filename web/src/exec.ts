@@ -9,10 +9,12 @@ import { DEMO_SCENARIOS } from "../../src/engine/scenarios";
 import { outlookRange } from "../../src/engine/risks";
 import { versionId } from "../../src/engine/forecast";
 import {
-  amortizationOutlook, commentaryDrafts, grossForecastInYear, headline, itKpis, outlookRows,
+  amortizationOutlook, commentaryDrafts, varianceBy, grossForecastInYear, headline, itKpis, outlookRows,
   type AmortizationYear, type BandMonth, type CommentaryDraft, type Headline, type Kpi, type OutlookRow,
 } from "../../src/engine/executive";
 import { evaluate, getModel } from "./model";
+import { explainFacts, type Fact } from "../../src/engine/explain";
+import { monthLabel } from "./format";
 
 /** Years the executive pages offer: the current year (actuals + forecast) and the next (forecast only). */
 export const EXEC_YEARS = [2026, 2027] as const;
@@ -70,3 +72,20 @@ export const execKpis = (): Kpi[] => {
 };
 
 export const execAmortization = (): AmortizationYear[] => amortizationOutlook(getModel().base.assets.plPostings, LAST_ACTUAL, AMORTIZATION_YEARS);
+
+const factsCache = new Map<number, Fact[]>();
+/** The facts "Explain this forecast" may use for a year (src/engine/explain.ts). */
+export function execFacts(year: number): Fact[] {
+  let f = factsCache.get(year);
+  if (!f) {
+    const m = getModel();
+    f = explainFacts({
+      year, cutoffLabel: monthLabel(LAST_ACTUAL), version: RECORD_VERSION, headline: execHeadline(year),
+      byAccount: varianceBy(execRows(), m.data.budget, year, "account"),
+      byFunction: varianceBy(execRows(), m.data.budget, year, "itFunction"),
+      methods: m.methods,
+    });
+    factsCache.set(year, f);
+  }
+  return f;
+}

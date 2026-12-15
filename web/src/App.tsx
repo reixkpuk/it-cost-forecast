@@ -14,6 +14,7 @@ import { Assistant } from "./pages/Assistant";
 import { Summary } from "./pages/Summary";
 import { Drill } from "./pages/Drill";
 import { Kpis } from "./pages/Kpis";
+import { Method } from "./pages/Method";
 import { Tour } from "./components/Tour";
 import { PAGES, pageFromHash, type Page } from "./nav";
 import type { ExecYear } from "./exec";
@@ -139,6 +140,8 @@ export function App() {
           <Drill year={year} setYear={setYear} filter={filter} setFilter={setFilter} />
         ) : page === "kpis" ? (
           <Kpis />
+        ) : page === "method" ? (
+          <Method />
         ) : page === "scenarios" ? (
           <Scenarios theme={theme} role={role} saved={saved} setSaved={changeSaved} approved={approved} selected={selected} select={setSelected} />
         ) : (

@@ -3,7 +3,8 @@ import { LAST_ACTUAL } from "../../../src/engine/masterdata";
 import { periodRange } from "../../../src/engine/period";
 import { varianceBy, type DrillFilter } from "../../../src/engine/executive";
 import { getModel } from "../model";
-import { EXEC_YEARS, RECORD_VERSION, execAmortization, execCommentary, execHeadline, execRows, type ExecYear } from "../exec";
+import { EXEC_YEARS, RECORD_VERSION, execAmortization, execCommentary, execFacts, execHeadline, execRows, type ExecYear } from "../exec";
+import { ExplainCard } from "../components/ExplainCard";
 import { millions, monthLabel, pct, signedUsdM, usdM } from "../format";
 import { StatTile } from "../components/StatTile";
 import { ChartCard } from "../components/ChartCard";
@@ -110,6 +111,8 @@ export function Summary({ startTour, theme, role, year, setYear, book, setBook, 
         <h3>Key messages</h3>
         <ol>{messages.map((t, i) => <li key={i}>{t}</li>)}</ol>
       </section>
+
+      <ExplainCard year={year} facts={execFacts(year)} />
 
       <div className="grid-2">
         <ChartCard
