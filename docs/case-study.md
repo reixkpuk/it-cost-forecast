@@ -9,7 +9,7 @@
 | **Company (imagined)** | Example Inc: about 20,000 employees, 6 legal entities, 6 currencies, reporting in USD under IFRS |
 | **Scope** | IT cost of about $270M a year: 10 accounts, 36 IT cost centers, RTB/CTB and product portfolios, 7 business units |
 | **Audience** | CFO, CIO, IT leadership, Finance Manager, FP&A |
-| **Delivered** | Calculation engine (TypeScript), executive web app, Power BI report (11 pages), AI-assisted adjustments |
+| **Delivered** | Calculation engine (TypeScript), executive web app, Power BI report (14 pages), AI-assisted adjustments |
 | **Code** | [github.com/reixkpuk/it-cost-forecast](https://github.com/reixkpuk/it-cost-forecast) |
 
 ## Key figures
@@ -88,7 +88,7 @@ One forecast version is locked at each monthly close (FC-2026-06 to FC-2026-11).
 | Approval gate | Large differences wait for a dated FP&A approval; a later approval can never change a locked version |
 | Locked, hashed versions | The forecast that management saw cannot be rewritten |
 | Segregation of duties | FP&A builds scenarios and proposes adjustments; only the Finance Manager approves adjustments and signs off commentary |
-| Tests that tie | 81 automated tests tie the web pages, the Power BI definitions and the published CSVs to the same numbers; every build is deterministic |
+| Tests that tie | 91 automated tests tie the web pages, the Power BI definitions and the published CSVs to the same numbers; every build is deterministic |
 | Independent review | Each milestone passed a controls review and a QA review before release. Both blocked releases and were fixed first, for example wording that implied capitalization "saves" cost, and a gap-closure measure that mixed scopes under a filter |
 
 ## 4. What management gets
@@ -134,7 +134,7 @@ The Finance Manager can write guidance in plain language, for example "We hire 4
 
 ### Power BI for the people who live in it
 
-The same model ships as an 11-page Power BI report that opens ready-made, with forecast cycle, comparison and year selection, so a finance team can keep working in the tool it already uses.
+The same model ships as a 14-page Power BI report that opens ready-made, with forecast cycle, comparison and year selection on every page and three division pages for the finance managers below the CFO, so a finance team can keep working in the tool it already uses.
 
 ## 5. Results
 
