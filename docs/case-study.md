@@ -121,10 +121,10 @@ A scenario is the forecast plus named driver changes (hires, salary round, cloud
 | Scenario, FY2027 | EBITDA effect |
 | --- | --- |
 | Upside: cloud and licences 5% under plan | +$4.9M |
-| Downside: cloud +15%, licences +8%, HR system 3 months late | −$10.0M |
-| Savings levers: contractors −15%, cloud −10%, external services −10% | +$12.0M |
+| Downside: cloud +15%, licences +8%, HR system 3 months late | −$10.7M |
+| Savings levers: contractors −15%, cloud −10%, external services −10% | +$11.2M (gross cost −$12.0M) |
 
-One trade-off management needs before accepting a delay: the HR system slipping three months *improves* 2027 EBITDA by $2.4M, because three more months of development are capitalized, and then adds about $0.5M a year of amortization from 2028.
+One trade-off management needs before accepting a delay: the HR system slipping three months *improves* 2027 EBITDA by $1.7M, because three more months of development are capitalized; the larger asset then comes back as amortization in the following years.
 
 ![Scenarios: downside bridge by driver against the base forecast](images/m2-scenarios-downside.png)
 
