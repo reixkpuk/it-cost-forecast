@@ -4,6 +4,8 @@ A portfolio project: an IT cost reporting and forecasting tool for an imagined g
 
 All data is generated. No real company data is used.
 
+**Case study:** [docs/case-study.md](docs/case-study.md) tells the story for management and recruiters: the problem, the approach, the controls and the key figures.
+
 ## Status
 
 | Phase | Content | Status |
