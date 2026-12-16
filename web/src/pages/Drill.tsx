@@ -93,7 +93,7 @@ export function Drill({ year, setYear, filter, setFilter }: {
                 lines.map((l) => [l.period, l.isActual ? "actual" : "forecast", l.entity, l.costCenter, l.account, l.portfolioId, (l.amountUsd / 100).toFixed(2)]))}>CSV</button>
             </div>
           </header>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Scrollable table">
             <table>
               <thead>
                 <tr><th scope="col">Month</th><th scope="col">Type</th><th scope="col">Entity</th><th scope="col">Cost center</th><th scope="col">Account</th><th scope="col">Portfolio</th><th scope="col" className="num">USD</th></tr>
@@ -143,7 +143,7 @@ function LevelTable({ level, rows, total, year, open }: { level: Level; rows: Va
             rows.map((r) => [r.label, millions(r.actual), millions(r.forecast), millions(r.outlook), millions(r.budget), millions(r.variance), r.variancePct === null ? "" : r.variancePct.toFixed(4), r.material ? "yes" : "no"]))}>CSV</button>
         </div>
       </header>
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Scrollable table">
         <table>
           <thead>
             <tr>
@@ -205,7 +205,7 @@ function VarianceMap({ year, open }: { year: number; open: (f: DrillFilter) => v
             cells.map((c) => [labelOf("itFunction", c.itFunction), c.account, millions(c.cell.outlook), millions(c.cell.budget), millions(c.cell.variance), c.cell.material ? "yes" : "no"]))}>CSV</button>
         </div>
       </header>
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Scrollable table">
         <table className="heatmap">
           <thead>
             <tr>

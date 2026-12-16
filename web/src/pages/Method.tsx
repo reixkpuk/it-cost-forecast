@@ -77,7 +77,7 @@ export function Method() {
           Each account follows the route FP&amp;A chose in the configuration, dated so that a later change cannot alter an earlier version.
           Accuracy is the backtest of the whole pipeline: 12 origins from Nov 2025 to Oct 2026, 13 months ahead, errors per entity, account and month.
         </p>
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Scrollable table">
           <table>
             <caption className="sr-only">Forecast route and backtest accuracy by account</caption>
             <thead><tr><th scope="col">Account</th><th scope="col">Route</th><th scope="col">Why</th><th scope="col" className="num">WAPE</th><th scope="col" className="num">Bias</th></tr></thead>
@@ -115,7 +115,7 @@ export function Method() {
           Every month-end close locks a forecast version. Each version sees only its own past: the ledger lines, approvals, drivers and FX rates up to
           its close. A SHA-256 fingerprint of its lines is stored, and the build fails if a locked version changes.
         </p>
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Scrollable table">
           <table>
             <caption className="sr-only">Locked forecast versions</caption>
             <thead><tr><th scope="col">Version</th><th scope="col">Close</th><th scope="col" className="num">Lines</th><th scope="col">Fingerprint</th></tr></thead>
