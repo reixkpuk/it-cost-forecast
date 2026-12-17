@@ -44,7 +44,7 @@ export function ChartCard({ title, subtitle, controls, table, children }: {
 
 export function DataTable({ header, rows, numeric = [], caption, emphasize }: TableView & { caption?: string; emphasize?: (row: (string | number)[]) => boolean }) {
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" tabIndex={0} role="region" aria-label="Scrollable table">
       <table>
         {caption && <caption>{caption}</caption>}
         <thead>
